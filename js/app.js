@@ -34,7 +34,7 @@
       else if (k.startsWith('aria') || k === 'role' || k === 'style') e.setAttribute(k, v);
       else e[k] = v;
     }
-    e.append(...hijos.flat().filter((h) => h !== null && h !== undefined && h !== false));
+    e.append(...hijos.flat(Infinity).filter((h) => h !== null && h !== undefined && h !== false));
     return e;
   }
   function icono(id) {
@@ -658,12 +658,15 @@
     panel = p; elegido = null; verTodos = false; mensaje = ''; siguiendo = false;
     if (p === 'largos') pedirBuses('largos');
     if (p === 'sinred') mirarGuardado();
+    if (p === 'avisos') mirarAvisos();
     abrirHoja(); pintar();
   }
   const cabecera = (ic, t, s) => el('div', { class: 'cabecera' }, el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('div', {}, el('h2', {}, t), s && el('p', { class: 'menor' }, s)), el('button', { type: 'button', 'aria-label': 'Cerrar', onclick: () => { panel = null; pintar(); } }, icono('cerrar')));
   const horariosA = (o, d) => { largo = null; abrirPanel('largos'); Transporte.cargar('largos').then(() => { largo = { o: Transporte.lugar(o), d: Transporte.lugar(d), fecha: Transporte.ahora().fecha }; pintar(); }).catch(() => {}); };
   function vistaPanel() {
     if (panel === 'sinred') return vistaSinRed();
+    if (panel === 'avisos') return vistaAvisos();
+    if (panel === 'atajos') return vistaAtajos();
     if (panel === 'noticias') return vistaNoticias();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
@@ -694,6 +697,8 @@
       filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici')),
       el('h3', {}, 'La app'),
       filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
+      filaServicio('campana', 'Avisos en el móvil', 'Cuando salga una noticia en tus zonas', null, () => abrirPanel('avisos')),
+      filaServicio('atajo', 'Aviso al llegar a una zona', 'Con la app Atajos del iPhone', null, () => abrirPanel('atajos')),
       filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')));
     m.showModal(); m.scrollTop = 0;
   };
@@ -748,6 +753,112 @@
   $('sinred').onclick = () => { mensaje = ''; abrirPanel('sinred'); };
   addEventListener('offline', pintarRed);
   addEventListener('online', () => { pintarRed(); if (!fondo) ponerFondo(momento); pedirCambio(); });
+
+  // ---------- avisos con la app cerrada ----------
+  // El móvil crea su clave y su dirección de avisos. Con las zonas elegidas forman un código que se guarda como secreto en GitHub:
+  // la web no tiene servidor propio y nada de esto se publica.
+  const GITHUB = 'https://github.com/martigalera2004-byte/vigiq-uy';
+  const REGIONES = { montevideo: 'Montevideo', maldonado: 'Maldonado', rocha: 'Rocha' };
+  let avisa = { z: [] }, suscrito = null, recienCopiado = false;
+  try { avisa = { z: [], ...JSON.parse(localStorage.getItem('avisos')) }; } catch { /* navegación privada */ }
+  const guardarAvisa = () => { try { localStorage.setItem('avisos', JSON.stringify(avisa)); } catch { /* navegación privada */ } };
+  const puedeAvisar = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
+  const a64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const huellaZonas = () => [...avisa.z].sort().join('|');
+  async function mirarAvisos() {
+    try { suscrito = puedeAvisar ? await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() || null : null; } catch (e) { console.warn(e); suscrito = null; }
+    if (panel === 'avisos') pintar();
+  }
+  const codigo = () => { const s = suscrito.toJSON(); return 'vigia1.' + a64(new TextEncoder().encode(JSON.stringify({ e: s.endpoint, p: s.keys.p256dh, a: s.keys.auth, v: avisa.v, k: avisa.k, z: avisa.z }))); };
+  const listo = () => !!(suscrito && avisa.k && avisa.e === suscrito.endpoint);
+  async function activarAvisos() {
+    mensaje = '';
+    try {
+      if ((await Notification.requestPermission()) !== 'granted') { mensaje = 'No has dado permiso. En el iPhone: Ajustes, Notificaciones, Vigía, y activa «Permitir notificaciones».'; return pintar(); }
+      const reg = await navigator.serviceWorker.ready;
+      await (await reg.pushManager.getSubscription())?.unsubscribe();
+      const par = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']), pub = await crypto.subtle.exportKey('raw', par.publicKey);
+      suscrito = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: new Uint8Array(pub) });
+      avisa = { z: avisa.z, v: a64(pub), k: (await crypto.subtle.exportKey('jwk', par.privateKey)).d, e: suscrito.endpoint };
+      guardarAvisa();
+    } catch (e) { console.warn(e); mensaje = 'No se han podido activar los avisos. Comprueba la conexión y prueba otra vez.'; }
+    pintar();
+  }
+  async function apagarAvisos() {
+    try { await suscrito?.unsubscribe(); } catch (e) { console.warn(e); }
+    suscrito = null; avisa = { z: avisa.z }; guardarAvisa();
+    mensaje = 'Avisos apagados en este móvil.'; pintar();
+  }
+  const copiar = (texto, bien) => (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject(new Error('sin portapapeles'))).then(bien).catch(() => { mensaje = 'No se ha podido copiar. Prueba otra vez.'; pintar(); });
+  function elegirZona(k, si) { avisa.z = avisa.z.filter((x) => x !== k); if (si) avisa.z.push(k); recienCopiado = false; guardarAvisa(); pintar(); }
+  const casilla = (k, t, dentroDe) => el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: avisa.z.includes(k) || avisa.z.includes(dentroDe), disabled: avisa.z.includes(dentroDe), onchange: (e) => elegirZona(k, e.target.checked) }), el('span', {}, t));
+  let zonasAbiertas = false;
+  function vistaAvisos() {
+    const cab = cabecera('campana', 'Avisos en el móvil', 'Aunque la app esté cerrada');
+    if (!puedeAvisar) return [cab, el('p', { class: 'bloque' }, instalada ? 'Este móvil no permite avisos de webs. En el iPhone hace falta iOS 16.4 o posterior.' : 'Primero pon el icono en la pantalla de inicio y abre Vigía desde ahí. En Safari el iPhone no deja recibir avisos.'), !instalada && el('div', { class: 'par' }, boton('Cómo poner el icono', () => abrirPanel('sinred'), 'gordo', 'bajar'))];
+    const hecho = listo(), cambiado = hecho && avisa.copiado !== undefined && avisa.copiado !== huellaZonas(), sinRegion = zonas.filter((z) => z.properties.region);
+    const mas = el('details', { open: zonasAbiertas, ontoggle: (e) => { zonasAbiertas = e.target.open; } }, el('summary', {}, 'Elegir barrios y pueblos'),
+      Object.entries(REGIONES).map(([r, t]) => [el('h3', {}, t), sinRegion.filter((z) => z.properties.region === r).map((z) => z.properties.nombre).sort((a, b) => a.localeCompare(b, 'es')).map((n) => casilla(n, n, '@' + r))]));
+    return [cab,
+      cambiado && el('p', { class: 'cerca' }, el('i', { n: 1 }), 'Has cambiado las zonas. Copia el código y pégalo otra vez en GitHub.'),
+      avisa.k && !hecho && el('p', { class: 'cerca' }, el('i', { n: 1 }), 'El móvil ha apagado los avisos. Actívalos otra vez y cambia el código en GitHub.'),
+      el('div', { class: 'bloque' }, el('h3', {}, '1. Elige de dónde quieres avisos'), Object.entries(REGIONES).map(([r, t]) => casilla('@' + r, r === 'montevideo' ? 'Todo Montevideo' : `Toda la costa de ${t}`)), mas),
+      el('div', { class: 'bloque' }, el('h3', {}, '2. Activa los avisos en este móvil'), hecho ? el('p', {}, 'Activados.') : el('div', { class: 'par' }, el('button', { type: 'button', class: 'gordo', disabled: !avisa.z.length, onclick: activarAvisos }, 'Activar avisos')), !avisa.z.length && el('p', { class: 'menor' }, 'Elige antes al menos una zona.')),
+      hecho && el('div', { class: 'bloque' }, el('h3', {}, '3. Guarda tu código en GitHub'),
+        el('p', {}, 'Así el robot de noticias sabe a qué móvil avisar. Solo lo puedes hacer con la cuenta dueña de la app.'),
+        el('div', { class: 'par' }, el('button', { type: 'button', class: 'gordo', disabled: !avisa.z.length, onclick: () => copiar(codigo(), () => { avisa.copiado = huellaZonas(); recienCopiado = true; guardarAvisa(); mensaje = ''; pintar(); }) }, recienCopiado ? 'Código copiado' : 'Copiar mi código'),
+          el('a', { class: 'gordo claro', href: GITHUB + '/settings/secrets/actions/new', target: '_blank', rel: 'noopener' }, 'Abrir GitHub')),
+        el('ol', { class: 'pasos-icono' }, el('li', {}, 'En «Name» escribe ', el('b', {}, 'AVISOS_1'), '. Para un segundo móvil, ', el('b', {}, 'AVISOS_2'), '.'), el('li', {}, 'En «Secret» pega el código.'), el('li', {}, 'Toca «Add secret».')),
+        el('p', { class: 'menor' }, 'Si ya lo tenías guardado: ', enlace(GITHUB + '/settings/secrets/actions', 'abre la lista'), ', toca el lápiz de AVISOS_1 y pega el código nuevo. No le pases el código a nadie.')),
+      hecho && el('div', { class: 'bloque' }, el('h3', {}, '4. Pruébalo'), el('p', {}, 'Abre ', enlace(GITHUB + '/actions/workflows/noticias.yml', 'la tarea de noticias'), ', toca «Run workflow» y luego el botón verde. En uno o dos minutos te llega un aviso de prueba.')),
+      el('p', { class: 'menor bloque' }, 'Se mira la prensa cada hora, más o menos. No son avisos en directo: una noticia puede tardar horas en salir, y muchas no salen nunca. El aviso no sabe dónde estás.'),
+      hecho && boton('Apagar los avisos', apagarAvisos, 'enlace')];
+  }
+
+  // ---------- Atajos del iPhone: aviso al llegar a una zona ----------
+  const radio = (z) => { // círculo de la misma superficie que la zona
+    const m2 = anillos(z.geometry).reduce((s, p) => s + Math.abs(p[0].reduce((a, [x, y], i, r) => { const [u, v] = r[(i + 1) % r.length]; return a + x * v - u * y; }, 0) / 2) * 110950 * 111320 * Math.cos(z.centro[0] * Math.PI / 180), 0);
+    return Math.max(100, Math.round(Math.sqrt(m2 / Math.PI) / 100) * 100);
+  };
+  const DEPARTAMENTO = { montevideo: 'Montevideo, Uruguay', maldonado: 'Maldonado, Uruguay', rocha: 'Rocha, Uruguay' };
+  function vistaAtajos() {
+    const peor = (z) => Math.max(z.properties.dia, z.properties.noche), de = posicion ? [posicion.lat, posicion.lon] : [-34.9058, -56.1913];
+    const l = zonas.filter((z) => peor(z) >= 2).map((z) => ({ z, d: Rutas.metrosEntre(de, z.centro) })).sort((a, b) => a.d - b.d), v = verTodos ? l : l.slice(0, 8);
+    const ficha = ({ z }) => {
+      const n = z.properties.nombre, soloNoche = z.properties.dia < 2, corto = n.split(', ')[0].replace(/ \(.*/, ''), texto = `${corto}: ${NOMBRE[peor(z)].toLowerCase()}${soloNoche ? ' de noche' : ''}. ${recomienda(z, soloNoche ? 'noche' : z.properties.noche >= z.properties.dia ? 'noche' : 'dia')}`;
+      return el('details', { class: 'zona-atajo' }, el('summary', {}, el('span', {}, el('i', { n: peor(z) }), n, soloNoche && el('span', { class: 'menor' }, ' · de noche'))),
+        el('p', {}, 'Ubicación: ', el('b', {}, `${corto}, ${DEPARTAMENTO[z.properties.region]}`)), el('p', {}, 'Tamaño del círculo: ', el('b', {}, `unos ${metros(radio(z))}`), ' desde el centro'),
+        soloNoche && el('p', {}, 'Horario: ', el('b', {}, 'de 20:00 a 6:00')), el('p', {}, 'Texto: ', el('b', {}, `«${texto}»`)),
+        el('div', { class: 'dos' }, el('button', { type: 'button', class: 'billete', onclick: (e) => copiar(`${corto}, ${DEPARTAMENTO[z.properties.region]}`, () => { e.target.textContent = 'Copiada'; }) }, 'Copiar ubicación'), el('button', { type: 'button', class: 'billete', onclick: (e) => copiar(texto, () => { e.target.textContent = 'Copiado'; }) }, 'Copiar texto')));
+    };
+    return [cabecera('atajo', 'Aviso al llegar a una zona', 'Funciona con la app cerrada'),
+      el('p', { class: 'bloque' }, 'Una web no puede seguirte con el móvil guardado, pero la app Atajos del iPhone sí. Se prepara una vez por zona, a mano. Con 3 o 4 zonas basta.'),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Cómo se hace'), el('ol', { class: 'pasos-icono' },
+        el('li', {}, 'Abre ', el('b', {}, 'Atajos'), ' y toca ', el('b', {}, 'Automatización'), '. Si ya tienes alguna, toca +.'), el('li', {}, 'Elige ', el('b', {}, 'Llegar'), '.'),
+        el('li', {}, 'En la ubicación, busca la de la lista de abajo. Mira que caiga en su sitio y arrastra el círculo azul hasta el tamaño que pone.'), el('li', {}, 'Si pone horario, elige ese intervalo de tiempo.'),
+        el('li', {}, 'Elige ', el('b', {}, 'Ejecutar inmediatamente'), ' (o apaga «Solicitar confirmación») y toca Siguiente.'), el('li', {}, 'Añade la acción ', el('b', {}, 'Mostrar notificación'), ', pega el texto y guarda.')),
+        el('p', { class: 'menor' }, 'Los nombres pueden cambiar un poco según tu versión de iOS. ', enlace('https://support.apple.com/es-es/guide/shortcuts/apdfbdbd7123/ios', 'Guía de Apple'))),
+      el('div', { class: 'bloque' }, el('h3', {}, posicion ? 'Zonas con aviso, por cercanía' : 'Zonas con aviso, desde el centro de Montevideo'), v.map(ficha), l.length > v.length && boton(`Ver las ${l.length}`, () => { verTodos = true; pintar(); }, 'enlace')),
+      el('p', { class: 'menor bloque' }, 'El círculo no sigue la forma exacta del barrio, y a veces el iPhone avisa tarde o no avisa. Es una ayuda: mira el mapa antes de salir.')];
+  }
+
+  // Abrir la app desde un aviso: «#noticias» o «#noticia=enlace».
+  function irAviso(hash) {
+    const m = /#noticia(?:s|=(.+))$/.exec(hash || '');
+    if (!m) return;
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    if (guia) return; // si te está guiando, no se cambia la pantalla
+    let url = '';
+    try { url = decodeURIComponent(m[1] || ''); } catch { /* enlace cortado */ }
+    pedirNoticias().then(() => {
+      pintarAvisos(); colocarSitios();
+      const n = noticias.find((x) => x.url === url), a = n && avisos.find((x) => x.url === url);
+      document.querySelector('dialog[open]')?.close();
+      if (a) { panel = null; mensaje = ''; siguiendo = false; elegido = { aviso: a }; abrirHoja(); pintar(); encuadrar([[a.lat, a.lon]], 16); } else abrirPanel('noticias');
+    });
+  }
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (typeof e.data?.ir === 'string') irAviso(e.data.ir); });
+  addEventListener('hashchange', () => irAviso(location.hash));
 
   // La app se guarda sola. Una versión nueva se pone al abrir; si estás usándola, se ofrece y decides tú.
   if ('serviceWorker' in navigator) {
@@ -1132,6 +1243,7 @@
     cargarRedes();
     pedirCambio();
     pintarRed();
+    irAviso(location.hash);
   }).catch((e) => {
     console.error(e);
     $('contenido').replaceChildren(el('p', { class: 'cerca' }, el('i', { n: 1 }), 'No se han podido cargar los datos. Comprueba la conexión y vuelve a abrir la página.'));

@@ -64,3 +64,10 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 - Una queja caduca a los 90 días y un suceso a los 30. Los avisos revisados a mano siguen en `data/avisos.json` y tienen preferencia.
 - `herramientas/calles_numeradas.json`: números de las calles de la península de Punta del Este (OpenStreetMap).
 - `data/noticias.json` cambia solo, así que no entra en la versión de `sw.js`. Antes de editar el repositorio hay que traer los cambios (`git pull --rebase`).
+
+## Avisos en el móvil
+
+- La app crea en el móvil una clave y una dirección de avisos (Web Push). Con las zonas elegidas forman un código que el dueño del repositorio guarda como secreto: `AVISOS_1`, `AVISOS_2` o `AVISOS_3`, uno por móvil.
+- Cuando hay noticias nuevas, `herramientas/avisar.mjs` manda el aviso cifrado a cada móvil. No usa paquetes externos. El registro de GitHub es público, así que no escribe zonas ni noticias enviadas.
+- Prueba: en la pestaña Actions, tarea «Noticias», «Run workflow».
+- «Aviso al llegar a una zona» solo explica cómo preparar la app Atajos del iPhone; la web no puede vigilar la ubicación estando cerrada.

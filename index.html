@@ -15,7 +15,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=9813825cea">
+<link rel="stylesheet" href="css/app.css?v=349dadade2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -37,6 +37,8 @@
   <symbol id="i-museo" viewBox="0 0 24 24"><path d="M4 9.500 12 4l8 5.500zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol>
   <symbol id="i-naturaleza" viewBox="0 0 24 24"><path d="M12 21v-6M12 3.500 7.500 9.500H9.500L6 15h12l-3.500-5.500h2z"/></symbol>
   <symbol id="i-historia" viewBox="0 0 24 24"><path d="M5 20V5h3v2.500h2.500V5h3v2.500H16V5h3v15zM10 20v-4a2 2 0 0 1 4 0v4"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-atajo" viewBox="0 0 24 24"><path d="M12 21s6.500-5.500 6.500-11a6.500 6.500 0 0 0-13 0C5.500 15.500 12 21 12 21zM12 7v3.500M12 13.500h.01"/></symbol>
   <symbol id="i-noticia" viewBox="0 0 24 24"><path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/></symbol>
   <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/></symbol>
   <symbol id="i-sinred" viewBox="0 0 24 24"><path d="M4 4l16 16M8.500 15.500a5 5 0 0 1 7 0M5 12a10 10 0 0 1 4-2.300M13.500 9.200A10 10 0 0 1 19 12M12 19h.01"/></symbol>
@@ -117,7 +119,7 @@
   <p><b>Sitios y colores.</b> La estrella muestra u oculta los sitios para visitar; al acercar el mapa salen más. Las tres rayas de al lado filtran las zonas por color. Los caminos y los pitidos cuentan siempre todas las zonas, aunque las ocultes.</p>
   <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos.</p>
   <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
-  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
+  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían. Si activas los avisos, las zonas elegidas y la dirección de avisos del móvil van en un código que guardas tú en un sitio privado de GitHub, y el aviso llega a través de Apple o Google.</p>
   <p><b>Sin conexión.</b> En el menú, «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
   <p><b>Noticias.</b> La app lee varias veces al día seis medios uruguayos. Si una noticia nombra un cruce, lo marca; si solo nombra un barrio, sale en la ficha del barrio. Puede equivocarse, y no cambia el color de las zonas.</p>
   <p>Los buses usan el horario oficial guardado en la app. No es en tiempo real y puede haber cambios.</p>
@@ -133,6 +135,6 @@
 <script src="js/sol.js?v=0704eefb85"></script>
 <script src="js/rutas.js?v=64ff13fee7"></script>
 <script src="js/transporte.js?v=13741abfd7"></script>
-<script src="js/app.js?v=722bce25ff"></script>
+<script src="js/app.js?v=11dddc2dba"></script>
 </body>
 </html>
