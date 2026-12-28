@@ -21,7 +21,7 @@ ahora = re.sub(r'(src|href)="((?:js|css|vendor/leaflet|vendor/maplibre)/[^"?]+\.
 sw = RAIZ / "sw.js"
 sw_antes = sw.read_text()
 rutas = ["manifest.webmanifest"] + sorted(str(p.relative_to(RAIZ)) for d in ("css", "js", "vendor", "img", "data") for p in (RAIZ / d).rglob("*")
-    if p.suffix in (".css", ".js", ".woff2", ".svg", ".png", ".json", ".geojson") and p.name != "fuentes.json")
+    if p.suffix in (".css", ".js", ".woff2", ".svg", ".png", ".json", ".geojson") and p.name not in ("fuentes.json", "noticias.json"))
 lista = {"index.html": huella("index.html", ahora), **{r: huella(r) for r in rutas}}
 version = hashlib.sha256((json.dumps(lista) + re.sub(r"(?m)^const (VERSION|ARCHIVOS) = .*$", "", sw_antes)).encode()).hexdigest()[:10]
 sw_ahora = re.sub(r"(?m)^const VERSION = .*$", f"const VERSION = '{version}';", sw_antes)

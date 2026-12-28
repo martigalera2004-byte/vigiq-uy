@@ -1,0 +1,590 @@
+{
+ "revisado": "2026-12-28T10:51-03:00",
+ "fallos": [],
+ "noticias": [
+  {
+   "titular": "Asesinaron de varios disparos a un hombre de 47 años en el barrio Marconi",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/asesinaron-varios-disparos-un-hombre-47-anos-el-barrio-marconi-n5409123",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Casavalle"
+   ]
+  },
+  {
+   "titular": "Un hombre de 47 años fue asesinado a tiros en Plácido Ellauri",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Piedras Blancas"
+   ]
+  },
+  {
+   "titular": "Vecinos del Complejo América recolectan firmas para exigir medidas urgentes de seguridad ante reiteradas balaceras",
+   "medio": "Teledoce",
+   "url": "https://www.teledoce.com/telemundo/policiales/vecinos-del-complejo-america-recolectan-firmas-para-exigir-medidas-urgentes-de-seguridad-ante-reiteradas-balaceras/",
+   "tipo": "queja",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Colón Centro y Noroeste"
+   ]
+  },
+  {
+   "titular": "Asesinaron de un disparo en la cabeza a un hombre en el barrio Peñarol",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/asesinaron-un-disparo-la-cabeza-un-hombre-el-barrio-penarol-n5409114",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "zonas": [
+    "Peñarol, Lavalleja"
+   ],
+   "lugar": "Emilio Carlos Tacconi y Lafayette",
+   "lat": -34.82808,
+   "lon": -56.2037,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/mataron-un-hombre-un-disparo-la-cabeza-el-barrio-penarol-n1027005",
+     "fecha": "2026-12-27"
+    },
+    {
+     "medio": "Montevideo Portal",
+     "url": "https://www.montevideo.com.uy/Noticias/Asesinaron-a-un-hombre-de-30-anos-en-Penarol-estaba-junto-a-otro-que-huyo-tras-el-disparo-uc986890",
+     "fecha": "2026-12-27"
+    }
+   ]
+  },
+  {
+   "titular": "Carrasco: al menos 20 delincuentes intentaron robar una perfumería en dos ocasiones",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/carrasco-al-menos-20-delincuentes-intentaron-robar-una-perfumeria-dos-ocasiones-n5409101",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "zonas": [
+    "Carrasco"
+   ],
+   "lugar": "Avenida Alfredo Arocena y Doctor Alejandro Schroeder",
+   "lat": -34.88747,
+   "lon": -56.05796
+  },
+  {
+   "titular": "Policía incautó un fusil tras una nueva balacera en la zona del Complejo América",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/policia-incauto-un-fusil-una-nueva-balacera-la-zona-del-complejo-america-n1026998",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "zonas": [
+    "Colón Centro y Noroeste"
+   ]
+  },
+  {
+   "titular": "\"El lugar más seguro es el baño\": el pedido del presidente del Complejo América ante las balaceras en Colón",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/el-lugar-mas-seguro-es-el-bano-el-pedido-del-presidente-del-complejo-america-las-balaceras-colon-n5409116",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "zonas": [
+    "Colón Centro y Noroeste",
+    "Colón Sureste, Abayubá"
+   ]
+  },
+  {
+   "titular": "Delincuentes intentaron cometer un robo piraña en Carrasco: usaron amoladoras y llegaron en siete motos",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/delincuentes-intentaron-cometer-un-robo-pirana-carrasco-usaron-amoladoras-y-llegaron-siete-motos-n1026994",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "zonas": [
+    "Carrasco"
+   ]
+  },
+  {
+   "titular": "Balaceras en el Complejo América: encontraron un fusil tirado en el patio y hubo tres días consecutivos de disparos",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/balaceras-el-complejo-america-encontraron-un-fusil-tirado-el-patio-y-hubo-tres-dias-consecutivos-disparos-n5409102",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "zonas": [
+    "Colón Centro y Noroeste"
+   ]
+  },
+  {
+   "titular": "Vecinos de Malvín Norte denuncian robos y aseguran que delincuentes viven \"cruzando la calle\"",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/vecinos-malvin-norte-denuncian-robos-y-aseguran-que-delincuentes-viven-cruzando-la-calle-n5409096",
+   "tipo": "queja",
+   "fecha": "2026-12-26",
+   "zonas": [
+    "Malvín Norte"
+   ],
+   "lugar": "Hipólito Yrigoyen y Ciudad de Azul",
+   "lat": -34.8789,
+   "lon": -56.11123
+  },
+  {
+   "titular": "Punta del Este (Navidad): violenta pelea callejera horas antes de la balacera",
+   "medio": "Cadena del Mar",
+   "url": "https://cadenadelmar.uy/policiales/punta-del-este-navidad-violenta-pelea-callejera-horas-antes-de-la-balacera-27843",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "zonas": [
+    "Punta del Este"
+   ]
+  },
+  {
+   "titular": "A minutos de la medianoche y chocando camionetas contra la cortina: delincuentes robaron la caja fuerte de una distribuidora",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/a-minutos-la-medianoche-y-chocando-camionetas-contra-la-cortina-delincuentes-robaron-la-caja-fuerte-una-distribuidora-n1026880",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "zonas": [
+    "Colón Centro y Noroeste",
+    "Colón Sureste, Abayubá"
+   ]
+  },
+  {
+   "titular": "Balacera en el Complejo América: cuatro personas resultaron heridas y una bala ingresó a un apartamento",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/balacera-el-complejo-america-cuatro-personas-resultaron-heridas-y-una-bala-ingreso-un-apartamento-n5409075",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "zonas": [
+    "Colón Centro y Noroeste"
+   ]
+  },
+  {
+   "titular": "Tiroteo en la rambla del puerto en Punta del Este dejó un muerto y dos heridos",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/tiroteo-la-rambla-del-puerto-punta-del-este-dejo-un-muerto-y-dos-heridos-n6068280",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "zonas": [
+    "Punta del Este"
+   ],
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/tiroteo-la-rambla-punta-del-este-dejo-un-joven-24-anos-muerto-y-otros-dos-heridos-bala-n1026863",
+     "fecha": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "titular": "La Barra: delincuentes ingresaron a una casa por una ventana y se llevaron más de 34 mil dólares",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/la-barra-delincuentes-ingresaron-una-casa-una-ventana-y-se-llevaron-mas-34-mil-dolares-n1026882",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "zonas": [
+    "La Barra"
+   ]
+  },
+  {
+   "titular": "Tras robar una distribuidora en Colón, los delincuentes escaparon y gritaron \"¡Feliz Navidad!\" a los vecinos",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/tras-robar-una-distribuidora-colon-los-delincuentes-escaparon-y-gritaron-feliz-navidad-los-vecinos-n5409064",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "zonas": [
+    "Colón Centro y Noroeste",
+    "Colón Sureste, Abayubá"
+   ]
+  },
+  {
+   "titular": "Circulaban en una camioneta robada, chocaron y fueron detenidos tras intentar fugar en Carrasco",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/circulaban-una-camioneta-robada-chocaron-y-fueron-detenidos-intentar-fugar-carrasco-n1026818",
+   "tipo": "suceso",
+   "fecha": "2026-12-24",
+   "zonas": [
+    "Carrasco"
+   ]
+  },
+  {
+   "titular": "Dos delincuentes armados intentaron rapiñar local de venta de fuegos artificiales, pero fueron detenidos por la Policía",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/dos-delincuentes-armados-intentaron-rapinar-local-venta-fuegos-artificiales-pero-fueron-detenidos-la-policia-n1026843",
+   "tipo": "suceso",
+   "fecha": "2026-12-24",
+   "zonas": [
+    "Villa Muñoz, Retiro"
+   ],
+   "lugar": "Martín García y Justicia",
+   "lat": -34.88812,
+   "lon": -56.17924
+  },
+  {
+   "titular": "Investigan el homicidio de un hombre cuyo cuerpo semiquemado fue encontrado al costado de un camino en Pajas Blancas",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/investigan-el-homicidio-un-hombre-cuyo-cuerpo-semiquemado-fue-encontrado-al-costado-un-camino-pajas-blancas-n5409042",
+   "tipo": "suceso",
+   "fecha": "2026-12-24",
+   "zonas": [
+    "Casabó, Pajas Blancas"
+   ],
+   "lugar": "Luis de Medina Torres y Camino Sanfuentes",
+   "lat": -34.87531,
+   "lon": -56.31784,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/homicidio-pajas-blancas-encontraron-el-cuerpo-un-hombre-una-cuneta-quemaduras-n1026814",
+     "fecha": "2026-12-24"
+    }
+   ]
+  },
+  {
+   "titular": "Capturaron a dos delincuentes que asaltaron un almacén en Villa Farré y amenazaron a la dueña y a su hijo",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/nacionales/capturaron-dos-delincuentes-que-asaltaron-un-almacen-villa-farre-y-amenazaron-la-duena-y-su-hijo-n5408987",
+   "tipo": "suceso",
+   "fecha": "2026-12-23",
+   "zonas": [
+    "Piedras Blancas"
+   ]
+  },
+  {
+   "titular": "Vecinos de Malvín Norte denuncian reiterados robos tras un nuevo arrebato a una mujer",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/vecinos-malvin-norte-denuncian-reiterados-robos-un-nuevo-arrebato-una-mujer-n5408946",
+   "tipo": "queja",
+   "fecha": "2026-12-22",
+   "zonas": [
+    "Malvín Norte"
+   ],
+   "lugar": "Alto Perú y Taboba",
+   "lat": -34.88543,
+   "lon": -56.12325,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/otra-mujer-sufrio-violenta-rapina-malvin-norte-el-mismo-lugar-donde-arrastraron-una-anciana-setiembre-n1026714",
+     "fecha": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "titular": "Un hombre murió y otro está herido de gravedad: ambos fueron baleados en la cabeza",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/un-hombre-murio-y-otro-esta-herido-gravedad-ambos-fueron-baleados-la-cabeza-n5408928",
+   "tipo": "suceso",
+   "fecha": "2026-12-22",
+   "zonas": [
+    "Manga, Toledo Chico",
+    "Manga"
+   ]
+  },
+  {
+   "titular": "Homicidio en Marconi: un hombre de 31 años fue asesinado de un tiro",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/homicidio-marconi-un-hombre-31-anos-fue-asesinado-un-tiro-n5408913",
+   "tipo": "suceso",
+   "fecha": "2026-12-22",
+   "zonas": [
+    "Casavalle"
+   ],
+   "lugar": "Guarapiru y Doctor Abel Chifflet",
+   "lat": -34.83635,
+   "lon": -56.15395,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/mataron-un-disparo-un-hombre-y-su-cuerpo-fue-encontrado-pasajes-marconi-n1026611",
+     "fecha": "2026-12-22"
+    }
+   ]
+  },
+  {
+   "titular": "Tentativa de Hurto (Punta del Este): motocicleta fue el objetivo en Parada 8 de Playa Mansa",
+   "medio": "Cadena del Mar",
+   "url": "https://cadenadelmar.uy/judiciales/tentativa-de-hurto-punta-del-este-motocicleta-fue-el-objetivo-en-parada-8-de-playa-mansa-27715",
+   "tipo": "suceso",
+   "fecha": "2026-12-22",
+   "zonas": [
+    "Punta del Este"
+   ]
+  },
+  {
+   "titular": "Ataque a tiros dejó un hombre de 35 años muerto y un herido de bala grave en el barrio Capra",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/ataque-tiros-dejo-un-hombre-35-anos-muerto-y-un-herido-bala-grave-el-barrio-capra-n1026658",
+   "tipo": "suceso",
+   "fecha": "2026-12-22",
+   "zonas": [
+    "Villa García, Manga Rural"
+   ]
+  },
+  {
+   "titular": "Robo piraña en una perfumería de Jacinto Vera: cinco delincuentes se llevaron perfumes importados",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/robo-pirana-una-perfumeria-jacinto-vera-cinco-delincuentes-se-llevaron-perfumes-importados-n5408867",
+   "tipo": "suceso",
+   "fecha": "2026-12-21",
+   "zonas": [
+    "Jacinto Vera"
+   ],
+   "lugar": "Avenida General Flores y Avenida General Garibaldi",
+   "lat": -34.87639,
+   "lon": -56.17957
+  },
+  {
+   "titular": "Rapiñaron a repartidores de agua en Jardines del Hipódromo: era el primer día de trabajo del conductor",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/rapinaron-repartidores-agua-jardines-del-hipodromo-era-el-primer-dia-trabajo-del-conductor-n5408894",
+   "tipo": "suceso",
+   "fecha": "2026-12-21",
+   "zonas": [
+    "Jardines del Hipódromo"
+   ]
+  },
+  {
+   "titular": "Una familia perdió todo tras un robo y un incendio en su casa de Brazo Oriental",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/una-familia-perdio-todo-un-robo-y-un-incendio-su-casa-brazo-oriental-n5408832",
+   "tipo": "suceso",
+   "fecha": "2026-12-20",
+   "zonas": [
+    "Brazo Oriental"
+   ]
+  },
+  {
+   "titular": "Balacera en Flor de Maroñas: cuatro personas en un auto dispararon contra dos que estaban en la calle; uno recibió dos impactos en la espalda",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/balacera-flor-maronas-cuatro-personas-un-auto-dispararon-contra-dos-que-estaban-la-calle-uno-recibio-dos-impactos-la-espalda-n1026502",
+   "tipo": "suceso",
+   "fecha": "2026-12-20",
+   "zonas": [
+    "Flor de Maroñas"
+   ]
+  },
+  {
+   "titular": "Balearon a un repartidor durante un intento de rapiña en el barrio Peñarol",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/balearon-un-repartidor-un-intento-rapina-el-barrio-penarol-n5408828",
+   "tipo": "suceso",
+   "fecha": "2026-12-20",
+   "zonas": [
+    "Peñarol, Lavalleja"
+   ],
+   "lugar": "Henderson y Senen Rodríguez",
+   "lat": -34.82258,
+   "lon": -56.19942
+  },
+  {
+   "titular": "Un hombre de 33 años fue asesinado en Belvedere y hay dos detenidos",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/un-hombre-33-anos-fue-asesinado-belvedere-y-hay-dos-detenidos-n5408827",
+   "tipo": "suceso",
+   "fecha": "2026-12-20",
+   "zonas": [
+    "Belvedere"
+   ]
+  },
+  {
+   "titular": "Rapiñó a cinco adolescentes en Ellauri y Gabriel Pereira; fue detenido en la rambla",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/rapino-cinco-adolescentes-ellauri-y-gabriel-pereira-fue-detenido-la-rambla-n1026436",
+   "tipo": "suceso",
+   "fecha": "2026-12-19",
+   "zonas": [
+    "Pocitos"
+   ],
+   "lugar": "José Ellauri y Gabriel A. Pereira",
+   "lat": -34.90761,
+   "lon": -56.14955
+  },
+  {
+   "titular": "Un hombre fue asesinado a tiros en el barrio Maracaná tras intentar refugiarse en una peluquería",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/un-hombre-fue-asesinado-tiros-el-barrio-maracana-intentar-refugiarse-una-peluqueria-n5408767",
+   "tipo": "suceso",
+   "fecha": "2026-12-18",
+   "zonas": [
+    "La Paloma, Tomkinson"
+   ],
+   "lugar": "Miguel de Unamuno y Avenida Cibils",
+   "lat": -34.85016,
+   "lon": -56.27156,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/mataron-17-disparos-un-joven-dentro-una-peluqueria-el-barrio-maracana-n1026370",
+     "fecha": "2026-12-18"
+    }
+   ]
+  },
+  {
+   "titular": "Comerciantes del Centro preocupados por inseguridad: intentaron robar una rotisería y una barbería",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/comerciantes-del-centro-preocupados-inseguridad-intentaron-robar-una-rotiseria-y-una-barberia-n5408772",
+   "tipo": "queja",
+   "fecha": "2026-12-18",
+   "zonas": [
+    "Centro"
+   ],
+   "lugar": "Zelmar Michelini y Soriano",
+   "lat": -34.9077,
+   "lon": -56.19005
+  },
+  {
+   "titular": "Un hombre de 39 años fue baleado en Manga",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/un-hombre-39-anos-fue-baleado-manga-n5408740",
+   "tipo": "suceso",
+   "fecha": "2026-12-17",
+   "zonas": [
+    "Manga, Toledo Chico",
+    "Manga"
+   ],
+   "lugar": "Camino Petirossi y Avenida Don Pedro de Mendoza",
+   "lat": -34.80608,
+   "lon": -56.16146
+  },
+  {
+   "titular": "Dos balaceras en Marconi dejaron un adolescente de 17 años muerto; hubo alrededor de 50 disparos",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/dos-balaceras-marconi-dejaron-un-adolescente-17-anos-muerto-hubo-alrededor-50-disparos-n1026250",
+   "tipo": "suceso",
+   "fecha": "2026-12-17",
+   "zonas": [
+    "Casavalle"
+   ],
+   "lugar": "Doctor Alejandro Nogueira y Juan Acosta",
+   "lat": -34.83649,
+   "lon": -56.16374
+  },
+  {
+   "titular": "Hurto de Motocicleta (barrio Pinares): apenas 20 segundos y a plena luz del día",
+   "medio": "Cadena del Mar",
+   "url": "https://cadenadelmar.uy/policiales/hurto-de-motocicleta-barrio-pinares-apenas-20-segundos-y-a-plena-luz-del-dia-27548",
+   "tipo": "suceso",
+   "fecha": "2026-12-17",
+   "zonas": [
+    "Pinares, Las Delicias"
+   ]
+  },
+  {
+   "titular": "Joven de 19 años fue asesinado a disparos en Piedras Blancas: tenía antecedentes penales",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/joven-19-anos-fue-asesinado-disparos-piedras-blancas-tenia-antecedentes-penales-n6067420",
+   "tipo": "suceso",
+   "fecha": "2026-12-16",
+   "zonas": [
+    "Piedras Blancas"
+   ],
+   "lugar": "Adolfo Artagaveytia y Profesor Roberto Ibañez",
+   "lat": -34.82795,
+   "lon": -56.13284
+  },
+  {
+   "titular": "Balearon a un adolescente y prendieron fuego su casa en Marconi: está grave",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/balearon-un-adolescente-y-prendieron-fuego-su-casa-marconi-esta-grave-n5408683",
+   "tipo": "suceso",
+   "fecha": "2026-12-16",
+   "zonas": [
+    "Casavalle"
+   ]
+  },
+  {
+   "titular": "Motochorros arrebataban cadenitas en la rambla pero chocaron con una camioneta y fueron arrestados",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/motochorros-arrebataban-cadenitas-la-rambla-pero-chocaron-una-camioneta-y-fueron-arrestados-n1026143",
+   "tipo": "suceso",
+   "fecha": "2026-12-16",
+   "zonas": [
+    "Punta Carretas"
+   ]
+  },
+  {
+   "titular": "La Policía investiga dos homicidios: un joven de 20 años fue baleado en el Cerro y un hombre de 38 fue apuñalado en Parque Rodó",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/la-policia-investiga-dos-homicidios-un-joven-20-anos-fue-baleado-el-cerro-y-un-hombre-38-fue-apunalado-parque-rodo-n6067152",
+   "tipo": "suceso",
+   "fecha": "2026-12-14",
+   "zonas": [
+    "Cerro",
+    "Parque Rodó"
+   ]
+  },
+  {
+   "titular": "Vandalismo y Robos (Casetas de Guardavidas): personas en situación de calle las violentan, ocupan y pernoctan en ellas",
+   "medio": "Cadena del Mar",
+   "url": "https://cadenadelmar.uy/policiales/vandalismo-y-robos-casetas-de-guardavidas-personas-en-situacion-de-calle-las-violentan-ocupan-y-pernoctan-en-ellas-27377",
+   "tipo": "suceso",
+   "fecha": "2026-12-12",
+   "zonas": [
+    "Punta del Este"
+   ]
+  },
+  {
+   "titular": "Mataron a balazos a un hombre de 30 años en barrio Los Palomares: es el octavo asesinato desde el fin de semana",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/mataron-balazos-un-hombre-30-anos-barrio-los-palomares-es-el-octavo-asesinato-el-fin-semana-n6066545",
+   "tipo": "suceso",
+   "fecha": "2026-12-08",
+   "zonas": [
+    "Casavalle"
+   ],
+   "lugar": "Avenida Gustavo A. Volpe y Pasaje Burgues",
+   "lat": -34.83483,
+   "lon": -56.17054
+  },
+  {
+   "titular": "Niño de 10 años fue baleado mientras iba en moto con adolescente de 17 en Peñarol: está estable en el Pereira Rossell",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/nino-10-anos-fue-baleado-mientras-iba-moto-adolescente-17-penarol-esta-estable-el-pereira-rossell-n6066534",
+   "tipo": "suceso",
+   "fecha": "2026-12-08",
+   "zonas": [
+    "Peñarol, Lavalleja"
+   ]
+  },
+  {
+   "titular": "Doble homicidio en Lezica: asesinaron a balazos a dos hombres de 24 y 27 años",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/doble-homicidio-lezica-asesinaron-balazos-dos-hombres-24-y-27-anos-n6066377",
+   "tipo": "suceso",
+   "fecha": "2026-12-06",
+   "zonas": [
+    "Lezica, Melilla"
+   ]
+  },
+  {
+   "titular": "Un hombre fue baleado en un bar de Rivera y Ponce, en Pocitos: recibió dos disparos y está fuera de peligro",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/un-hombre-fue-baleado-un-bar-rivera-y-ponce-pocitos-recibio-dos-disparos-y-esta-fuera-peligro-n6066372",
+   "tipo": "suceso",
+   "fecha": "2026-12-06",
+   "zonas": [
+    "Pocitos"
+   ],
+   "lugar": "Avenida General Rivera y Avenida Ingeniero Luis P. Ponce",
+   "lat": -34.90283,
+   "lon": -56.1614
+  }
+ ],
+ "vistos": {
+  "https://cadenadelmar.uy/policiales/punta-del-este-navidad-violenta-pelea-callejera-horas-antes-de-la-balacera-27843": "2026-12-25",
+  "https://www.telenoche.com.uy/sociedad/vecinos-malvin-norte-denuncian-robos-y-aseguran-que-delincuentes-viven-cruzando-la-calle-n5409096": "2026-12-26",
+  "https://www.telenoche.com.uy/sociedad/el-lugar-mas-seguro-es-el-bano-el-pedido-del-presidente-del-complejo-america-las-balaceras-colon-n5409116": "2026-12-27",
+  "https://www.telenoche.com.uy/sociedad/asesinaron-un-disparo-la-cabeza-un-hombre-el-barrio-penarol-n5409114": "2026-12-27",
+  "https://www.telenoche.com.uy/sociedad/ingresaron-vestidos-policias-rapinar-un-comercio-uno-fue-abatido-otro-detenido-y-hay-dos-profugos-n5409107": "2026-12-27",
+  "https://www.telenoche.com.uy/sociedad/balaceras-el-complejo-america-encontraron-un-fusil-tirado-el-patio-y-hubo-tres-dias-consecutivos-disparos-n5409102": "2026-12-27",
+  "https://www.telenoche.com.uy/sociedad/carrasco-al-menos-20-delincuentes-intentaron-robar-una-perfumeria-dos-ocasiones-n5409101": "2026-12-27",
+  "https://www.subrayado.com.uy/mataron-un-hombre-un-disparo-la-cabeza-el-barrio-penarol-n1027005": "2026-12-27",
+  "https://www.subrayado.com.uy/llegaron-uniformados-como-policias-y-nos-maniataron-relato-comerciante-victima-rapina-salto-n1027004": "2026-12-27",
+  "https://www.subrayado.com.uy/policia-incauto-un-fusil-una-nueva-balacera-la-zona-del-complejo-america-n1026998": "2026-12-27",
+  "https://www.subrayado.com.uy/delincuentes-intentaron-cometer-un-robo-pirana-carrasco-usaron-amoladoras-y-llegaron-siete-motos-n1026994": "2026-12-27",
+  "https://www.subrayado.com.uy/ingresaron-un-comercio-vestidos-policia-rapinar-uno-fue-abatido-otro-detenido-y-hay-dos-profugos-n1026986": "2026-12-27",
+  "https://www.elobservador.com.uy/nacional/rapina-un-almacen-salto-termino-un-delincuente-muerto-disparo-policial-otro-detenido-y-dos-profugos-n6068398": "2026-12-27",
+  "https://www.montevideo.com.uy/auc.aspx?986890": "2026-12-27",
+  "https://www.telenoche.com.uy/sociedad/asesinaron-varios-disparos-un-hombre-47-anos-el-barrio-marconi-n5409123": "2026-12-28",
+  "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028": "2026-12-28",
+  "https://www.montevideo.com.uy/auc.aspx?986931": "2026-12-28",
+  "https://www.teledoce.com/telemundo/policiales/vecinos-del-complejo-america-recolectan-firmas-para-exigir-medidas-urgentes-de-seguridad-ante-reiteradas-balaceras/": "2026-12-28"
+ }
+}

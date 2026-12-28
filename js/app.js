@@ -135,15 +135,53 @@
   }
   const pin = (lat, lon, c) => L.marker([lat, lon], { icon: L.divIcon({ className: c, iconSize: [36, 36], iconAnchor: c === 'meta' ? [18, 34] : [18, 18] }), interactive: false, keyboard: false });
 
+  const marcas = L.layerGroup().addTo(mapa);
+  const dias = (iso) => Math.floor((Date.now() - Date.parse(iso + 'T12:00:00-03:00')) / 864e5);
   function pintarAvisos() {
-    const hoy = Date.now();
+    marcas.clearLayers();
     for (const a of avisos) {
-      const dias = Math.floor((hoy - Date.parse(a.fecha + 'T12:00:00-03:00')) / 864e5);
-      if (dias > CADUCA[a.tipo]) continue;
-      a.vigente = true;
-      L.marker([a.lat, a.lon], { icon: L.divIcon({ className: 'aviso ' + a.tipo, iconSize: [44, 44] }), title: 'Aviso: ' + a.lugar, alt: 'Aviso: ' + a.lugar })
-        .addTo(mapa).on('click', () => { if (guia) return; panel = null; elegido = { aviso: a }; siguiendo = false; abrirHoja(); pintar(); });
+      a.vigente = dias(a.fecha) <= CADUCA[a.tipo];
+      if (!a.vigente) continue;
+      L.marker([a.lat, a.lon], { icon: L.divIcon({ className: `aviso ${a.tipo}${a.auto ? ' auto' : ''}`, iconSize: [44, 44] }), title: 'Aviso: ' + a.lugar, alt: 'Aviso: ' + a.lugar, zIndexOffset: a.auto ? -200 : 0 })
+        .addTo(marcas).on('click', () => { if (guia) return; panel = null; elegido = { aviso: a }; siguiendo = false; abrirHoja(); pintar(); });
     }
+  }
+
+  // ---------- noticias automáticas (las escribe herramientas/noticias.py cada hora) ----------
+  let noticias = [], prensa = null, pedidas = 0;
+  function ponerNoticias(d) {
+    prensa = d;
+    noticias = d.noticias.filter((n) => /^https:\/\//.test(n.url) && dias(n.fecha) <= CADUCA[n.tipo]);
+    avisos = avisos.filter((a) => !a.auto);
+    const aMano = avisos.filter((a) => dias(a.fecha) <= CADUCA[a.tipo]);
+    // Si ya hay un aviso revisado a mano en ese cruce, no se pone otro encima.
+    for (const n of noticias) if (n.lat && !aMano.some((a) => Rutas.metrosEntre([a.lat, a.lon], [n.lat, n.lon]) < 150)) avisos.push({ ...n, auto: true, zona: n.zonas.join(' / '), publicado: n.fecha });
+  }
+  function pedirNoticias() {
+    pedidas = Date.now();
+    return leer('data/noticias.json').then(ponerNoticias).catch((e) => console.warn(e));
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && prensa && Date.now() - pedidas > 1200000) pedirNoticias().then(() => { pintarAvisos(); colocarSitios(); if (!guia && !panel && !elegido && !destino) pintar(); });
+  });
+  const medios = (n) => [n, ...(n.otros || [])].flatMap((o, i) => [i ? ' · ' : '', enlace(o.url, o.medio)]);
+  const filaNoticia = (n, conZona) => el('li', {}, el('b', {}, `«${n.titular}»`), el('span', { class: 'menor' }, `${fecha(n.fecha)}${conZona ? ' · ' + n.zonas.join(' / ') : ''} · `, medios(n)),
+    n.lat && boton('Ver en el mapa', () => { panel = null; mensaje = ''; siguiendo = false; elegido = { aviso: avisos.find((a) => a.url === n.url) || avisos.find((a) => Rutas.metrosEntre([a.lat, a.lon], [n.lat, n.lon]) < 150) || { ...n, auto: true, zona: n.zonas.join(' / '), publicado: n.fecha } }; abrirHoja(); pintar(); encuadrar([[n.lat, n.lon]], 16); }, 'enlace'));
+  function noticiasDe(z) {
+    const l = noticias.filter((n) => n.zonas.includes(z.properties.nombre));
+    if (!l.length) return null;
+    return el('details', { class: 'solo-abierta' }, el('summary', {}, `En las noticias (${l.length})`), el('ul', { class: 'noticias' }, l.slice(0, 5).map((n) => filaNoticia(n))), l.length > 5 && boton('Ver todas las noticias', () => abrirPanel('noticias'), 'enlace'),
+      el('p', { class: 'menor' }, 'Recogidas de forma automática. No cambian el color de la zona.'));
+  }
+  function vistaNoticias() {
+    const v = verTodos ? noticias : noticias.slice(0, 10), h = prensa && new Date(prensa.revisado), horas = h && (Date.now() - h) / 36e5;
+    const cuando = h && `${h.toLocaleDateString('es', { day: 'numeric', month: 'short' })} a las ${h.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
+    return [cabecera('noticia', 'Últimas noticias', 'Robos y violencia en las zonas del mapa'),
+      !prensa ? nota('No se han podido cargar las noticias.') : el('p', { class: 'menor bloque' }, `Revisado el ${cuando}.`, horas > 24 && el('b', {}, ' Hace más de un día: puede faltar algo reciente.'), prensa.fallos.length > 0 && ` No se pudo leer: ${prensa.fallos.join(', ')}.`),
+      prensa && !noticias.length && el('p', { class: 'bloque' }, 'No hay noticias recientes. No significa que no pase nada.'),
+      v.length > 0 && el('ul', { class: 'noticias bloque' }, v.map((n) => filaNoticia(n, true))),
+      noticias.length > v.length && boton(`Ver las ${noticias.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
+      el('p', { class: 'menor bloque' }, 'Se leen solas varias veces al día en Montevideo Portal, Telenoche, Subrayado, El Observador, Teledoce, Cadena del Mar y FM Gente. Puede haber errores o faltar noticias. No cambian el color de las zonas.')];
   }
 
   // ---------- qué recomendar ----------
@@ -196,7 +234,7 @@
       cartelZona(zona, zona ? 'Has tocado' : 'Este punto', quitarElegido),
       el('div', { class: 'par' }, boton('Ir a este punto', () => irA({ nombre: 'Punto en el mapa', lat, lon }), 'gordo', 'lugar')),
       zona && bloque('Si vas', precauciones(zona)),
-      zona && porque(zona),
+      zona && noticiasDe(zona), zona && porque(zona),
     ];
   }
   // ---------- fotos de los sitios (Wikimedia Commons) ----------
@@ -277,11 +315,17 @@
       el('div', { class: 'par' }, boton('Ir aquí', () => irA({ nombre: s.n, lat: s.lat, lon: s.lon }), 'gordo', 'lugar')),
       el('p', { class: 'bloque' }, s.d ? s.d + ' ' : 'Solo tengo la ubicación, sin descripción. ', enlace(s.u, s.f)),
       entradas(s),
-      z && bloque('Si vas', precauciones(z)), z && porque(z),
+      z && bloque('Si vas', precauciones(z)), z && noticiasDe(z), z && porque(z),
     ];
   }
   function vistaAviso() {
     const a = elegido.aviso, z = zonaEn(a.lat, a.lon);
+    if (a.auto) return [
+      cartel(clase(z), 'En las noticias · ' + a.zona, a.lugar, a.tipo === 'queja' ? 'Los vecinos se quejan de esta zona.' : 'Marcada por un suceso concreto.', quitarElegido),
+      el('p', { class: 'bloque' }, el('b', {}, `«${a.titular}»`)),
+      el('p', { class: 'bloque' }, `${fecha(a.fecha)}. `, medios(a)),
+      el('p', { class: 'menor bloque solo-abierta' }, `La app ha leído la noticia y ha puesto el punto sola, así que puede equivocarse. Se quita ${CADUCA[a.tipo]} días después.`),
+    ];
     return [
       cartel(clase(z), 'Calle mencionada · ' + a.zona, a.lugar, a.tipo === 'queja' ? 'Los vecinos la nombran. Mejor pasa por otra calle.' : 'Marcada por un suceso concreto.', quitarElegido),
       el('p', { class: 'bloque' }, a.motivo),
@@ -319,14 +363,14 @@
   function tirasCerca() {
     const { zona, aviso } = alrededor(), t = [];
     if (zona) t.push(el('p', { class: 'cerca' }, el('i', { n: nivel(zona.z) }), el('span', {}, el('b', {}, `A ${metros(zona.d)}: ${zona.z.properties.nombre}. `), NOMBRE[nivel(zona.z)] + '.')));
-    if (aviso) t.push(el('p', { class: 'cerca' }, el('i', { class: 'punto' }), el('span', {}, el('b', {}, `A ${metros(aviso.d)}: ${aviso.a.lugar}. `), 'La nombran ' + (aviso.a.tipo === 'queja' ? 'los vecinos.' : 'por un suceso reciente.'))));
+    if (aviso) t.push(el('p', { class: 'cerca' }, el('i', { class: 'punto' }), el('span', {}, el('b', {}, `A ${metros(aviso.d)}: ${aviso.a.lugar}. `), aviso.a.tipo === 'queja' ? 'La nombran los vecinos.' : 'La nombran por un suceso reciente.')));
     return t;
   }
   function vistaAqui() {
     const z = zonaEn(posicion.lat, posicion.lon);
     return [...tirasCerca(), cartelZona(z, 'Estás en'),
       posicion.precision > 100 && el('p', { class: 'menor bloque' }, `Ubicación poco precisa: puede fallar unos ${Math.round(posicion.precision)} m.`),
-      z && bloque('Mientras caminas', precauciones(z)), z && porque(z)];
+      z && bloque('Mientras caminas', precauciones(z)), z && noticiasDe(z), z && porque(z)];
   }
 
   // ---------- destino y camino ----------
@@ -448,7 +492,7 @@
       sitio && entradas(sitio),
       bloque('Precauciones', precauciones(z, peor)),
       sitio?.d && bloque('Qué es', [el('p', {}, sitio.d + ' ', enlace(sitio.u, sitio.f))]),
-      pasos(), z && porque(z),
+      pasos(), z && noticiasDe(z), z && porque(z),
     ];
   }
   function irA(l) {
@@ -620,6 +664,7 @@
   const horariosA = (o, d) => { largo = null; abrirPanel('largos'); Transporte.cargar('largos').then(() => { largo = { o: Transporte.lugar(o), d: Transporte.lugar(d), fecha: Transporte.ahora().fecha }; pintar(); }).catch(() => {}); };
   function vistaPanel() {
     if (panel === 'sinred') return vistaSinRed();
+    if (panel === 'noticias') return vistaNoticias();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
         filaServicio('bus', 'Bus de Montevideo a Colonia', 'Para salir en barco desde allí', null, () => horariosA('Montevideo', 'Colonia'))),
@@ -648,6 +693,7 @@
       filaServicio('tren', 'Tren', 'Ahora no hay de pasajeros', null, () => abrirPanel('tren')),
       filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici')),
       el('h3', {}, 'La app'),
+      filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
       filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')));
     m.showModal(); m.scrollTop = 0;
   };
@@ -1063,9 +1109,12 @@
 
   // ---------- arranque ----------
   const leer = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-  Promise.all([leer('data/zonas.geojson'), leer('data/avisos.json'), leer('data/lugares.json'), leer('data/sitios.json').catch((e) => { console.error(e); return { sitios: [] }; }), leer('data/enlaces.json').catch((e) => { console.error(e); return enlaces; })]).then(([g, a, l, s, web]) => {
+  const prensaLista = leer('data/noticias.json').catch((e) => { console.warn(e); return null; });
+  pedidas = Date.now();
+  Promise.all([leer('data/zonas.geojson'), leer('data/avisos.json'), leer('data/lugares.json'), leer('data/sitios.json').catch((e) => { console.error(e); return { sitios: [] }; }), leer('data/enlaces.json').catch((e) => { console.error(e); return enlaces; }), prensaLista]).then(([g, a, l, s, web, np]) => {
     enlaces = web;
     zonas = g.features; meta = g; avisos = a.avisos; lugares = l.lugares; sitios = s.sitios;
+    if (np) ponerNoticias(np);
     const yaEsta = new Set(lugares.map((x) => Rutas.normal(x[0])));
     for (const x of sitios) if (!yaEsta.has(Rutas.normal(x.n))) lugares.push([x.n, x.lat, x.lon]);
     for (const z of zonas) {
