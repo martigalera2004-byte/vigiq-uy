@@ -405,6 +405,7 @@ def main():
     d = {"revisado": ahora.isoformat(timespec="minutes"), "fallos": sorted(set(fallos)), "noticias": lista, "vistos": vistos}
     # Sin novedades, la hora de revisión se apunta como mucho cada 6 horas, para no publicar la web sin motivo.
     igual = json.dumps(lista) == json.dumps(json.loads(SALIDA.read_text())["noticias"]) if SALIDA.exists() else False
+    igual = igual and d["fallos"] == antes.get("fallos")
     if igual and ahora - datetime.fromisoformat(antes["revisado"]) < timedelta(hours=5, minutes=45):
         print("Sin novedades.")
         return

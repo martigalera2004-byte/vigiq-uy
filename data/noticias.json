@@ -3,36 +3,6 @@
  "fallos": [],
  "noticias": [
   {
-   "titular": "Asesinaron de varios disparos a un hombre de 47 años en el barrio Marconi",
-   "medio": "Telenoche",
-   "url": "https://www.telenoche.com.uy/sociedad/asesinaron-varios-disparos-un-hombre-47-anos-el-barrio-marconi-n5409123",
-   "tipo": "suceso",
-   "fecha": "2026-12-28",
-   "zonas": [
-    "Casavalle"
-   ]
-  },
-  {
-   "titular": "Un hombre de 47 años fue asesinado a tiros en Plácido Ellauri",
-   "medio": "Subrayado",
-   "url": "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028",
-   "tipo": "suceso",
-   "fecha": "2026-12-28",
-   "zonas": [
-    "Piedras Blancas"
-   ]
-  },
-  {
-   "titular": "Vecinos del Complejo América recolectan firmas para exigir medidas urgentes de seguridad ante reiteradas balaceras",
-   "medio": "Teledoce",
-   "url": "https://www.teledoce.com/telemundo/policiales/vecinos-del-complejo-america-recolectan-firmas-para-exigir-medidas-urgentes-de-seguridad-ante-reiteradas-balaceras/",
-   "tipo": "queja",
-   "fecha": "2026-12-28",
-   "zonas": [
-    "Colón Centro y Noroeste"
-   ]
-  },
-  {
    "titular": "Asesinaron de un disparo en la cabeza a un hombre en el barrio Peñarol",
    "medio": "Telenoche",
    "url": "https://www.telenoche.com.uy/sociedad/asesinaron-un-disparo-la-cabeza-un-hombre-el-barrio-penarol-n5409114",
@@ -581,10 +551,6 @@
   "https://www.subrayado.com.uy/delincuentes-intentaron-cometer-un-robo-pirana-carrasco-usaron-amoladoras-y-llegaron-siete-motos-n1026994": "2026-12-27",
   "https://www.subrayado.com.uy/ingresaron-un-comercio-vestidos-policia-rapinar-uno-fue-abatido-otro-detenido-y-hay-dos-profugos-n1026986": "2026-12-27",
   "https://www.elobservador.com.uy/nacional/rapina-un-almacen-salto-termino-un-delincuente-muerto-disparo-policial-otro-detenido-y-dos-profugos-n6068398": "2026-12-27",
-  "https://www.montevideo.com.uy/auc.aspx?986890": "2026-12-27",
-  "https://www.telenoche.com.uy/sociedad/asesinaron-varios-disparos-un-hombre-47-anos-el-barrio-marconi-n5409123": "2026-12-28",
-  "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028": "2026-12-28",
-  "https://www.montevideo.com.uy/auc.aspx?986931": "2026-12-28",
-  "https://www.teledoce.com/telemundo/policiales/vecinos-del-complejo-america-recolectan-firmas-para-exigir-medidas-urgentes-de-seguridad-ante-reiteradas-balaceras/": "2026-12-28"
+  "https://www.montevideo.com.uy/auc.aspx?986890": "2026-12-27"
  }
 }
