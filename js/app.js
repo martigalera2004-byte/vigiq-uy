@@ -755,67 +755,93 @@
   addEventListener('online', () => { pintarRed(); if (!fondo) ponerFondo(momento); pedirCambio(); });
 
   // ---------- avisos con la app cerrada ----------
-  // El móvil crea su clave y su dirección de avisos. Con las zonas elegidas forman un código que se guarda como secreto en GitHub:
-  // la web no tiene servidor propio y nada de esto se publica.
-  const GITHUB = 'https://github.com/martigalera2004-byte/vigiq-uy';
+  // El móvil da su dirección de avisos y las zonas elegidas al servicio de la carpeta avisos/, que mira las noticias y avisa.
+  const SERVICIO = 'https://vigia-avisos.netlify.app/movil';
   const REGIONES = { montevideo: 'Montevideo', maldonado: 'Maldonado', rocha: 'Rocha' };
-  let avisa = { z: [] }, suscrito = null, recienCopiado = false;
-  try { avisa = { z: [], ...JSON.parse(localStorage.getItem('avisos')) }; } catch { /* navegación privada */ }
+  let avisa = { z: Object.keys(REGIONES).map((r) => '@' + r), si: false, falta: false }, suscrito = null, ocupado = '', zonasAbiertas = false, esperaZonas = null;
+  try { const a = JSON.parse(localStorage.getItem('avisos')); if (a && !a.k && Array.isArray(a.z)) avisa = { ...avisa, ...a }; } catch { /* navegación privada */ }
   const guardarAvisa = () => { try { localStorage.setItem('avisos', JSON.stringify(avisa)); } catch { /* navegación privada */ } };
   const puedeAvisar = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
   const a64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const huellaZonas = () => [...avisa.z].sort().join('|');
+  const de64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+  async function servicio(datos) {
+    const r = await fetch(SERVICIO, { signal: AbortSignal.timeout(15000), credentials: 'omit', ...(datos && { method: 'POST', body: JSON.stringify(datos) }) });
+    if (!r.ok) throw Object.assign(new Error('servicio de avisos: ' + r.status), { status: r.status });
+    return r.json();
+  }
+  const guardarMovil = () => { const s = suscrito.toJSON(); return servicio({ que: 'guardar', e: s.endpoint, p: s.keys.p256dh, a: s.keys.auth, z: avisa.z }); };
+  async function suscribir() {
+    const reg = await navigator.serviceWorker.ready, { clave } = await servicio(), ya = await reg.pushManager.getSubscription();
+    const misma = ya?.options?.applicationServerKey && a64(ya.options.applicationServerKey) === clave;
+    if (ya && !misma) await ya.unsubscribe();
+    suscrito = misma ? ya : await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: de64(clave) });
+    await guardarMovil();
+    if (avisa.e && avisa.e !== suscrito.endpoint) servicio({ que: 'borrar', e: avisa.e }).catch((x) => console.warn(x)); // la dirección vieja, para no avisar dos veces
+    avisa.e = suscrito.endpoint; avisa.si = true; avisa.falta = false; guardarAvisa();
+  }
+  // Al abrir la app: si el móvil ha perdido los avisos o quedó algo sin guardar, se arregla solo.
   async function mirarAvisos() {
-    try { suscrito = puedeAvisar ? await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() || null : null; } catch (e) { console.warn(e); suscrito = null; }
+    if (puedeAvisar && !ocupado) try {
+      suscrito = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() || null;
+      if (avisa.si && Notification.permission === 'granted' && navigator.onLine) { if (!suscrito) await suscribir(); else if (avisa.falta) await guardarZonas(); }
+    } catch (e) { console.warn(e); }
     if (panel === 'avisos') pintar();
   }
-  const codigo = () => { const s = suscrito.toJSON(); return 'vigia1.' + a64(new TextEncoder().encode(JSON.stringify({ e: s.endpoint, p: s.keys.p256dh, a: s.keys.auth, v: avisa.v, k: avisa.k, z: avisa.z }))); };
-  const listo = () => !!(suscrito && avisa.k && avisa.e === suscrito.endpoint);
-  async function activarAvisos() {
-    mensaje = '';
-    try {
-      if ((await Notification.requestPermission()) !== 'granted') { mensaje = 'No has dado permiso. En el iPhone: Ajustes, Notificaciones, Vigía, y activa «Permitir notificaciones».'; return pintar(); }
-      const reg = await navigator.serviceWorker.ready;
-      await (await reg.pushManager.getSubscription())?.unsubscribe();
-      const par = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign']), pub = await crypto.subtle.exportKey('raw', par.publicKey);
-      suscrito = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: new Uint8Array(pub) });
-      avisa = { z: avisa.z, v: a64(pub), k: (await crypto.subtle.exportKey('jwk', par.privateKey)).d, e: suscrito.endpoint };
-      guardarAvisa();
-    } catch (e) { console.warn(e); mensaje = 'No se han podido activar los avisos. Comprueba la conexión y prueba otra vez.'; }
-    pintar();
+  async function tarea(nombre, fn, fallo) {
+    if (ocupado) return;
+    ocupado = nombre; mensaje = ''; pintar();
+    try { await fn(); } catch (e) { console.warn(e); mensaje = navigator.onLine ? fallo : 'No hay conexión. Prueba cuando tengas internet.'; }
+    ocupado = ''; pintar();
   }
-  async function apagarAvisos() {
-    try { await suscrito?.unsubscribe(); } catch (e) { console.warn(e); }
-    suscrito = null; avisa = { z: avisa.z }; guardarAvisa();
-    mensaje = 'Avisos apagados en este móvil.'; pintar();
+  const activarAvisos = () => {
+    const permiso = Notification.requestPermission(); // el iPhone solo lo permite justo al tocar
+    return tarea('activar', async () => {
+      if ((await permiso) !== 'granted') { mensaje = 'No has dado permiso. En el iPhone: Ajustes, Notificaciones, Vigía, y activa «Permitir notificaciones».'; return; }
+      await suscribir();
+    }, 'No se han podido activar los avisos. Prueba otra vez en un rato.');
+  };
+  const probarAviso = () => tarea('probar', async () => {
+    let r;
+    try { r = await servicio({ que: 'probar', e: suscrito.endpoint }); } catch (e) { if (e.status !== 404) throw e; await guardarMovil(); r = await servicio({ que: 'probar', e: suscrito.endpoint }); }
+    mensaje = r.ok ? 'Aviso de prueba enviado. Te llega en unos segundos.' : 'El móvil no ha aceptado el aviso. Apágalos y actívalos otra vez.';
+  }, 'No se ha podido enviar la prueba. Prueba otra vez en un rato.');
+  const apagarAvisos = () => tarea('apagar', async () => {
+    const e = suscrito?.endpoint;
+    avisa.si = false; delete avisa.e; guardarAvisa();
+    await suscrito?.unsubscribe(); suscrito = null; mensaje = 'Avisos apagados en este móvil.';
+    if (e) await servicio({ que: 'borrar', e }).catch((x) => console.warn(x)); // si falla, se borra solo al primer aviso que no llegue
+  }, 'No se han podido apagar. Prueba otra vez.');
+  async function guardarZonas() {
+    avisa.falta = true; guardarAvisa();
+    if (!avisa.z.length) return;
+    const z = avisa.z.join('|');
+    try { await guardarMovil(); if (z === avisa.z.join('|')) avisa.falta = false; } catch (e) { console.warn(e); }
+    guardarAvisa();
+    if (panel === 'avisos') pintar();
   }
-  const copiar = (texto, bien) => (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject(new Error('sin portapapeles'))).then(bien).catch(() => { mensaje = 'No se ha podido copiar. Prueba otra vez.'; pintar(); });
-  function elegirZona(k, si) { avisa.z = avisa.z.filter((x) => x !== k); if (si) avisa.z.push(k); recienCopiado = false; guardarAvisa(); pintar(); }
+  function elegirZona(k, si) {
+    avisa.z = avisa.z.filter((x) => x !== k); if (si) avisa.z.push(k);
+    if (avisa.si && suscrito) { avisa.falta = true; clearTimeout(esperaZonas); esperaZonas = setTimeout(guardarZonas, 900); }
+    guardarAvisa(); mensaje = ''; pintar();
+  }
   const casilla = (k, t, dentroDe) => el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: avisa.z.includes(k) || avisa.z.includes(dentroDe), disabled: avisa.z.includes(dentroDe), onchange: (e) => elegirZona(k, e.target.checked) }), el('span', {}, t));
-  let zonasAbiertas = false;
   function vistaAvisos() {
     const cab = cabecera('campana', 'Avisos en el móvil', 'Aunque la app esté cerrada');
     if (!puedeAvisar) return [cab, el('p', { class: 'bloque' }, instalada ? 'Este móvil no permite avisos de webs. En el iPhone hace falta iOS 16.4 o posterior.' : 'Primero pon el icono en la pantalla de inicio y abre Vigía desde ahí. En Safari el iPhone no deja recibir avisos.'), !instalada && el('div', { class: 'par' }, boton('Cómo poner el icono', () => abrirPanel('sinred'), 'gordo', 'bajar'))];
-    const hecho = listo(), cambiado = hecho && avisa.copiado !== undefined && avisa.copiado !== huellaZonas(), sinRegion = zonas.filter((z) => z.properties.region);
-    const mas = el('details', { open: zonasAbiertas, ontoggle: (e) => { zonasAbiertas = e.target.open; } }, el('summary', {}, 'Elegir barrios y pueblos'),
-      Object.entries(REGIONES).map(([r, t]) => [el('h3', {}, t), sinRegion.filter((z) => z.properties.region === r).map((z) => z.properties.nombre).sort((a, b) => a.localeCompare(b, 'es')).map((n) => casilla(n, n, '@' + r))]));
+    const hecho = !!(avisa.si && suscrito), b = (t, fn, nombre, clase = 'gordo') => el('button', { type: 'button', class: clase, disabled: !!ocupado || !avisa.z.length, onclick: fn }, ocupado === nombre ? 'Un momento…' : t);
     return [cab,
-      cambiado && el('p', { class: 'cerca' }, el('i', { n: 1 }), 'Has cambiado las zonas. Copia el código y pégalo otra vez en GitHub.'),
-      avisa.k && !hecho && el('p', { class: 'cerca' }, el('i', { n: 1 }), 'El móvil ha apagado los avisos. Actívalos otra vez y cambia el código en GitHub.'),
-      el('div', { class: 'bloque' }, el('h3', {}, '1. Elige de dónde quieres avisos'), Object.entries(REGIONES).map(([r, t]) => casilla('@' + r, r === 'montevideo' ? 'Todo Montevideo' : `Toda la costa de ${t}`)), mas),
-      el('div', { class: 'bloque' }, el('h3', {}, '2. Activa los avisos en este móvil'), hecho ? el('p', {}, 'Activados.') : el('div', { class: 'par' }, el('button', { type: 'button', class: 'gordo', disabled: !avisa.z.length, onclick: activarAvisos }, 'Activar avisos')), !avisa.z.length && el('p', { class: 'menor' }, 'Elige antes al menos una zona.')),
-      hecho && el('div', { class: 'bloque' }, el('h3', {}, '3. Guarda tu código en GitHub'),
-        el('p', {}, 'Así el robot de noticias sabe a qué móvil avisar. Solo lo puedes hacer con la cuenta dueña de la app.'),
-        el('div', { class: 'par' }, el('button', { type: 'button', class: 'gordo', disabled: !avisa.z.length, onclick: () => copiar(codigo(), () => { avisa.copiado = huellaZonas(); recienCopiado = true; guardarAvisa(); mensaje = ''; pintar(); }) }, recienCopiado ? 'Código copiado' : 'Copiar mi código'),
-          el('a', { class: 'gordo claro', href: GITHUB + '/settings/secrets/actions/new', target: '_blank', rel: 'noopener' }, 'Abrir GitHub')),
-        el('ol', { class: 'pasos-icono' }, el('li', {}, 'En «Name» escribe ', el('b', {}, 'AVISOS_1'), '. Para un segundo móvil, ', el('b', {}, 'AVISOS_2'), '.'), el('li', {}, 'En «Secret» pega el código.'), el('li', {}, 'Toca «Add secret».')),
-        el('p', { class: 'menor' }, 'Si ya lo tenías guardado: ', enlace(GITHUB + '/settings/secrets/actions', 'abre la lista'), ', toca el lápiz de AVISOS_1 y pega el código nuevo. No le pases el código a nadie.')),
-      hecho && el('div', { class: 'bloque' }, el('h3', {}, '4. Pruébalo'), el('p', {}, 'Abre ', enlace(GITHUB + '/actions/workflows/noticias.yml', 'la tarea de noticias'), ', toca «Run workflow» y luego el botón verde. En uno o dos minutos te llega un aviso de prueba.')),
-      el('p', { class: 'menor bloque' }, 'Se mira la prensa cada hora, más o menos. No son avisos en directo: una noticia puede tardar horas en salir, y muchas no salen nunca. El aviso no sabe dónde estás.'),
-      hecho && boton('Apagar los avisos', apagarAvisos, 'enlace')];
+      el('p', { class: 'bloque' }, hecho ? 'Activados. Te avisa cuando la prensa publica un robo o un suceso en tus zonas.' : 'Te llega un aviso cuando la prensa publica un robo o un suceso en las zonas que elijas.'),
+      el('div', { class: 'par' }, hecho ? b('Probar aviso', probarAviso, 'probar', 'gordo claro') : b('Activar avisos', activarAvisos, 'activar')),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Tus zonas'), Object.entries(REGIONES).map(([r, t]) => casilla('@' + r, r === 'montevideo' ? 'Todo Montevideo' : `Toda la costa de ${t}`)),
+        el('details', { open: zonasAbiertas, ontoggle: (e) => { zonasAbiertas = e.target.open; } }, el('summary', {}, 'Elegir barrios y pueblos'),
+          Object.entries(REGIONES).map(([r, t]) => [el('h3', {}, t), zonas.filter((z) => z.properties.region === r).map((z) => z.properties.nombre).sort((x, y) => x.localeCompare(y, 'es')).map((n) => casilla(n, n, '@' + r))])),
+        !avisa.z.length ? el('p', { class: 'menor' }, 'Elige al menos una zona.') : hecho && el('p', { class: 'menor' }, avisa.falta ? 'Guardando… Sin conexión se guarda la próxima vez que abras la app.' : 'Zonas guardadas.')),
+      el('p', { class: 'menor bloque' }, 'No son avisos en directo: una noticia puede tardar horas en salir, y muchas no salen nunca. El aviso no sabe dónde estás.'),
+      hecho && el('button', { type: 'button', class: 'enlace', disabled: !!ocupado, onclick: apagarAvisos }, 'Apagar los avisos')];
   }
 
   // ---------- Atajos del iPhone: aviso al llegar a una zona ----------
+  const copiar = (texto, bien) => (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject(new Error('sin portapapeles'))).then(bien).catch(() => { mensaje = 'No se ha podido copiar. Prueba otra vez.'; pintar(); });
   const radio = (z) => { // círculo de la misma superficie que la zona
     const m2 = anillos(z.geometry).reduce((s, p) => s + Math.abs(p[0].reduce((a, [x, y], i, r) => { const [u, v] = r[(i + 1) % r.length]; return a + x * v - u * y; }, 0) / 2) * 110950 * 111320 * Math.cos(z.centro[0] * Math.PI / 180), 0);
     return Math.max(100, Math.round(Math.sqrt(m2 / Math.PI) / 100) * 100);
@@ -1244,6 +1270,7 @@
     pedirCambio();
     pintarRed();
     irAviso(location.hash);
+    if (avisa.si) mirarAvisos();
   }).catch((e) => {
     console.error(e);
     $('contenido').replaceChildren(el('p', { class: 'cerca' }, el('i', { n: 1 }), 'No se han podido cargar los datos. Comprueba la conexión y vuelve a abrir la página.'));

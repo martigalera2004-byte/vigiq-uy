@@ -67,7 +67,8 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 
 ## Avisos en el móvil
 
-- La app crea en el móvil una clave y una dirección de avisos (Web Push). Con las zonas elegidas forman un código que el dueño del repositorio guarda como secreto: `AVISOS_1`, `AVISOS_2` o `AVISOS_3`, uno por móvil.
-- Cuando hay noticias nuevas, `herramientas/avisar.mjs` manda el aviso cifrado a cada móvil. No usa paquetes externos. El registro de GitHub es público, así que no escribe zonas ni noticias enviadas.
-- Prueba: en la pestaña Actions, tarea «Noticias», «Run workflow».
+- La app pide al móvil una dirección de avisos (Web Push) y la guarda, con las zonas elegidas, en un servicio pequeño en Netlify: `avisos/`.
+- `movil.mjs` apunta, borra y prueba un móvil. `avisar.mjs` mira `data/noticias.json` dos veces por hora y avisa de las noticias nuevas.
+- Las claves de firma se crean solas la primera vez y se quedan en el almacén privado de Netlify. No hay secretos en el código.
+- El servicio no se publica solo al subir cambios aquí: hay que publicarlo desde la carpeta `avisos/`.
 - «Aviso al llegar a una zona» solo explica cómo preparar la app Atajos del iPhone; la web no puede vigilar la ubicación estando cerrada.
