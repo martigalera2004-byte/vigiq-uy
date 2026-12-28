@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "23 * * * *"
   workflow_dispatch:
+  push:
+    paths: [herramientas/noticias.py, .github/workflows/noticias.yml]
 permissions:
   contents: write
   pages: write
