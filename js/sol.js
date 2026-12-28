@@ -17,6 +17,8 @@ const Sol = (() => {
     while (arriba(x, lat, lon) === ahora && x < t + 86400000) x += 60000;
     return x;
   }
-  return { arriba, cambio };
+  // De 0 (sol fuera) a 1 (noche cerrada: sol 6° por debajo del horizonte). El crepúsculo dura alrededor de media hora.
+  const oscuro = (t, lat, lon) => Math.min(1, Math.max(0, (-0.833 - altura(t, lat, lon)) / 5.167));
+  return { arriba, cambio, oscuro };
 })();
 if (typeof module !== 'undefined') module.exports = Sol;

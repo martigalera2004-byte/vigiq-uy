@@ -510,7 +510,7 @@
     if (viaje && origen) pin(origen.lat, origen.lon, 'meta salida').addTo(dibujo);
     if (modo === 'bus' && !guia) return dibujarBus();
     if (!viaje || viaje.fallo) return;
-    const noche = momento === 'noche', c = actual();
+    const noche = tema === 'noche', c = actual();
     if (viaje.distintos && !guia) {
       const otro = viaje.cual === 'libre' ? 'corto' : 'libre';
       L.polyline(viaje[otro].linea, { color: noche ? '#fff' : '#201a3a', weight: 4, opacity: 0.55, dashArray: '2 9', interactive: false }).addTo(dibujo);
@@ -1136,7 +1136,7 @@
   function pintarRed() { $('sinred').hidden = navigator.onLine; }
   $('sinred').onclick = () => { mensaje = ''; abrirPanel('sinred'); };
   addEventListener('offline', pintarRed);
-  addEventListener('online', () => { pintarRed(); if (!fondo) ponerFondo(momento); pedirCambio(); });
+  addEventListener('online', () => { pintarRed(); if (!fondo) ponerFondo(tema); pedirCambio(); });
 
   // ---------- si pasa algo: comisaría más cercana y guía de robo ----------
   let comisarias = null;
@@ -1564,12 +1564,28 @@
   }
 
   // ---------- día y noche ----------
+  // Los avisos cambian al ponerse o salir el sol. Los colores de la pantalla cambian poco a poco durante el crepúsculo:
+  // la primera mitad oscurece los colores de día y la segunda, los de noche, para que el texto siempre se lea.
+  let tema = 'dia', aMano = false;
+  const CIELO = {
+    dia: { papel: ['#ffffff', '#d9cfee'], hundido: ['#f1f0f6', '#c7bbe2'], linea: ['#e4e2ec', '#b5a8d4'], suave: ['#625d78', '#443d5e'], enlace: ['#1a5fc0', '#143f8a'] },
+    noche: { papel: ['#453b70', '#231d3f'], hundido: ['#554a84', '#322b54'], linea: ['#655a95', '#3d3563'], suave: ['#d6d0ec', '#b3adc9'], enlace: ['#b4e6fd', '#8dd6fa'] },
+  };
+  const mezcla = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  function pintarCielo() {
+    const o = aMano ? Number(momento === 'noche') : Sol.oscuro(Date.now(), ...alSol()), raiz = document.documentElement, medio = o > 0 && o < 1;
+    tema = o < 0.5 ? 'dia' : 'noche';
+    const t = tema === 'dia' ? o * 2 : o * 2 - 1;
+    raiz.dataset.momento = tema;
+    for (const [k, [a, b]] of Object.entries(CIELO[tema])) medio ? raiz.style.setProperty('--' + k, mezcla(a, b, t)) : raiz.style.removeProperty('--' + k);
+    mapa.getPane('tilePane').style.filter = !medio ? '' : tema === 'dia' ? `brightness(${(1 - 0.32 * t).toFixed(2)}) sepia(${(0.22 * t).toFixed(2)})` : `brightness(${(1.55 - 0.55 * t).toFixed(2)})`;
+    document.querySelector('meta[name=theme-color]').content = mezcla('#5cc8f5', '#231d3f', o);
+    ponerFondo(tema);
+  }
   function ponerMomento(m) {
     momento = m;
     const noche = m === 'noche', b = $('momento');
-    document.documentElement.dataset.momento = m;
-    ponerFondo(m);
-    document.querySelector('meta[name=theme-color]').content = noche ? '#231d3f' : '#5cc8f5';
+    pintarCielo();
     b.querySelector('use').setAttribute('href', noche ? '#i-luna' : '#i-sol');
     b.querySelector('span').textContent = noche ? 'Noche' : 'Día';
     b.setAttribute('aria-label', noche ? 'Ahora ves los avisos de noche. Cambiar a día' : 'Ahora ves los avisos de día. Cambiar a noche');
@@ -1585,17 +1601,19 @@
   let sol = '';
   $('momento').onclick = () => {
     const m = momento === 'dia' ? 'noche' : 'dia';
+    aMano = true;
     mensaje = `${m === 'noche' ? 'Modo noche: ves los avisos de noche.' : 'Modo día: ves los avisos de día.'} Cambia solo a las ${cambioSol()}, cuando ${segunHora() === 'dia' ? 'se pone' : 'sale'} el sol en ${pais().nombre}.`;
     ponerMomento(m);
   };
   // Al ponerse o salir el sol cambia solo, aunque antes lo hubieras cambiado a mano.
   function mirarSol() {
     const s = segunHora();
-    if (!zonas.length || s === sol) return;
+    if (!zonas.length) return;
+    if (s === sol) { if (!aMano) pintarCielo(); return; }
     const primera = !sol;
-    sol = s;
-    if (s === momento) { if (mensaje.startsWith('Modo ')) { mensaje = ''; pintar(); } return; }
-    if (!primera) mensaje = s === 'noche' ? 'Ha atardecido: paso a modo noche. Algunas zonas suben de nivel.' : 'Ha amanecido: paso a modo día.';
+    sol = s; aMano = false;
+    if (s === momento) { pintarCielo(); if (mensaje.startsWith('Modo ')) { mensaje = ''; pintar(); } return; }
+    if (!primera) mensaje = s === 'noche' ? 'Se ha puesto el sol: ya ves los avisos de noche, y algunas zonas suben de nivel. La pantalla se oscurece poco a poco.' : 'Ha salido el sol: ya ves los avisos de día.';
     ponerMomento(s);
   }
   setInterval(mirarSol, 30000);
