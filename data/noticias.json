@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-28T12:45-03:00",
+ "revisado": "2026-12-28T13:10-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -31,6 +31,16 @@
    "r": "mallorca",
    "zonas": [
     "Palma (sin más detalle)"
+   ]
+  },
+  {
+   "titular": "La última foto de Facundo Goncalvez y cómo fue secuencia del asesinato en Punta del Este",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/La-ultima-foto-de-Facundo-Goncalvez-y-como-fue-secuencia-del-asesinato-en-Punta-del-Este-uc986953",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Punta del Este"
    ]
   },
   {
@@ -702,6 +712,8 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775835/nueve-detenidos-por-robos-coches-aparcados-palma-menos-tres-dias.html": "2026-12-23",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775301/piden-casi-anos-carcel-tres-acusados-usar-club-cannabico-santa-ponca-como-tapadera-para-vender-droga.html": "2026-12-23",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775593/misterioso-caso-bernat-albanil-lloret-acaba-secuestro-sospechosos.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775433/juzgan-abogada-llamo-prevaricador-juez-durante-guardia-palma.html": "2026-12-23"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775433/juzgan-abogada-llamo-prevaricador-juez-durante-guardia-palma.html": "2026-12-23",
+  "https://www.montevideo.com.uy/auc.aspx?986953": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778271/intervencion-costa-soller-tras-caida-pescador-sobre-rocas.html": "2026-12-28"
  }
 }
