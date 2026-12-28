@@ -264,17 +264,11 @@
     const d = el('div', { class: 'escena' });
     // Dibujo fijo, sin datos de fuera.
     d.innerHTML = `<svg viewBox="0 0 360 172" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
-        <linearGradient id="v-aro" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#c3cfe6"/><stop offset="1" stop-color="#7488b3"/></linearGradient>
-        <linearGradient id="v-tubo" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#0c0820"/><stop offset="1" stop-color="#4a3f7d"/></linearGradient>
-        <linearGradient id="v-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="c1"/><stop offset=".56" class="c2"/><stop offset=".585" class="c3"/><stop offset="1" class="c4"/></linearGradient>
-        <radialGradient id="v-sol" cx=".5" cy=".57" r=".42"><stop offset="0" stop-color="#fff6d6"/><stop offset=".2" class="s1"/><stop offset="1" class="s1" stop-opacity="0"/></radialGradient>
-        <radialGradient id="v-hondo" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="#0a0626" stop-opacity="0"/><stop offset="1" stop-color="#0a0626" stop-opacity=".72"/></radialGradient>
-        <linearGradient id="v-brillo" x1=".3" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="v-sombra"><stop offset="0" stop-color="#0a0626" stop-opacity=".5"/><stop offset="1" stop-color="#0a0626" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="287" cy="100" r="80" fill="url(#v-sombra)"/>
-      <circle cx="283" cy="84" r="64" fill="url(#v-aro)"/><circle cx="283" cy="84" r="56" fill="url(#v-tubo)"/>
-      <circle cx="283" cy="84" r="49" fill="url(#v-mar)"/><circle cx="283" cy="84" r="49" fill="url(#v-sol)"/><circle cx="283" cy="84" r="49" fill="url(#v-hondo)"/>
-      <path d="M243 74c3-20 20-34 41-34 15 0 27 6 34 16-20-4-52 0-75 18z" fill="url(#v-brillo)"/></svg>`;
+        <radialGradient id="v-cono" gradientUnits="userSpaceOnUse" cx="280" cy="138" r="122"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></radialGradient>
+        <mask id="v-forma"><path d="M280 138L214.2 47.4A112 112 0 0 1 345.8 47.4z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></mask>
+        <radialGradient id="v-sombra"><stop offset="0" stop-color="#1a1060" stop-opacity=".45"/><stop offset="1" stop-color="#1a1060" stop-opacity="0"/></radialGradient></defs>
+      <g class="cono"><path d="M170 10h220v140H170z" fill="url(#v-cono)" mask="url(#v-forma)"/></g>
+      <circle cx="280" cy="145" r="24" fill="url(#v-sombra)"/><circle cx="280" cy="138" r="17" fill="#fff"/><circle cx="280" cy="138" r="10.500" class="punto-v"/></svg>`;
     d.append(el('div', {}, el('h2', {}, 'Mira por dónde vas'), el('p', {}, 'Busca un sitio y te digo si conviene rodear algo.')));
     return d;
   }

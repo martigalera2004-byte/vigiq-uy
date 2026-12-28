@@ -16,7 +16,7 @@ fuera = {l.strip() for l in fuera_f.read_text().splitlines()} if fuera_f.exists(
 llano = lambda s: re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()).strip()
 limpio = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 NO = re.compile(r"\b(map|mapa|plano|logo|escudo|bandera|flag|placa|plaque|cartel|retrato|portrait|firma|diagram|grafico|sello|stamp|moneda|location|ubicacion|snap)\b")
-ACTO = re.compile(r"dicim|\b(conferencia|entrega|premio|inauguracion|lanzamiento|encuentro|homenaje|presentacion|concierto|recital|firma|naked|nude|desnud\w*|autografo|protesta|marcha)\b")
+ACTO = re.compile(r"dicim|\b(conferencia|entrega|premio|inauguracion|lanzamiento|encuentro|homenaje|presentacion|concierto|recital|firma|naked|nude|desnud\w*|autografo|protesta|marcha|entrevista|podium|eprix|karting|poster|embajadora|editatona|participantes|taller|obras|chart|boeing|flight|opera|poste|ejercicios|ritual|aecid|filba|info)\b")
 VACIAS = {"playa", "de", "la", "del", "los", "las", "el", "punta", "este", "diablo", "montevideo", "parque", "museo", "isla", "gorriti", "jose", "ignacio", "polonio", "cabo", "ballena", "laguna", "san"}
 
 crudo, ppal = json.load(open(sys.argv[1])), json.load(open(sys.argv[2]))

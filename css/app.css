@@ -185,15 +185,16 @@ a.fila{color:inherit;text-decoration:none}
 .servicio-nota{margin:8px 4px 0!important}
 
 /* Inicio */
-.escena{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(155deg,#a5e3ff,#5cc0f5 45%,#3a97ea);height:172px}
+.escena{position:relative;border-radius:22px;overflow:hidden;background:radial-gradient(70% 90% at 100% 0,#ffb38a,#ffb38a00),radial-gradient(75% 110% at 92% 100%,#4a5cff,#4a5cff00),radial-gradient(60% 90% at 55% 100%,#3fb6ff,#3fb6ff00),#cdeaff;height:172px}
 .escena svg{position:absolute;inset:0;width:100%;height:100%}
-.escena .c1{stop-color:#4fb9f7}.escena .c2{stop-color:#ffe3ad}.escena .c3{stop-color:#2f86e0}.escena .c4{stop-color:#0b2f86}.escena .s1{stop-color:#ffc64d}
-[data-momento=noche] .escena .c1{stop-color:#1a1250}[data-momento=noche] .escena .c2{stop-color:#7e63c9}[data-momento=noche] .escena .c3{stop-color:#2a2a86}[data-momento=noche] .escena .c4{stop-color:#0a0a33}[data-momento=noche] .escena .s1{stop-color:#b9a4ff}
+.punto-v{fill:#3b5bff}[data-momento=noche] .punto-v{fill:#7a5cff}
+.cono{transform-origin:280px 138px;animation:mirar 6s ease-in-out infinite}
+@keyframes mirar{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(12deg)}}
 .escena div{position:absolute;left:18px;top:16px;width:58%;color:#201a3a}
 .escena h2{font-size:29px;line-height:1.02;font-weight:800;letter-spacing:-.015em}
 .escena p{margin-top:7px;font-size:16px;line-height:1.25}
 .noche-solo{display:none}
-[data-momento=noche] .escena{background:linear-gradient(155deg,#5a48b0,#33276f 50%,#1c1546)}[data-momento=noche] .escena div{color:#fff}
+[data-momento=noche] .escena{background:radial-gradient(65% 85% at 100% 0,#e0608f99,#e0608f00),radial-gradient(75% 110% at 92% 100%,#6a4dff,#6a4dff00),radial-gradient(60% 90% at 50% 100%,#2f3fae,#2f3fae00),#1b1445}[data-momento=noche] .escena div{color:#fff}
 [data-momento=noche] .noche-solo{display:inline}[data-momento=noche] .dia-solo{display:none}
 .saltos{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 2px;scrollbar-width:none}
 .saltos button{flex:none;min-height:44px;padding:0 16px;border-radius:15px;background:var(--hundido);font-weight:600}
