@@ -13,9 +13,18 @@ Mapa de Montevideo y de la costa de Maldonado y Rocha para ir a pie. Dice qué z
 
 Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.json`: ni la posición ni el destino se envían a ningún servidor. El dibujo del mapa sí se descarga de OpenStreetMap. El camino que evita zonas «alarga» los metros según el nivel; por el borde de una zona cuenta la cuarta parte. No es una garantía: no sabe de obras, luz ni gente, y puede unir calles que se cruzan a distinta altura.
 
+## Transporte
+
+`js/transporte.js` busca buses directos en los horarios oficiales guardados en la app. No es en tiempo real ni hace transbordos.
+
+- **Montevideo:** `data/buses-montevideo.json`, horarios por parada de la Intendencia.
+- **Entre ciudades:** `data/buses-largos.json`, servicios de larga distancia de la Dirección Nacional de Transporte. Cada viaje lleva sus fechas de validez.
+- **Uber y Google Maps** reciben la salida y el destino solo si se toca su botón.
+
 ## Regenerar los datos
 
 1. `python3 herramientas/construir_datos.py DENUNCIAS.csv BARRIOS.shp LOCALIDADES.shp`
 2. `python3 herramientas/construir_red.py CARPETA_EJES CARPETA_DIRECCIONES`
+3. `python3 herramientas/construir_buses.py PASADAS.csv PARADAS.shp DESTINOS.shp LARGA_DISTANCIA.csv LOCALIDADES.shp FECHA`
 
-Fuentes: Ministerio del Interior de Uruguay (delitos denunciados), INE (límites, 2011), IDEUy (calles y números), Wikiviajes (lugares, CC BY-SA), OpenStreetMap (mapa de fondo). Usa [Leaflet](https://leafletjs.com) y la letra [Gabarito](https://github.com/naipefoundry/gabarito) (OFL).
+Fuentes: Ministerio del Interior de Uruguay (delitos denunciados), INE (límites, 2011), IDEUy (calles y números), Intendencia de Montevideo y Dirección Nacional de Transporte (horarios de buses), Wikiviajes (lugares, CC BY-SA), OpenStreetMap (mapa de fondo). Usa [Leaflet](https://leafletjs.com) y la letra [Gabarito](https://github.com/naipefoundry/gabarito) (OFL).
