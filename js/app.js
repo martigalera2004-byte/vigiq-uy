@@ -79,20 +79,25 @@
   const mapa = L.map('mapa', { zoomControl: false, minZoom: 3, zoomSnap: 0.5, worldCopyJump: true }).fitBounds(VISTAS.Montevideo);
   mapa.attributionControl.setPrefix(false);
   const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
-  const ESTILO = { dia: 'https://tiles.openfreemap.org/styles/liberty', noche: 'https://tiles.openfreemap.org/styles/fiord' };
   let fondo = null;
   // Si el mapa moderno no arranca (móvil antiguo o servicio caído), se usa el clásico.
   function fondoClasico() {
     if (fondo?.clasico) return;
-    try { fondo?.capa.remove(); } catch (e) { console.warn(e); }
+    try { fondo?.capa?.remove(); } catch (e) { console.warn(e); }
     fondo = { clasico: true, capa: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM }).addTo(mapa) };
   }
   function ponerFondo(m) {
     if (fondo?.clasico || fondo?.m === m) return;
-    if (fondo) { fondo.m = m; fondo.capa.getMaplibreMap().setStyle(ESTILO[m]); return; }
-    try {
-      const c = L.maplibreGL({ style: ESTILO[m], attributionControl: { customAttribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ' + OSM } }).addTo(mapa), g = c.getMaplibreMap();
-      fondo = { m, capa: c };
+    if (fondo) {
+      fondo.m = m;
+      if (fondo.capa) Mapa.estilo(m).then((s) => { if (fondo?.m === m && fondo.capa) fondo.capa.getMaplibreMap().setStyle(s, { diff: false }); }).catch((e) => console.warn(e));
+      return;
+    }
+    const este = fondo = { m };
+    Mapa.estilo(m).then((s) => {
+      if (fondo !== este) return;
+      const c = L.maplibreGL({ style: s, attributionControl: { customAttribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ' + OSM } }).addTo(mapa), g = c.getMaplibreMap();
+      este.capa = c;
       let listo = false;
       g.on('style.load', () => {
         listo = true;
@@ -105,7 +110,14 @@
       });
       g.on('error', (e) => { console.warn(e.error?.message); if (!listo) fondoClasico(); });
       setTimeout(() => { if (!listo) fondoClasico(); }, 12000);
-    } catch (e) { console.warn(e); fondoClasico(); }
+      if (este.m !== m) { const n = este.m; este.m = m; ponerFondo(n); }
+    }).catch((e) => {
+      console.warn(e);
+      if (fondo !== este) return;
+      // Sin conexión y sin mapa guardado: se ven las zonas sobre fondo liso, y se reintenta al volver la conexión.
+      fondo = null;
+      if (navigator.onLine) fondoClasico();
+    });
   }
   mapa.on('dragstart', () => { siguiendo = false; });
   mapa.on('click', (e) => { if (guia) return; panel = null; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; abrirHoja(); pintar(); });
@@ -234,10 +246,27 @@
   function entradas(s) {
     const e = enlaces.sitios[s.n];
     if (!e) return s.t === 'museo' && nota('No sé los horarios ni el precio. Mira si está abierto antes de ir.');
-    return el('div', { class: 'bloque entradas' }, el('h3', {}, 'Entradas y horario'), e.nota && el('p', {}, e.nota),
+    return el('div', { class: 'bloque entradas' }, el('h3', {}, 'Entradas y horario'), e.nota && el('p', {}, conCambio(e.nota)),
       el('div', { class: 'botones' }, e.enlaces.map(([t, u]) => el('a', { class: 'gordo claro', href: u, target: '_blank', rel: 'noopener' }, t))),
+      cambio && /\{\d/.test(e.nota) && el('p', { class: 'menor' }, `Cambio del ${fecha(cambio.fecha)}: `, enlace('https://www.exchangerate-api.com', 'Exchange Rate API'), '. Es aproximado.'),
       el('p', { class: 'menor' }, e.nota ? `Mirado en su web el ${fecha(enlaces.revisado)}. Puede cambiar.` : 'No sé el horario ni el precio: míralos en su web.'));
   }
+  // En data/enlaces.json los precios van en pesos uruguayos entre llaves: {400}. El cambio se pide una vez al día y se guarda en el móvil.
+  let cambio = null;
+  try { cambio = JSON.parse(localStorage.getItem('cambio')); } catch { /* navegación privada */ }
+  function pedirCambio() {
+    if (cambio && Date.now() < cambio.hasta) return;
+    fetch('https://open.er-api.com/v6/latest/UYU').then((r) => { if (!r.ok) throw new Error('cambio ' + r.status); return r.json(); }).then((d) => {
+      if (!(d.rates?.USD > 0 && d.rates?.EUR > 0)) throw new Error('cambio sin datos');
+      cambio = { usd: d.rates.USD, eur: d.rates.EUR, fecha: new Date(d.time_last_update_unix * 1000).toISOString().slice(0, 10), hasta: d.time_next_update_unix * 1000 };
+      try { localStorage.setItem('cambio', JSON.stringify(cambio)); } catch { /* navegación privada */ }
+      if (document.querySelector('.entradas')) pintar();
+    }).catch((e) => console.warn(e));
+  }
+  const conCambio = (t) => t.replace(/\{(\d+)\}/g, (_, n) => {
+    const v = (c) => (n * c).toLocaleString('es', { maximumFractionDigits: n * c < 100 ? 1 : 0 });
+    return `${n} pesos` + (cambio ? ` (unos ${v(cambio.usd)} US$ o ${v(cambio.eur)} €)` : '');
+  });
   const billete = (empresa) => { const [t, u] = enlaces.empresas[empresa] || enlaces.resto || []; return u && el('a', { class: 'billete', href: u, target: '_blank', rel: 'noopener', 'aria-label': `${t} en ${empresa}` }, t); };
 
   function vistaSitio() {
@@ -584,11 +613,13 @@
     $('menu').close();
     panel = p; elegido = null; verTodos = false; mensaje = ''; siguiendo = false;
     if (p === 'largos') pedirBuses('largos');
+    if (p === 'sinred') mirarGuardado();
     abrirHoja(); pintar();
   }
   const cabecera = (ic, t, s) => el('div', { class: 'cabecera' }, el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('div', {}, el('h2', {}, t), s && el('p', { class: 'menor' }, s)), el('button', { type: 'button', 'aria-label': 'Cerrar', onclick: () => { panel = null; pintar(); } }, icono('cerrar')));
   const horariosA = (o, d) => { largo = null; abrirPanel('largos'); Transporte.cargar('largos').then(() => { largo = { o: Transporte.lugar(o), d: Transporte.lugar(d), fecha: Transporte.ahora().fecha }; pintar(); }).catch(() => {}); };
   function vistaPanel() {
+    if (panel === 'sinred') return vistaSinRed();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
         filaServicio('bus', 'Bus de Montevideo a Colonia', 'Para salir en barco desde allí', null, () => horariosA('Montevideo', 'Colonia'))),
@@ -615,11 +646,85 @@
       filaServicio('bus', 'Bus por Montevideo', 'Directos, con parada y hora', null, () => { m.close(); if (destino) { modo = 'bus'; panel = null; elegido = null; calcularBuses(); abrirHoja(); pintar(); if (viaje) verCamino(); } else { abrirBusca('destino'); quiere = 'bus'; } }),
       filaServicio('barco', 'Barco', 'A Buenos Aires', null, () => abrirPanel('barco')),
       filaServicio('tren', 'Tren', 'Ahora no hay de pasajeros', null, () => abrirPanel('tren')),
-      filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici')));
+      filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici')),
+      el('h3', {}, 'La app'),
+      filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')));
     m.showModal(); m.scrollTop = 0;
   };
   $('cerrar-menu').onclick = () => $('menu').close();
   $('menu').onclick = (e) => { if (e.target === $('menu')) $('menu').close(); };
+
+  // ---------- sin conexión e icono en la pantalla de inicio ----------
+  const ZONAS_MAPA = { montevideo: 'Montevideo', maldonado: 'Maldonado', rocha: 'Rocha' };
+  const instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let guardadas = {}, bajando = null, appLista = false;
+  async function mirarGuardado() {
+    guardadas = await Mapa.estado();
+    appLista = 'serviceWorker' in navigator && !!(await navigator.serviceWorker.getRegistration())?.active;
+    if (panel === 'sinred') pintar();
+  }
+  async function guardarMapa(z) {
+    if (!navigator.onLine) { mensaje = 'Para guardar el mapa necesitas conexión.'; pintar(); return; }
+    const corte = new AbortController();
+    let luz = null, visto = -1;
+    bajando = { z, parte: 0, corte };
+    mensaje = ''; pintar();
+    navigator.wakeLock?.request('screen').then((b) => { bajando ? (luz = b) : b.release(); }).catch(() => {});
+    try {
+      await Mapa.guardar(z, (p) => {
+        bajando.parte = p;
+        const n = Math.floor(p * 100), b = document.querySelector('.barra');
+        if (n !== visto && b) { visto = n; b.value = p; b.nextSibling.textContent = `${n} %`; }
+      }, corte.signal);
+    } catch (e) {
+      console.warn(e);
+      if (!corte.signal.aborted) mensaje = e.name === 'QuotaExceededError' ? 'No queda sitio en el móvil para guardar el mapa.' : 'Se ha cortado la descarga. Púlsalo otra vez y sigue por donde iba.';
+    }
+    bajando = null; luz?.release().catch(() => {});
+    mirarGuardado();
+  }
+  function vistaSinRed() {
+    const zonasMapa = Object.entries(ZONAS_MAPA).map(([k, t]) => el('li', {}, el('b', {}, t),
+      bajando?.z === k ? el('span', { class: 'bajada' }, el('progress', { class: 'barra', max: 1, value: bajando.parte, 'aria-label': `Guardando ${t}` }), el('span', { class: 'menor' }, `${Math.floor(bajando.parte * 100)} %`), boton('Parar', () => bajando?.corte.abort(), 'billete'))
+        : guardadas[k] ? el('span', { class: 'menor' }, `Guardado el ${fecha(guardadas[k].fecha)} · ${guardadas[k].mb} MB`)
+          : el('button', { type: 'button', class: 'billete', disabled: !!bajando, 'aria-label': `Guardar el mapa de ${t}`, onclick: () => guardarMapa(k) }, 'Guardar')));
+    return [cabecera('bajar', 'Usar sin conexión'),
+      !instalada && el('div', { class: 'bloque' }, el('h3', {}, '1. Pon el icono en el iPhone'), el('ol', { class: 'pasos-icono' },
+        el('li', {}, 'Abre esta página en Safari.'), el('li', {}, 'Toca Compartir (el cuadrado con una flecha hacia arriba).'), el('li', {}, 'Elige «Añadir a pantalla de inicio» y luego «Añadir».'), el('li', {}, 'Abre Vigía desde el icono nuevo y vuelve a esta pantalla.')),
+      el('p', { class: 'menor' }, 'Guarda el mapa desde el icono, no desde aquí: el iPhone no comparte lo guardado entre Safari y el icono.')),
+      el('div', { class: 'bloque' }, el('h3', {}, instalada ? 'Guarda el mapa' : '2. Guarda el mapa'), Mapa.hayCaja ? [el('p', {}, 'Mejor con wifi. Deja la app abierta hasta que termine.'), el('ul', { class: 'guardar' }, zonasMapa)] : nota('Este navegador no deja guardar el mapa.'),
+        Object.keys(guardadas).length > 0 && !bajando && boton('Borrar el mapa guardado', () => Mapa.borrar().then(mirarGuardado), 'enlace')),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Qué funciona sin conexión'),
+        el('p', {}, appLista ? 'La app ya está guardada en este móvil. Sin conexión tienes zonas y avisos, buscador, caminos a pie, tu ubicación, los pitidos y los horarios de bus.' : 'La app se está guardando en este móvil. Espera un momento y vuelve a entrar aquí.'),
+        el('p', { class: 'menor' }, 'Necesitan conexión: avisos nuevos, fotos que no hayas visto, Uber, Google Maps y comprar billetes.'))];
+  }
+  function pintarRed() { $('sinred').hidden = navigator.onLine; }
+  $('sinred').onclick = () => { mensaje = ''; abrirPanel('sinred'); };
+  addEventListener('offline', pintarRed);
+  addEventListener('online', () => { pintarRed(); if (!fondo) ponerFondo(momento); pedirCambio(); });
+
+  // La app se guarda sola. Una versión nueva se pone al abrir; si estás usándola, se ofrece y decides tú.
+  if ('serviceWorker' in navigator) {
+    const sw = navigator.serviceWorker, habia = !!sw.controller;
+    let nueva = null, recargando = false;
+    const activar = () => nueva?.postMessage('activar');
+    const llega = (w) => {
+      nueva = w;
+      if (performance.now() < 6000 && !destino && !elegido && !guia && !panel && !document.querySelector('dialog[open]') && $('buscador').hidden) activar();
+      else $('nueva').hidden = false;
+    };
+    $('nueva').onclick = activar;
+    sw.addEventListener('controllerchange', () => { if (habia && !recargando) { recargando = true; location.reload(); } });
+    sw.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      if (reg.waiting && habia) llega(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w.addEventListener('statechange', () => { if (w.state === 'installed' && habia) llega(w); if (w.state === 'activated') mirarGuardado(); });
+      });
+      let ultima = Date.now();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ultima > 3600000) { ultima = Date.now(); reg.update().catch(() => {}); } });
+    }).catch((e) => console.warn(e));
+  }
 
   // ---------- caminar ----------
   let bloqueo = null;
@@ -976,6 +1081,8 @@
     ponerMomento(momento);
     if (!posicion && !destino) encuadrar(VISTAS.Montevideo);
     cargarRedes();
+    pedirCambio();
+    pintarRed();
   }).catch((e) => {
     console.error(e);
     $('contenido').replaceChildren(el('p', { class: 'cerca' }, el('i', { n: 1 }), 'No se han podido cargar los datos. Comprueba la conexión y vuelve a abrir la página.'));

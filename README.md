@@ -45,3 +45,13 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 4. `python3 herramientas/construir_sitios.py WIKIDATA.json`
 
 Fuentes: Ministerio del Interior de Uruguay (delitos denunciados), INE (límites, 2011), IDEUy (calles y números), Intendencia de Montevideo y Dirección Nacional de Transporte (horarios de buses), Wikiviajes y Wikipedia (lugares, CC BY-SA), Wikidata (CC0), OpenFreeMap, OpenMapTiles y OpenStreetMap (mapa de fondo). Usa [Leaflet](https://leafletjs.com), [MapLibre GL](https://maplibre.org) y la letra [Gabarito](https://github.com/naipefoundry/gabarito) (OFL).
+
+## Icono y uso sin conexión
+
+- `manifest.webmanifest` e `img/icono-*.png`: icono en la pantalla de inicio del móvil.
+- `sw.js` guarda la app entera (página, código y datos) en el móvil. Cada versión se guarda completa y comprobada con su huella, o no se guarda. La lista la escribe `herramientas/poner_version.py`, que hay que ejecutar **antes de cada publicación**. Los avisos (`data/avisos.json`) se piden siempre a internet y, si no hay, se usan los últimos guardados.
+- `js/mapa.js` guarda el dibujo del mapa por zonas cuando el usuario pulsa «Guardar». Lo descarga el propio móvil desde OpenFreeMap, dentro de [sus límites](https://openfreemap.org/tos/): 3.000 cuadros, 50 MB y 4 peticiones a la vez por descarga. Los cuadros de cada zona están en `data/mapa.json` (`herramientas/construir_mapa.py`).
+
+## Precios
+
+En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejemplo `{400}`. La app añade el equivalente aproximado en dólares y euros con el cambio diario de [Exchange Rate API](https://www.exchangerate-api.com). Si no hay cambio, muestra solo los pesos.

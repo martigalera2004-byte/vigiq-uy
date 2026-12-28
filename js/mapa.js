@@ -1,0 +1,98 @@
+// Dibujo del mapa (OpenFreeMap) y su copia para usarlo sin conexión.
+// MapLibre pide todo con el protocolo «vigia://»: primero se mira lo guardado en el móvil y, si no está, se descarga.
+const Mapa = (() => {
+  'use strict';
+  const BASE = 'https://tiles.openfreemap.org/', CAJA = 'vigia-mapa';
+  const ESTILO = { dia: 'styles/liberty', noche: 'styles/fiord' };
+  const LETRAS = ['Noto Sans Regular', 'Noto Sans Bold', 'Noto Sans Italic'], RANGOS = ['0-255', '256-511', '8192-8447'];
+  const hayCaja = typeof caches !== 'undefined';
+  let caja = null, plantilla = null, lista = null;
+  const abrir = () => (caja ||= hayCaja ? caches.open(CAJA) : Promise.reject(new Error('sin almacén')));
+  const llave = (ruta) => BASE + encodeURI(decodeURI(ruta));
+  const guardado = (ruta) => (hayCaja ? abrir().then((c) => c.match(llave(ruta))).catch(() => undefined) : Promise.resolve());
+
+  // Los cuadros llevan en la dirección la fecha de los datos, que cambia cada semana: se pregunta una vez.
+  const direccion = async (ruta) => {
+    if (!ruta.startsWith('planet/')) return llave(ruta);
+    plantilla ||= fetch(BASE + 'planet').then((r) => { if (!r.ok) throw new Error('mapa ' + r.status); return r.json(); }).then((d) => d.tiles[0]).catch((e) => { plantilla = null; throw e; });
+    const [, z, x, y] = ruta.split('/');
+    return (await plantilla).replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  };
+  async function traer(ruta, signal) {
+    const r = await fetch(await direccion(ruta), { signal });
+    if (!r.ok) throw new Error(`mapa ${r.status}`);
+    return r;
+  }
+  if (typeof maplibregl !== 'undefined') {
+    maplibregl.addProtocol('vigia', async (p, corte) => {
+      const ruta = p.url.slice('vigia://'.length);
+      const r = (await guardado(ruta)) || (await traer(ruta, corte.signal));
+      return { data: p.type === 'json' ? await r.json() : await r.arrayBuffer() };
+    });
+  }
+  async function estilo(momento) {
+    const ruta = ESTILO[momento], r = (await guardado(ruta)) || (await traer(ruta, AbortSignal.timeout?.(12000)));
+    const s = JSON.parse((await r.text()).replaceAll(BASE, 'vigia://'));
+    s.sources.openmaptiles = { type: 'vector', tiles: ['vigia://planet/{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 };
+    return s;
+  }
+
+  // ---------- guardar para usar sin conexión ----------
+  const ficha = {
+    leer: () => { try { return JSON.parse(localStorage.getItem('mapa')) || {}; } catch { return {}; } },
+    poner: (f) => { try { localStorage.setItem('mapa', JSON.stringify(f)); } catch { /* navegación privada */ } },
+  };
+  async function rutas(zona) {
+    lista ||= fetch('data/mapa.json', { cache: 'no-cache' }).then((r) => r.json()).catch((e) => { lista = null; throw e; });
+    const { z: Z, zonas } = await lista, s = new Set();
+    const mete = (z, x, y) => { s.add(`planet/${z}/${x}/${y}`); if (z <= 6) s.add(`natural_earth/ne2sr/${z}/${x}/${y}.png`); };
+    for (const [x, a, b] of zonas[zona]) for (let y = a; y <= b; y++) {
+      mete(Z, x, y);
+      for (let z = Z - 1; z >= 0; z--) {
+        const n = 2 ** z, cx = x >> (Z - z), cy = y >> (Z - z);
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (cx + i >= 0 && cy + j >= 0 && cx + i < n && cy + j < n) mete(z, cx + i, cy + j);
+      }
+    }
+    const fijo = [...Object.values(ESTILO)];
+    for (const f of ['sprites/ofm_f384/ofm', 'sprites/ofm_f384/ofm@2x']) fijo.push(f + '.json', f + '.png');
+    for (const l of LETRAS) for (const r of RANGOS) fijo.push(`fonts/${l}/${r}.pbf`);
+    return [...fijo, ...s];
+  }
+  // Como mucho 4 peticiones a la vez, como pide OpenFreeMap. Si se corta, al repetir sigue por donde iba.
+  async function guardar(zona, avance, signal) {
+    const c = await abrir(), todas = await rutas(zona);
+    navigator.storage?.persist?.().catch(() => {});
+    let hechas = 0, peso = 0, i = 0;
+    const obrero = async () => {
+      while (i < todas.length) {
+        const ruta = todas[i++];
+        if (signal.aborted) throw signal.reason;
+        let r = await c.match(llave(ruta));
+        if (r) peso += Number(r.headers.get('x-peso')) || 0;
+        else {
+          for (let intento = 0; !r; intento++) {
+            try { r = await traer(ruta, signal); } catch (e) {
+              if (signal.aborted || intento === 2 || !navigator.onLine) throw e;
+              await new Promise((ok) => setTimeout(ok, 1500 * (intento + 1)));
+            }
+          }
+          const b = await r.arrayBuffer();
+          peso += b.byteLength;
+          await c.put(llave(ruta), new Response(b, { headers: { 'content-type': r.headers.get('content-type') || '', 'x-peso': String(b.byteLength) } }));
+        }
+        avance(++hechas / todas.length);
+      }
+    };
+    const res = await Promise.allSettled([1, 2, 3, 4].map(obrero)), mal = res.find((x) => x.status === 'rejected');
+    if (mal) throw mal.reason;
+    ficha.poner({ ...ficha.leer(), [zona]: { fecha: new Date().toISOString().slice(0, 10), mb: Math.max(1, Math.round(peso / 1e6)) } });
+  }
+  // El navegador puede borrar lo guardado si falta sitio: se comprueba que siga ahí.
+  async function estado() {
+    const f = ficha.leer();
+    if (Object.keys(f).length && !(await guardado(ESTILO.dia))) { ficha.poner({}); return {}; }
+    return f;
+  }
+  const borrar = async () => { ficha.poner({}); caja = null; if (hayCaja) await caches.delete(CAJA); };
+  return { estilo, guardar, estado, borrar, hayCaja };
+})();

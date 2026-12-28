@@ -6,13 +6,16 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#5cc8f5">
 <meta name="apple-mobile-web-app-title" content="Vigía">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Vigía · Uruguay a pie</title>
 <link rel="icon" href="img/icono.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icono-180.png?v=5">
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=2712729b01">
+<link rel="stylesheet" href="css/app.css?v=1c844754ad">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -34,6 +37,8 @@
   <symbol id="i-museo" viewBox="0 0 24 24"><path d="M4 9.500 12 4l8 5.500zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol>
   <symbol id="i-naturaleza" viewBox="0 0 24 24"><path d="M12 21v-6M12 3.500 7.500 9.500H9.500L6 15h12l-3.500-5.500h2z"/></symbol>
   <symbol id="i-historia" viewBox="0 0 24 24"><path d="M5 20V5h3v2.500h2.500V5h3v2.500H16V5h3v15zM10 20v-4a2 2 0 0 1 4 0v4"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/></symbol>
+  <symbol id="i-sinred" viewBox="0 0 24 24"><path d="M4 4l16 16M8.500 15.500a5 5 0 0 1 7 0M5 12a10 10 0 0 1 4-2.300M13.500 9.200A10 10 0 0 1 19 12M12 19h.01"/></symbol>
   <symbol id="i-faro" viewBox="0 0 24 24"><path d="m9 20 1-11h4l1 11zM9 9h6M10 9V6l2-2 2 2v3M4 5.500l3 1M20 5.500l-3 1M6 20h12"/></symbol>
   <symbol id="i-paseo" viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
@@ -63,6 +68,8 @@
   </div>
   <div class="filtro" id="filtro" role="group" aria-label="Filtrar zonas por color" hidden></div>
   <button type="button" class="solo" id="solo" hidden></button>
+  <button type="button" class="solo" id="sinred" hidden><svg class="i"><use href="#i-sinred"/></svg>Sin conexión</button>
+  <button type="button" class="solo" id="nueva" hidden><svg class="i"><use href="#i-bajar"/></svg>Hay una versión nueva. Actualizar</button>
 </header>
 
 <section class="hoja" id="hoja" aria-label="Información">
@@ -109,7 +116,8 @@
   <p><b>Sitios y colores.</b> La estrella muestra u oculta los sitios para visitar; al acercar el mapa salen más. Las tres rayas de al lado filtran las zonas por color. Los caminos y los pitidos cuentan siempre todas las zonas, aunque las ocultes.</p>
   <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos.</p>
   <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
-  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
+  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
+  <p><b>Sin conexión.</b> En el menú, «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
   <p>Los buses usan el horario oficial guardado en la app. No es en tiempo real y puede haber cambios.</p>
   <p class="menor">Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy. Buses: Intendencia de Montevideo y Dirección Nacional de Transporte. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autor y licencia en cada una. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
   <form method="dialog"><button class="gordo">Entendido</button></form>
@@ -119,9 +127,10 @@
 <script src="vendor/leaflet/leaflet.js?v=dc71f8a688"></script>
 <script src="vendor/maplibre/maplibre-gl.js?v=b7943ba423"></script>
 <script src="vendor/maplibre/leaflet-maplibre-gl.js?v=1e6cf8cb3e"></script>
+<script src="js/mapa.js?v=09494e3402"></script>
 <script src="js/sol.js?v=0704eefb85"></script>
 <script src="js/rutas.js?v=64ff13fee7"></script>
 <script src="js/transporte.js?v=13741abfd7"></script>
-<script src="js/app.js?v=3d90f73121"></script>
+<script src="js/app.js?v=4704a5bf35"></script>
 </body>
 </html>

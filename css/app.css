@@ -240,3 +240,6 @@ dialog p{margin:12px 0}
 @media (max-height:620px){.escena{height:140px}#contenido{max-height:46dvh}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media (max-width:374px){.escena{height:150px}.escena div{width:52%;left:16px;top:13px}.escena h2{font-size:25px}.escena p{font-size:14px;margin-top:5px}}
+.guardar{list-style:none;margin:8px 0 0;padding:0}.guardar li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1.5px solid var(--linea)}
+.guardar b{font-size:18px}.bajada{display:flex;align-items:center;gap:10px}.barra{width:clamp(60px,24vw,130px);accent-color:var(--accion)}
+.billete:disabled{opacity:.45}.pasos-icono{margin:6px 0 8px;padding-left:22px}.pasos-icono li{margin:5px 0}
