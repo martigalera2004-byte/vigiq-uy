@@ -137,12 +137,28 @@
 
   const marcas = L.layerGroup().addTo(mapa);
   const dias = (iso) => Math.floor((Date.now() - Date.parse(iso + 'T12:00:00-03:00')) / 864e5);
+  // Qué pasó, según las palabras del titular (o del motivo, en los avisos hechos a mano). Si no está claro, «Otro suceso».
+  const CLASES = [['disparos', 'Disparos o muertes'], ['robo', 'Robos'], ['queja', 'Quejas de vecinos'], ['otro', 'Otros sucesos']];
+  const soloClases = new Set(); // vacío = todas
+  function claseAviso(a) {
+    if (a.que) return a;
+    const t = (a.titular || a.motivo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const tiros = /\b(balea|balacer|balazo|tirote|disparo|dispararon|a tiros|un tiro|de bala\b)/.test(t), muerte = /\b(asesin|homicid|femicid|mataron|mato a|muert[oea]|murio)/.test(t);
+    const arma = /\bapunal/.test(t), robo = /\b(robo|robos|robar|robaron|robada|robado|roban|hurt|rapin|asalt|arrebat|copamiento|motochorro|ladron|se llevaron|se llevo)/.test(t);
+    const l = [a.tipo === 'queja' && 'Queja de vecinos', tiros && 'Disparos', muerte && 'Muerte violenta', arma && 'Ataque con cuchillo', robo && (a.tipo === 'queja' ? 'Robos' : 'Robo')].filter(Boolean);
+    a.k = tiros || muerte || arma ? 'disparos' : a.tipo === 'queja' ? 'queja' : robo ? 'robo' : 'otro';
+    a.que = l.join(' · ') || 'Otro suceso';
+    return a;
+  }
+  const pinAviso = (k) => `<span class="gota" data-k="${k}"><svg class="i" aria-hidden="true"><use href="#i-a-${k}"/></svg></span>`;
+  function dibujoAviso(k) { const s = el('span', { class: 'gota', role: 'img', 'aria-hidden': 'true' }, icono('a-' + k)); s.dataset.k = k; return s; }
   function pintarAvisos() {
     marcas.clearLayers();
     for (const a of avisos) {
       a.vigente = dias(a.fecha) <= CADUCA[a.tipo];
-      if (!a.vigente) continue;
-      L.marker([a.lat, a.lon], { icon: L.divIcon({ className: `aviso ${a.tipo}${a.auto ? ' auto' : ''}`, iconSize: [44, 44] }), title: 'Aviso: ' + a.lugar, alt: 'Aviso: ' + a.lugar, zIndexOffset: a.auto ? -200 : 0 })
+      const { k, que } = claseAviso(a);
+      if (!a.vigente || (soloClases.size && !soloClases.has(k))) continue;
+      L.marker([a.lat, a.lon], { icon: L.divIcon({ className: 'aviso', iconSize: [44, 44], html: pinAviso(k) }), title: `${que}: ${a.lugar}`, alt: `${que}: ${a.lugar}`, zIndexOffset: k === 'disparos' ? 200 : 0 })
         .addTo(marcas).on('click', () => { if (guia) return; panel = null; elegido = { aviso: a }; siguiendo = false; abrirHoja(); pintar(); });
     }
   }
@@ -165,7 +181,7 @@
     if (!document.hidden && prensa && Date.now() - pedidas > 1200000) pedirNoticias().then(() => { pintarAvisos(); colocarSitios(); if (!guia && !panel && !elegido && !destino) pintar(); });
   });
   const medios = (n) => [n, ...(n.otros || [])].flatMap((o, i) => [i ? ' · ' : '', enlace(o.url, o.medio)]);
-  const filaNoticia = (n, conZona) => el('li', {}, el('b', {}, `«${n.titular}»`), el('span', { class: 'menor' }, `${fecha(n.fecha)}${conZona ? ' · ' + n.zonas.join(' / ') : ''} · `, medios(n)),
+  const filaNoticia = (n, conZona) => el('li', {}, el('span', { class: 'que-es' }, dibujoAviso(claseAviso(n).k), n.que), el('b', {}, `«${n.titular}»`), el('span', { class: 'menor' }, `${fecha(n.fecha)}${conZona ? ' · ' + n.zonas.join(' / ') : ''} · `, medios(n)),
     n.lat && boton('Ver en el mapa', () => { panel = null; mensaje = ''; siguiendo = false; elegido = { aviso: avisos.find((a) => a.url === n.url) || avisos.find((a) => Rutas.metrosEntre([a.lat, a.lon], [n.lat, n.lon]) < 150) || { ...n, auto: true, zona: n.zonas.join(' / '), publicado: n.fecha } }; abrirHoja(); pintar(); encuadrar([[n.lat, n.lon]], 16); }, 'enlace'));
   function noticiasDe(z) {
     const l = noticias.filter((n) => n.zonas.includes(z.properties.nombre));
@@ -320,14 +336,16 @@
   }
   function vistaAviso() {
     const a = elegido.aviso, z = zonaEn(a.lat, a.lon);
+    const tipo = el('p', { class: 'bloque que-es grande' }, dibujoAviso(claseAviso(a).k), a.que);
+    const zonaDice = z ? `Zona: ${NOMBRE[clase(z)].toLowerCase()}.` : 'Zona sin datos.';
     if (a.auto) return [
-      cartel(clase(z), 'En las noticias · ' + a.zona, a.lugar, a.tipo === 'queja' ? 'Los vecinos se quejan de esta zona.' : 'Marcada por un suceso concreto.', quitarElegido),
+      cartel(clase(z), 'En las noticias · ' + a.zona, a.lugar, zonaDice, quitarElegido), tipo,
       el('p', { class: 'bloque' }, el('b', {}, `«${a.titular}»`)),
       el('p', { class: 'bloque' }, `${fecha(a.fecha)}. `, medios(a)),
       el('p', { class: 'menor bloque solo-abierta' }, `La app ha leído la noticia y ha puesto el punto sola, así que puede equivocarse. Se quita ${CADUCA[a.tipo]} días después.`),
     ];
     return [
-      cartel(clase(z), 'Calle mencionada · ' + a.zona, a.lugar, a.tipo === 'queja' ? 'Los vecinos la nombran. Mejor pasa por otra calle.' : 'Marcada por un suceso concreto.', quitarElegido),
+      cartel(clase(z), 'Calle mencionada · ' + a.zona, a.lugar, a.tipo === 'queja' ? 'Los vecinos la nombran. Mejor pasa por otra calle.' : zonaDice, quitarElegido), tipo,
       el('p', { class: 'bloque' }, a.motivo),
       el('p', { class: 'bloque' }, `Último hecho: ${fecha(a.fecha)}. `, enlace(a.url, `${a.medio}, ${fecha(a.publicado)}`)),
       el('p', { class: 'menor bloque solo-abierta' }, `Se quita solo ${CADUCA[a.tipo]} días después del último hecho.`),
@@ -1216,20 +1234,24 @@
   botonSitios();
   function cerrarFiltro() { $('filtro').hidden = true; $('filtro').parentNode.classList.remove('encima'); $('abrir-filtro').setAttribute('aria-expanded', 'false'); pintarFiltro(); }
   function pintarFiltro() {
-    const n = soloColores.size, abierto = !$('filtro').hidden;
+    const n = soloColores.size, m = soloClases.size, abierto = !$('filtro').hidden;
     $('filtro').replaceChildren(
       el('b', {}, 'Ver solo las zonas'),
       el('div', { class: 'colores' }, COLORES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), t)),
         el('button', { type: 'button', 'aria-pressed': String(!n), onclick: () => { soloColores.clear(); filtrar(); } }, 'Todas')),
-      el('p', { class: 'menor' }, 'También filtra los sitios. Los caminos y los pitidos siguen contando todas las zonas.'));
-    $('abrir-filtro').classList.toggle('puesto', n > 0);
-    $('solo').hidden = !n || abierto;
-    $('solo').replaceChildren(el('span', {}, 'Solo ' + lista(COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]))), icono('cerrar'));
-    $('solo').setAttribute('aria-label', 'Quitar el filtro y ver todas las zonas');
+      el('p', { class: 'menor' }, 'También filtra los sitios.'),
+      el('b', { class: 'otro-filtro' }, 'Ver solo los avisos'),
+      el('div', { class: 'colores avisos' }, CLASES.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(soloClases.has(k)), onclick: () => { soloClases.has(k) ? soloClases.delete(k) : soloClases.add(k); filtrar(); } }, dibujoAviso(k), t))),
+      m > 0 && boton('Ver todos los avisos', () => { soloClases.clear(); filtrar(); }, 'enlace') || '',
+      el('p', { class: 'menor' }, 'Los caminos y los pitidos siguen contando todo.'));
+    $('abrir-filtro').classList.toggle('puesto', n + m > 0);
+    $('solo').hidden = !(n + m) || abierto;
+    $('solo').replaceChildren(el('span', {}, 'Solo ' + lista([...COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]), ...CLASES.filter(([k]) => soloClases.has(k)).map((x) => x[1].toLowerCase())])), icono('cerrar'));
+    $('solo').setAttribute('aria-label', 'Quitar el filtro y verlo todo');
   }
-  function filtrar() { capa?.setStyle(estilo); colocarSitios(); pintarFiltro(); }
+  function filtrar() { capa?.setStyle(estilo); pintarAvisos(); colocarSitios(); pintarFiltro(); }
   $('abrir-filtro').onclick = () => { const f = $('filtro'); f.hidden = !f.hidden; f.parentNode.classList.toggle('encima', !f.hidden); $('abrir-filtro').setAttribute('aria-expanded', String(!f.hidden)); pintarFiltro(); };
-  $('solo').onclick = () => { soloColores.clear(); filtrar(); };
+  $('solo').onclick = () => { soloColores.clear(); soloClases.clear(); filtrar(); };
   mapa.on('click dragstart', () => { if (!$('filtro').hidden) cerrarFiltro(); });
 
   // ---------- sonido ----------
