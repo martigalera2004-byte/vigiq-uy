@@ -13,9 +13,15 @@ Mapa de Montevideo y de la costa de Maldonado y Rocha para ir a pie. Dice qué z
 
 Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.json`: ni la posición ni el destino se envían a ningún servidor. El dibujo del mapa sí se descarga de OpenFreeMap. El camino que evita zonas «alarga» los metros según el nivel; por el borde de una zona cuenta la cuarta parte. No es una garantía: no sabe de obras, luz ni gente, y puede unir calles que se cruzan a distinta altura.
 
+## Día y noche
+
+`js/sol.js` calcula en el móvil la salida y la puesta del sol. La app cambia sola entre los avisos de día y los de noche.
+
 ## Sitios para visitar y mapa de fondo
 
 - `data/sitios.json` sale de `herramientas/sitios.csv`, una lista elegida a mano. Las coordenadas son de Wikidata y las descripciones de Wikipedia o Wikiviajes, con enlace. Si no hay descripción, la app lo dice.
+- `data/fotos.json` guarda qué fotos de Wikimedia Commons enseñar en cada sitio, con autor y licencia. Las imágenes no están en el repositorio: las carga el móvil al abrir un sitio. Lo crea `herramientas/construir_fotos.py`.
+- `data/enlaces.json` se escribe a mano: webs oficiales de museos y empresas de bus, con precio y horario solo si salen en su web, y la fecha en que se miraron (`revisado`).
 - El fondo es [OpenFreeMap](https://openfreemap.org), sin clave, dibujado con MapLibre GL dentro de Leaflet. Si no carga, se usa OpenStreetMap.
 - El filtro por color oculta zonas y sitios, pero los caminos y los avisos siguen contando todo.
 

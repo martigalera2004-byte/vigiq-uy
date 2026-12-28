@@ -10,7 +10,7 @@
   const VISTAS = { Montevideo: [[-34.938, -56.225], [-34.865, -56.075]], Maldonado: [[-34.98, -55.31], [-34.82, -54.78]], Rocha: [[-34.68, -54.2], [-34.0, -53.5]] };
   const $ = (id) => document.getElementById(id);
 
-  let zonas = [], meta = {}, avisos = [], lugares = [], sitios = [], capa, momento = 'dia', aMano = false;
+  let zonas = [], meta = {}, avisos = [], lugares = [], sitios = [], capa, momento = 'dia';
   let posicion = null, marca = null, circulo = null, vigilando = null, siguiendo = false;
   let elegido = null; // {zona, lat, lon} | {aviso}
   let destino = null, origen = null, viaje = null, eligiendo = 'destino', guia = null;
@@ -45,7 +45,6 @@
   const boton = (texto, onclick, clase = 'gordo', ic) => el('button', { type: 'button', class: clase, onclick }, ic && icono(ic), texto);
   const enlace = (url, texto) => el('a', { href: url, target: '_blank', rel: 'noopener' }, texto);
   const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  const horaUy = () => Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'America/Montevideo' }).format(new Date()));
   const nivel = (z, m = momento) => (z ? z.properties[m] : 0);
   // Clase de color: el verde solo aparece si nada sube el nivel.
   const clase = (z, m) => (!z ? 'sd' : nivel(z, m) || (z.properties.buena ? 'bien' : 0));
@@ -188,13 +187,67 @@
       zona && porque(zona),
     ];
   }
+  // ---------- fotos de los sitios (Wikimedia Commons) ----------
+  let fotos = null, pidiendo = false;
+  function pedirFotos() {
+    if (fotos || pidiendo) return;
+    pidiendo = true;
+    leer('data/fotos.json').then((d) => { fotos = d.fotos; pintar(); }).catch((e) => console.warn(e)).finally(() => { pidiendo = false; });
+  }
+  // Cada foto: [archivo, carpeta en Commons, ancho, autor, licencia, enlace a la licencia].
+  const urlFoto = ([archivo, carpeta, ancho], w) => {
+    const a = encodeURIComponent(archivo.replace(/ /g, '_')), b = 'wikimedia.org/wikipedia/commons/';
+    return ancho > w ? `https://thumb.${b}thumb/${carpeta}/${a}/${w}px-${a}` : `https://upload.${b}${carpeta}/${a}`;
+  };
+  const credito = ([archivo, , , autor, lic, url]) => [enlace('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(archivo.replace(/ /g, '_')), autor), ' · ', url ? enlace(url, lic) : lic];
+  // El sitio que corresponde a un destino buscado: mismo nombre, o a menos de 40 m.
+  const sitioDe = (d) => sitios.find((s) => Math.hypot(s.lat - d.lat, (s.lon - d.lon) * 0.82) * 111320 < (Rutas.normal(s.n) === Rutas.normal(d.nombre) ? 2000 : 40));
+  // Si una miniatura falla, se prueba una vez más en la dirección antigua de Wikimedia antes de darla por perdida.
+  const otraVez = (alFallar) => (e) => {
+    const img = e.target;
+    if (img.dataset.otra) return alFallar(img);
+    img.dataset.otra = '1';
+    setTimeout(() => { const u = img.src.replace('//thumb.', '//upload.'); img.removeAttribute('src'); img.src = u; }, 1500);
+  };
+  function tiraFotos(s, corta) {
+    const l = fotos?.[s.n];
+    if (!l || s.sinFotos) { pedirFotos(); return null; }
+    const tira = (s.tira ||= el('div', { class: 'fotos', tabIndex: 0, role: 'region', 'aria-label': 'Fotos de ' + s.n }, l.map((f, i) => el('figure', {},
+      el('button', { type: 'button', 'aria-label': `Ampliar foto ${i + 1} de ${l.length}`, onclick: () => verFoto(s, i) },
+        el('img', { loading: i > 1 ? 'lazy' : 'eager', decoding: 'async', alt: `${s.n}, foto ${i + 1}`, src: urlFoto(f, 500), onerror: otraVez((img) => { img.closest('figure').remove(); if (!s.tira.children.length) { s.tira.remove(); s.tira = null; s.sinFotos = true; } }) })),
+      el('figcaption', {}, credito(f))))));
+    tira.classList.toggle('corta', !!corta);
+    return tira;
+  }
+  function verFoto(s, i) {
+    const l = fotos[s.n], d = $('visor'), t = $('visor-tira');
+    $('visor-titulo').textContent = s.n;
+    t.replaceChildren(...l.map((f, k) => el('figure', {}, el('img', { loading: 'lazy', decoding: 'async', alt: `${s.n}, foto ${k + 1}`, src: urlFoto(f, 1280), onerror: otraVez((img) => img.replaceWith(el('p', { class: 'no-carga' }, 'Esta foto no ha cargado. Prueba otra vez en un rato.'))) }), el('figcaption', {}, `${k + 1} de ${l.length} · `, credito(f)))));
+    d.showModal();
+    t.scrollLeft = i * t.clientWidth;
+  }
+  $('cerrar-visor').onclick = () => $('visor').close();
+  $('visor').addEventListener('close', () => $('visor-tira').replaceChildren());
+
+  // Webs oficiales y precios comprobados a mano (data/enlaces.json), siempre con la fecha en que se miraron.
+  let enlaces = { empresas: {}, sitios: {} };
+  function entradas(s) {
+    const e = enlaces.sitios[s.n];
+    if (!e) return s.t === 'museo' && nota('No sé los horarios ni el precio. Mira si está abierto antes de ir.');
+    return el('div', { class: 'bloque entradas' }, el('h3', {}, 'Entradas y horario'), e.nota && el('p', {}, e.nota),
+      el('div', { class: 'botones' }, e.enlaces.map(([t, u]) => el('a', { class: 'gordo claro', href: u, target: '_blank', rel: 'noopener' }, t))),
+      el('p', { class: 'menor' }, e.nota ? `Mirado en su web el ${fecha(enlaces.revisado)}. Puede cambiar.` : 'No sé el horario ni el precio: míralos en su web.'));
+  }
+  const billete = (empresa) => { const [t, u] = enlaces.empresas[empresa] || enlaces.resto || []; return u && el('a', { class: 'billete', href: u, target: '_blank', rel: 'noopener', 'aria-label': `${t} en ${empresa}` }, t); };
+
   function vistaSitio() {
     const s = elegido.sitio, z = zonaEn(s.lat, s.lon), n = clase(z);
     return [
       cartel(n, `${TIPOS[s.t]} · ${z ? `${z.properties.nombre}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, s.n, recomienda(z), quitarElegido),
+      tiraFotos(s),
       el('div', { class: 'par' }, boton('Ir aquí', () => irA({ nombre: s.n, lat: s.lat, lon: s.lon }), 'gordo', 'lugar')),
       el('p', { class: 'bloque' }, s.d ? s.d + ' ' : 'Solo tengo la ubicación, sin descripción. ', enlace(s.u, s.f)),
-      s.t === 'museo' && nota('No sé los horarios. Mira si está abierto antes de ir.'),
+      entradas(s),
       z && bloque('Si vas', precauciones(z)), z && porque(z),
     ];
   }
@@ -356,13 +409,17 @@
     const z = zonaEn(destino.lat, destino.lon), c = clase(z);
     const nombreZona = z ? z.properties.nombre : '', esZona = nombreZona === destino.nombre;
     const peor = viaje && !viaje.fallo ? Math.max(nivel(z), ...actual().malas.map((x) => nivel(x.z))) : nivel(z);
+    const sitio = sitioDe(destino);
     return [
       el('div', { class: 'cartel', n: c },
         el('p', { class: 'donde' }, esZona || !z ? NOMBRE[c] : `${nombreZona}: ${NOMBRE[c].toLowerCase()}`),
         el('h2', {}, destino.nombre), el('p', { class: 'que' }, recomienda(z)),
         el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar destino', onclick: quitarDestino }, icono('cerrar'))),
+      sitio && tiraFotos(sitio, true),
       ...vistaModos(),
+      sitio && entradas(sitio),
       bloque('Precauciones', precauciones(z, peor)),
+      sitio?.d && bloque('Qué es', [el('p', {}, sitio.d + ' ', enlace(sitio.u, sitio.f))]),
       pasos(), z && porque(z),
     ];
   }
@@ -464,11 +521,11 @@
     if (!Transporte.cubre(fecha)) return [nota('Los horarios que tengo no cubren ese día.')];
     if (!todos.length) return [nota('No hay ningún bus directo ese día entre estos dos sitios. Puede haberlo con transbordo.')];
     if (!l.length) return [nota('Ese día ya no queda ninguno a partir de esa hora.')];
-    return [el('ul', { class: 'largos' }, v.map((x) => el('li', {}, el('b', {}, `${Transporte.hora(x.sale)} → ${Transporte.hora(x.llega)}`), el('strong', {}, duracion(x.dura)), el('span', { class: 'menor' }, x.empresa)))),
+    return [el('ul', { class: 'largos' }, v.map((x) => el('li', {}, el('b', {}, `${Transporte.hora(x.sale)} → ${Transporte.hora(x.llega)}`), el('strong', {}, duracion(x.dura)), el('span', { class: 'menor' }, x.empresa), billete(x.empresa)))),
       l.length > v.length && boton(`Ver los ${l.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
       Transporte.feriado(fecha) && nota('Es feriado: confirma con la empresa.')];
   }
-  const notaLargos = () => nota(`Horario oficial descargado el ${fecha(Transporte.datos.largos.fecha)}. Puede haber cambios: confirma y compra el billete con la empresa.`);
+  const notaLargos = () => nota(`Horario oficial descargado el ${fecha(Transporte.datos.largos.fecha)}. Puede haber cambios: confirma con la empresa. «Comprar» abre su web; «Boletería», su ventanilla en la terminal Tres Cruces.`);
   function vistaBus() {
     if (viaje.fallo === 'fuera') return vistaCamino();
     if (!buses) return [el('p', { class: 'bloque' }, 'Cargando los horarios…')];
@@ -623,7 +680,9 @@
     else if (posicion) v = vistaAqui();
     else v = vistaInicio();
     const partes = [mensaje && el('p', { class: 'cerca' }, el('i', { n: 1 }), el('span', {}, mensaje)), ...v].filter(Boolean);
+    const corrida = c.querySelector('.fotos')?.scrollLeft;
     c.replaceChildren(...partes);
+    if (corrida) { const f = c.querySelector('.fotos'); if (f) f.scrollLeft = corrida; }
     for (const d of c.querySelectorAll('details')) d.open = abiertos.has(d.querySelector('summary').textContent);
     c.scrollTop = alto;
     $('busca-texto').textContent = destino ? destino.nombre : '¿A dónde vas?';
@@ -746,9 +805,28 @@
     if (posicion) { avanzar(); alertar(); }
     pintar();
   }
-  const segunHora = () => { const h = horaUy(); return h >= 20 || h < 6 ? 'noche' : 'dia'; };
-  $('momento').onclick = () => { aMano = true; ponerMomento(momento === 'dia' ? 'noche' : 'dia'); };
-  setInterval(() => { if (!aMano && zonas.length && segunHora() !== momento) ponerMomento(segunHora()); }, 60000);
+  // Noche es desde que se pone el sol hasta que sale, calculado para donde estás (o Montevideo, si estás fuera de Uruguay).
+  const alSol = () => { const { lat, lon } = posicion || {}; return lat < -30 && lat > -35.2 && lon < -53 && lon > -58.6 ? [lat, lon] : [-34.9, -56.17]; };
+  const segunHora = (t = Date.now()) => (Sol.arriba(t, ...alSol()) ? 'dia' : 'noche');
+  const cambioSol = () => new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Montevideo' }).format(Sol.cambio(Date.now(), ...alSol()));
+  let sol = '';
+  $('momento').onclick = () => {
+    const m = momento === 'dia' ? 'noche' : 'dia';
+    mensaje = `${m === 'noche' ? 'Modo noche: ves los avisos de noche.' : 'Modo día: ves los avisos de día.'} Cambia solo a las ${cambioSol()}, cuando ${segunHora() === 'dia' ? 'se pone' : 'sale'} el sol en Uruguay.`;
+    ponerMomento(m);
+  };
+  // Al ponerse o salir el sol cambia solo, aunque antes lo hubieras cambiado a mano.
+  function mirarSol() {
+    const s = segunHora();
+    if (!zonas.length || s === sol) return;
+    const primera = !sol;
+    sol = s;
+    if (s === momento) { if (mensaje.startsWith('Modo ')) { mensaje = ''; pintar(); } return; }
+    if (!primera) mensaje = s === 'noche' ? 'Ha atardecido: paso a modo noche. Algunas zonas suben de nivel.' : 'Ha amanecido: paso a modo día.';
+    ponerMomento(s);
+  }
+  setInterval(mirarSol, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarSol(); });
 
   // ---------- sitios y filtro por color ----------
   const TIPOS = { playa: 'Playa', museo: 'Museo', naturaleza: 'Naturaleza', historia: 'Historia', faro: 'Faro', paseo: 'Paseo' };
@@ -881,7 +959,8 @@
 
   // ---------- arranque ----------
   const leer = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
-  Promise.all([leer('data/zonas.geojson'), leer('data/avisos.json'), leer('data/lugares.json'), leer('data/sitios.json').catch((e) => { console.error(e); return { sitios: [] }; })]).then(([g, a, l, s]) => {
+  Promise.all([leer('data/zonas.geojson'), leer('data/avisos.json'), leer('data/lugares.json'), leer('data/sitios.json').catch((e) => { console.error(e); return { sitios: [] }; }), leer('data/enlaces.json').catch((e) => { console.error(e); return enlaces; })]).then(([g, a, l, s, web]) => {
+    enlaces = web;
     zonas = g.features; meta = g; avisos = a.avisos; lugares = l.lugares; sitios = s.sitios;
     const yaEsta = new Set(lugares.map((x) => Rutas.normal(x[0])));
     for (const x of sitios) if (!yaEsta.has(Rutas.normal(x.n))) lugares.push([x.n, x.lat, x.lon]);
@@ -891,7 +970,7 @@
       z.caja = [Math.min(...ys), Math.min(...xs), Math.max(...ys), Math.max(...xs)];
       z.centro = centro(p);
     }
-    momento = segunHora();
+    momento = sol = segunHora();
     for (const x of sitios) x.zona = zonaEn(x.lat, x.lon);
     capa = L.geoJSON(g, { style: estilo, interactive: false }).addTo(mapa);
     pintarAvisos();

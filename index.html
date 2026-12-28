@@ -12,7 +12,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=272b00ef4b">
+<link rel="stylesheet" href="css/app.css?v=8e36977990">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -89,6 +89,11 @@
   <div id="menu-cuerpo"></div>
 </dialog>
 
+<dialog id="visor" class="visor" aria-labelledby="visor-titulo">
+  <div class="visor-techo"><h2 id="visor-titulo" tabindex="-1" autofocus></h2><button type="button" id="cerrar-visor" aria-label="Cerrar las fotos"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
+  <div class="visor-tira" id="visor-tira" tabindex="0"></div>
+</dialog>
+
 <dialog id="ayuda">
   <h2 tabindex="-1" autofocus>Cómo leer el mapa</h2>
   <ul class="leyenda">
@@ -100,12 +105,13 @@
     <li><i class="punto"></i><span><b>Calle mencionada.</b> Una noticia o los vecinos la nombran. Se borra sola con el tiempo.</span></li>
   </ul>
   <p><b>Sonido.</b> Con la app abierta y tu ubicación activada, el móvil pita al entrar en una zona naranja (2 veces) o roja (3), y también al acercarte a una zona roja o a una calle mencionada. Así no hace falta ir mirando el mapa.</p>
+  <p><b>Día y noche.</b> Al ponerse el sol en Uruguay la app pasa sola a modo noche, y al amanecer vuelve a día. De noche algunas zonas suben de nivel. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
   <p><b>Sitios y colores.</b> La estrella muestra u oculta los sitios para visitar; al acercar el mapa salen más. Las tres rayas de al lado filtran las zonas por color. Los caminos y los pitidos cuentan siempre todas las zonas, aunque las ocultes.</p>
   <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos.</p>
   <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
-  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
+  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
   <p>Los buses usan el horario oficial guardado en la app. No es en tiempo real y puede haber cambios.</p>
-  <p class="menor">Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy. Buses: Intendencia de Montevideo y Dirección Nacional de Transporte. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
+  <p class="menor">Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy. Buses: Intendencia de Montevideo y Dirección Nacional de Transporte. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autor y licencia en cada una. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
   <form method="dialog"><button class="gordo">Entendido</button></form>
 </dialog>
 
@@ -113,8 +119,9 @@
 <script src="vendor/leaflet/leaflet.js?v=dc71f8a688"></script>
 <script src="vendor/maplibre/maplibre-gl.js?v=b7943ba423"></script>
 <script src="vendor/maplibre/leaflet-maplibre-gl.js?v=1e6cf8cb3e"></script>
+<script src="js/sol.js?v=0704eefb85"></script>
 <script src="js/rutas.js?v=64ff13fee7"></script>
 <script src="js/transporte.js?v=13741abfd7"></script>
-<script src="js/app.js?v=0ce73d8e95"></script>
+<script src="js/app.js?v=f8fe210cd6"></script>
 </body>
 </html>
