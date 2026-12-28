@@ -187,6 +187,8 @@ a.fila{color:inherit;text-decoration:none}
 /* Inicio */
 .escena{position:relative;border-radius:22px;overflow:hidden;background:#5cc8f5;height:172px}
 .escena svg{position:absolute;inset:0;width:100%;height:100%}
+.tubo,.aro{fill:#201a3a}.ocular{fill:#3a3163}.cielo{fill:#bfeaff}
+[data-momento=noche] :is(.tubo,.aro){fill:#120e24}[data-momento=noche] .ocular{fill:#6a5bb5}[data-momento=noche] .cielo{fill:#5a49a8}
 .escena div{position:absolute;left:18px;top:16px;width:58%;color:#201a3a}
 .escena h2{font-size:29px;line-height:1.02;font-weight:800;letter-spacing:-.015em}
 .escena p{margin-top:7px;font-size:16px;line-height:1.25}
@@ -236,3 +238,4 @@ dialog p{margin:12px 0}
 }
 @media (max-height:620px){.escena{height:140px}#contenido{max-height:46dvh}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:374px){.escena{height:150px}.escena div{width:55%;left:16px;top:13px}.escena h2{font-size:25px}.escena p{font-size:14.500px;margin-top:5px}}

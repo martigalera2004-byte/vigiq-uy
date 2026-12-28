@@ -264,12 +264,22 @@
     const d = el('div', { class: 'escena' });
     // Dibujo fijo, sin datos de fuera.
     d.innerHTML = `<svg viewBox="0 0 360 172" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <g class="dia-solo"><circle cx="318" cy="38" r="21" fill="#ffd84d"/><path d="M236 46h44a9 9 0 0 0 0-18 14 14 0 0 0-27-3 11 11 0 0 0-17 21z" fill="#fff" opacity=".9"/></g>
-      <g class="noche-solo"><path d="M272 40a17 17 0 1 1-15-26 13.500 13.500 0 0 0 15 26z" fill="#ffeeb0"/><g fill="#fff"><circle cx="300" cy="22" r="1.8"/><circle cx="236" cy="66" r="1.3"/><circle cx="336" cy="34" r="1.6"/></g><path d="m277 66 90-16v46z" fill="#ffd84d" opacity=".75"/></g>
-      <path d="M210 138c18-26 52-34 86-26 24 5 46 12 64 14v46H200z" fill="#2c9a6a"/><path d="M280 109c30 2 58 14 80 17v46h-92z" fill="#1f7f57"/>
-      <path d="M260 116l6-40h16l6 40z" fill="#fff"/><path d="M274 76h8l6 40h-9z" fill="#dfe3f2"/><path d="m263.600 92-1.600 11h24l-1.600-11z" fill="#ff5a4e"/>
-      <path d="M262 76h24v-4h-24z" fill="#201a3a"/><path d="M266 72V62l8-7 8 7v10z" fill="#201a3a"/><rect x="270" y="63" width="8" height="7" rx="1.500" fill="#ffd84d"/>
-      <path d="M0 139c40-9 76-8 116 0s80 9 122 1 82-7 122 0v32H0z" fill="#1f6fd6"/><path d="M0 155c38-8 78-6 118 1s84 8 124 0 80-6 118 0v16H0z" fill="#1757ad"/></svg>`;
+      <defs><clipPath id="lentes"><circle cx="254" cy="96" r="26"/><circle cx="322" cy="96" r="26"/></clipPath></defs>
+      <path d="M0 139c40-9 76-8 116 0s80 9 122 1 82-7 122 0v32H0z" fill="#1f6fd6"/><path d="M0 155c38-8 78-6 118 1s84 8 124 0 80-6 118 0v16H0z" fill="#1757ad"/>
+      <g class="noche-solo" fill="#fff"><circle cx="222" cy="34" r="1.6"/><circle cx="288" cy="18" r="1.8"/><circle cx="348" cy="40" r="1.4"/><circle cx="206" cy="92" r="1.3"/></g>
+      <g transform="rotate(-8 288 90)">
+        <path d="M238 34h28l14 50h-55zM310 34h28l13 50h-55z" class="tubo"/><path d="M233 52h38l4 12h-46zM305 52h38l4 12h-46z" fill="#ff5a4e"/>
+        <rect x="234" y="24" width="36" height="14" rx="6" class="ocular"/><rect x="306" y="24" width="36" height="14" rx="6" class="ocular"/>
+        <rect x="268" y="56" width="40" height="34" rx="9" class="tubo"/><rect x="280" y="48" width="16" height="16" rx="6" fill="#ffc21f"/>
+        <circle cx="254" cy="96" r="34" class="aro"/><circle cx="322" cy="96" r="34" class="aro"/>
+        <g clip-path="url(#lentes)">
+          <path d="M226 68h126v60H226z" class="cielo"/>
+          <g class="dia-solo"><circle cx="262" cy="90" r="10" fill="#ffd84d"/><path d="M306 92h26a6 6 0 0 0 0-12 9 9 0 0 0-17-2 7 7 0 0 0-9 14z" fill="#fff"/></g>
+          <g class="noche-solo"><path d="M268 98a11 11 0 1 1-9-17 9 9 0 0 0 9 17z" fill="#ffeeb0"/><g fill="#fff"><circle cx="314" cy="86" r="1.6"/><circle cx="330" cy="92" r="1.8"/><circle cx="322" cy="78" r="1.2"/></g></g>
+          <path d="M226 106q16-6 32 0t32 0 32 0 32 0v26H226z" fill="#1f6fd6"/><path d="M226 115q16-5 32 0t32 0 32 0 32 0v20H226z" fill="#1757ad"/>
+          <path d="m240 70-16 44M308 70l-16 44" stroke="#fff" stroke-width="7" opacity=".35"/>
+        </g>
+      </g></svg>`;
     d.append(el('div', {}, el('h2', {}, 'Mira por dónde vas'), el('p', {}, 'Busca un sitio y te digo si conviene rodear algo.')));
     return d;
   }
