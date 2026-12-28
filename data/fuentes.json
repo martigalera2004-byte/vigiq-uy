@@ -1,0 +1,30 @@
+{
+  "revisado": "2026-12-28",
+  "barrios": {
+    "Casavalle": {"nivel": 3, "fuentes": ["embajada"], "nota": "La Embajada nombra Casavalle y Marconi, que está dentro de este barrio."},
+    "Cerro": {"nivel": 3, "fuentes": ["embajada", "wikiviajes_mvd"]},
+    "La Paloma, Tomkinson": {"nivel": 3, "fuentes": ["embajada"]},
+    "Flor de Maroñas": {"nivel": 3, "fuentes": ["embajada"]},
+    "Villa Española": {"nivel": 3, "fuentes": ["embajada"]},
+    "Union": {"nivel": 3, "fuentes": ["embajada"]},
+    "Malvin Norte": {"nivel": 3, "fuentes": ["embajada", "telenoche_malvin", "mvdportal_altoperu"]},
+    "Ciudad Vieja": {"nivel": 1, "nivel_noche": 2, "fuentes": ["embajada_noche", "wikiviajes_cv"], "nota": "De noche, fuera de la calle peatonal, se considera peligrosa. La zona del puerto tiene mala fama a cualquier hora."},
+    "Malvin": {"nivel": 1, "fuentes": ["telenoche_malvin"]},
+    "Cordon": {"nivel": 1, "fuentes": ["observador_cordon", "mvdportal_cordon"], "nota": "Las quejas más recientes son de vecinos de Cordón Norte."},
+    "Pocitos": {"nivel": 1, "fuentes": ["embajada_tirones", "observador_cordon"]},
+    "Punta Carretas": {"nivel": 1, "fuentes": ["embajada_tirones", "observador_cordon"]},
+    "Buceo": {"nivel": 1, "fuentes": ["telenoche_buceo"]}
+  },
+  "fuentes": {
+    "embajada": {"quien": "Embajada de España en Uruguay", "dice": "Lo incluye entre las «zonas de riesgo alto (a evitar)».", "fecha": "2026-12-28", "consulta": true, "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"},
+    "embajada_noche": {"quien": "Embajada de España en Uruguay", "dice": "Pide «extremar las precauciones por la noche en la Ciudad Vieja».", "fecha": "2026-12-28", "consulta": true, "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"},
+    "embajada_tirones": {"quien": "Embajada de España en Uruguay", "dice": "Riesgo medio: avisa de tirones y pequeños robos, también en Pocitos y Punta Carretas.", "fecha": "2026-12-28", "consulta": true, "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"},
+    "wikiviajes_mvd": {"quien": "Wikiviajes (guía colaborativa)", "dice": "Lo describe como un barrio «sórdido», conocido por su fuerte.", "fecha": "2025-07-17", "url": "https://es.wikivoyage.org/wiki/Montevideo"},
+    "wikiviajes_cv": {"quien": "Wikiviajes (guía colaborativa)", "dice": "Fuera de la zona peatonal se considera peligrosa por la noche. Del puerto dice que lo consideran peligroso los lugareños y la policía.", "fecha": "2025-07-17", "url": "https://es.wikivoyage.org/wiki/Montevideo"},
+    "telenoche_malvin": {"quien": "Vecinos, en Telenoche", "dice": "Vecinos de Malvín y Malvín Norte denuncian robos a diario y piden más policía.", "fecha": "2026-12-02", "url": "https://www.telenoche.com.uy/sociedad/no-se-puede-vivir-asi-vecinos-malvin-y-malvin-norte-denuncian-robos-diario-n5408063"},
+    "mvdportal_altoperu": {"quien": "Vecinos, en Montevideo Portal", "dice": "Dicen que los robos de carteras se repitieron en las últimas semanas en Alto Perú y Tabobá.", "fecha": "2026-12-23", "url": "https://www.montevideo.com.uy/Noticias/Ladron-simulo-tener-un-arma-y-robo-la-cartera-a-una-mujer-en-una-esquina-de-Malvin-Norte-uc986546"},
+    "observador_cordon": {"quien": "Vecinos, en El Observador", "dice": "Vecinos de Cordón Norte, Punta Carretas y Pocitos reclamaron en el Parlamento por la inseguridad.", "fecha": "2026-09-21", "url": "https://www.elobservador.com.uy/si-estas-la-parada-un-celular-te-lo-sacan-y-siguen-vecinos-punta-carretas-y-pocitos-reclamaron-mayor-inseguridad-y-personas-situacion-calle-n6058015"},
+    "mvdportal_cordon": {"quien": "Vecinos, en Montevideo Portal", "dice": "«Nunca me robaron tanto»: vecinos de Cordón cuentan hurtos y daños repetidos.", "fecha": "2025-10-14", "url": "https://www.montevideo.com.uy/Noticias/-Nunca-me-robaron-tanto--la-peripecia-de-los-vecinos-y-la-nueva-realidad-de-Cordon-uc939565"},
+    "telenoche_buceo": {"quien": "Vecinos, en Telenoche", "dice": "Denuncian una ola de robos en la zona de Magenta y Solano López.", "fecha": "2026-11-18", "url": "https://www.telenoche.com.uy/sociedad/vecinos-del-buceo-denuncian-rapinas-cometidas-gurises-la-zona-es-tierra-nadie-n5407441"}
+  }
+}

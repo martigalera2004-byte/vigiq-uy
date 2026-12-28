@@ -1,0 +1,7 @@
+{
+  "avisos": [
+    {"lugar": "Alto Perú y Tabobá", "zona": "Malvín Norte, según la prensa", "lat": -34.88543, "lon": -56.12325, "tipo": "queja", "fecha": "2026-12-22", "motivo": "Los vecinos dicen que los robos de carteras se repiten en este cruce. Hubo uno el 11 de setiembre y otro el 22 de diciembre.", "medio": "Montevideo Portal", "publicado": "2026-12-23", "url": "https://www.montevideo.com.uy/Noticias/Ladron-simulo-tener-un-arma-y-robo-la-cartera-a-una-mujer-en-una-esquina-de-Malvin-Norte-uc986546"},
+    {"lugar": "Magenta y Solano López", "zona": "Buceo", "lat": -34.88897, "lon": -56.1277, "tipo": "queja", "fecha": "2026-11-17", "motivo": "Los vecinos denuncian una ola de robos en los alrededores. El último que cuentan fue de noche, a una pareja que pasaba caminando.", "medio": "Telenoche", "publicado": "2026-11-18", "url": "https://www.telenoche.com.uy/sociedad/vecinos-del-buceo-denuncian-rapinas-cometidas-gurises-la-zona-es-tierra-nadie-n5407441"},
+    {"lugar": "Justicia y Martín García", "zona": "Villa Muñoz", "lat": -34.88811, "lon": -56.17925, "tipo": "suceso", "fecha": "2026-12-24", "motivo": "Robo con violencia a un comercio. La Policía detuvo a cuatro hombres. No significa que el comercio sea peligroso.", "medio": "Telenoche", "publicado": "2026-12-25", "url": "https://www.telenoche.com.uy/sociedad/cuatro-detenidos-una-rapina-un-comercio-montevideo-incautaron-dinero-y-dos-armas-n5409074"}
+  ]
+}
