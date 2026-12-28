@@ -1,30 +1,766 @@
 {
-  "revisado": "2026-12-28",
-  "barrios": {
-    "Casavalle": {"nivel": 3, "fuentes": ["embajada"], "nota": "La Embajada nombra Casavalle y Marconi, que está dentro de este barrio."},
-    "Cerro": {"nivel": 3, "fuentes": ["embajada", "wikiviajes_mvd"]},
-    "La Paloma, Tomkinson": {"nivel": 3, "fuentes": ["embajada"]},
-    "Flor de Maroñas": {"nivel": 3, "fuentes": ["embajada"]},
-    "Villa Española": {"nivel": 3, "fuentes": ["embajada"]},
-    "Union": {"nivel": 3, "fuentes": ["embajada"]},
-    "Malvin Norte": {"nivel": 3, "fuentes": ["embajada", "telenoche_malvin", "mvdportal_altoperu"]},
-    "Ciudad Vieja": {"nivel": 1, "nivel_noche": 2, "fuentes": ["embajada_noche", "wikiviajes_cv"], "nota": "De noche, fuera de la calle peatonal, se considera peligrosa. La zona del puerto tiene mala fama a cualquier hora."},
-    "Malvin": {"nivel": 1, "fuentes": ["telenoche_malvin"]},
-    "Cordon": {"nivel": 1, "fuentes": ["observador_cordon", "mvdportal_cordon"], "nota": "Las quejas más recientes son de vecinos de Cordón Norte."},
-    "Pocitos": {"nivel": 1, "fuentes": ["embajada_tirones", "observador_cordon"]},
-    "Punta Carretas": {"nivel": 1, "fuentes": ["embajada_tirones", "observador_cordon"]},
-    "Buceo": {"nivel": 1, "fuentes": ["telenoche_buceo"]}
+ "revisado": "2026-12-28",
+ "barrios": {
+  "Casavalle": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada",
+    "rg_periferia"
+   ],
+   "nota": "La Embajada nombra Casavalle y Marconi, que está dentro de este barrio."
   },
-  "fuentes": {
-    "embajada": {"quien": "Embajada de España en Uruguay", "dice": "Lo incluye entre las «zonas de riesgo alto (a evitar)».", "fecha": "2026-12-28", "consulta": true, "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"},
-    "embajada_noche": {"quien": "Embajada de España en Uruguay", "dice": "Pide «extremar las precauciones por la noche en la Ciudad Vieja».", "fecha": "2026-12-28", "consulta": true, "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"},
-    "embajada_tirones": {"quien": "Embajada de España en Uruguay", "dice": "Riesgo medio: avisa de tirones y pequeños robos, también en Pocitos y Punta Carretas.", "fecha": "2026-12-28", "consulta": true, "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"},
-    "wikiviajes_mvd": {"quien": "Wikiviajes (guía colaborativa)", "dice": "Lo describe como un barrio «sórdido», conocido por su fuerte.", "fecha": "2025-07-17", "url": "https://es.wikivoyage.org/wiki/Montevideo"},
-    "wikiviajes_cv": {"quien": "Wikiviajes (guía colaborativa)", "dice": "Fuera de la zona peatonal se considera peligrosa por la noche. Del puerto dice que lo consideran peligroso los lugareños y la policía.", "fecha": "2025-07-17", "url": "https://es.wikivoyage.org/wiki/Montevideo"},
-    "telenoche_malvin": {"quien": "Vecinos, en Telenoche", "dice": "Vecinos de Malvín y Malvín Norte denuncian robos a diario y piden más policía.", "fecha": "2026-12-02", "url": "https://www.telenoche.com.uy/sociedad/no-se-puede-vivir-asi-vecinos-malvin-y-malvin-norte-denuncian-robos-diario-n5408063"},
-    "mvdportal_altoperu": {"quien": "Vecinos, en Montevideo Portal", "dice": "Dicen que los robos de carteras se repitieron en las últimas semanas en Alto Perú y Tabobá.", "fecha": "2026-12-23", "url": "https://www.montevideo.com.uy/Noticias/Ladron-simulo-tener-un-arma-y-robo-la-cartera-a-una-mujer-en-una-esquina-de-Malvin-Norte-uc986546"},
-    "observador_cordon": {"quien": "Vecinos, en El Observador", "dice": "Vecinos de Cordón Norte, Punta Carretas y Pocitos reclamaron en el Parlamento por la inseguridad.", "fecha": "2026-09-21", "url": "https://www.elobservador.com.uy/si-estas-la-parada-un-celular-te-lo-sacan-y-siguen-vecinos-punta-carretas-y-pocitos-reclamaron-mayor-inseguridad-y-personas-situacion-calle-n6058015"},
-    "mvdportal_cordon": {"quien": "Vecinos, en Montevideo Portal", "dice": "«Nunca me robaron tanto»: vecinos de Cordón cuentan hurtos y daños repetidos.", "fecha": "2025-10-14", "url": "https://www.montevideo.com.uy/Noticias/-Nunca-me-robaron-tanto--la-peripecia-de-los-vecinos-y-la-nueva-realidad-de-Cordon-uc939565"},
-    "telenoche_buceo": {"quien": "Vecinos, en Telenoche", "dice": "Denuncian una ola de robos en la zona de Magenta y Solano López.", "fecha": "2026-11-18", "url": "https://www.telenoche.com.uy/sociedad/vecinos-del-buceo-denuncian-rapinas-cometidas-gurises-la-zona-es-tierra-nadie-n5407441"}
+  "Cerro": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada",
+    "wikiviajes_mvd",
+    "rg_cerro"
+   ]
+  },
+  "La Paloma, Tomkinson": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada"
+   ]
+  },
+  "Flor de Maroñas": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada"
+   ]
+  },
+  "Villa Española": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada"
+   ]
+  },
+  "Union": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada"
+   ]
+  },
+  "Malvin Norte": {
+   "nivel": 3,
+   "fuentes": [
+    "embajada",
+    "telenoche_malvin",
+    "mvdportal_altoperu",
+    "rg_malvinnorte"
+   ]
+  },
+  "Ciudad Vieja": {
+   "nivel": 1,
+   "nivel_noche": 2,
+   "fuentes": [
+    "embajada_noche",
+    "wikiviajes_cv",
+    "rg_cv",
+    "ev_cv"
+   ],
+   "nota": "De noche, fuera de la calle peatonal, se considera peligrosa. La zona del puerto tiene mala fama a cualquier hora."
+  },
+  "Malvin": {
+   "nivel": 1,
+   "fuentes": [
+    "telenoche_malvin",
+    "ev_malvin",
+    "rg_malvin"
+   ],
+   "buena": true
+  },
+  "Cordon": {
+   "nivel": 1,
+   "fuentes": [
+    "observador_cordon",
+    "mvdportal_cordon",
+    "rg_cordon"
+   ],
+   "nota": "Las quejas más recientes son de vecinos de Cordón Norte."
+  },
+  "Pocitos": {
+   "nivel": 1,
+   "fuentes": [
+    "embajada_tirones",
+    "observador_cordon",
+    "rg_pocitos",
+    "wk_lista"
+   ],
+   "buena": true
+  },
+  "Punta Carretas": {
+   "nivel": 1,
+   "fuentes": [
+    "embajada_tirones",
+    "observador_cordon",
+    "rg_pcarretas",
+    "ev_pcarretas",
+    "wk_lista"
+   ],
+   "buena": true
+  },
+  "Buceo": {
+   "nivel": 1,
+   "fuentes": [
+    "telenoche_buceo",
+    "rg_buceo",
+    "wk_lista"
+   ],
+   "buena": true
+  },
+  "Carrasco": {
+   "nivel": 0,
+   "fuentes": [
+    "rg_carrasco",
+    "ev_carrasco"
+   ],
+   "buena": true
+  },
+  "Punta Gorda": {
+   "nivel": 0,
+   "fuentes": [
+    "wk_puntagorda"
+   ],
+   "buena": true
+  },
+  "Centro": {
+   "nivel": 0,
+   "fuentes": [
+    "rg_centro",
+    "wk_lista"
+   ]
+  },
+  "Parque Rodo": {
+   "nivel": 0,
+   "fuentes": [
+    "rg_prodo",
+    "wk_lista"
+   ]
+  },
+  "Barrio Sur": {
+   "nivel": 0,
+   "fuentes": [
+    "ev_surpalermo"
+   ]
+  },
+  "Palermo": {
+   "nivel": 0,
+   "fuentes": [
+    "ev_surpalermo"
+   ],
+   "nivel_noche": 1
+  },
+  "La Teja": {
+   "nivel": 1,
+   "fuentes": [
+    "rg_periferia"
+   ],
+   "nivel_noche": 2
+  },
+  "Paso de la Arena": {
+   "nivel": 1,
+   "fuentes": [
+    "rg_periferia"
+   ],
+   "nivel_noche": 2
+  },
+  "Sayago": {
+   "nivel": 0,
+   "fuentes": [
+    "wk_lista"
+   ],
+   "buena": true
+  },
+  "Conciliacion": {
+   "nivel": 0,
+   "fuentes": [
+    "wk_lista"
+   ]
   }
+ },
+ "fuentes": {
+  "embajada": {
+   "quien": "Embajada de España en Uruguay",
+   "dice": "Lo incluye entre las «zonas de riesgo alto (a evitar)».",
+   "fecha": "2026-12-28",
+   "consulta": true,
+   "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"
+  },
+  "embajada_noche": {
+   "quien": "Embajada de España en Uruguay",
+   "dice": "Pide «extremar las precauciones por la noche en la Ciudad Vieja».",
+   "fecha": "2026-12-28",
+   "consulta": true,
+   "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"
+  },
+  "embajada_tirones": {
+   "quien": "Embajada de España en Uruguay",
+   "dice": "Riesgo medio: avisa de tirones y pequeños robos, también en Pocitos y Punta Carretas.",
+   "fecha": "2026-12-28",
+   "consulta": true,
+   "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"
+  },
+  "wikiviajes_mvd": {
+   "quien": "Wikiviajes (guía colaborativa)",
+   "dice": "Lo describe como un barrio «sórdido», conocido por su fuerte.",
+   "fecha": "2025-07-17",
+   "url": "https://es.wikivoyage.org/wiki/Montevideo"
+  },
+  "wikiviajes_cv": {
+   "quien": "Wikiviajes (guía colaborativa)",
+   "dice": "Fuera de la zona peatonal se considera peligrosa por la noche. Del puerto dice que lo consideran peligroso los lugareños y la policía.",
+   "fecha": "2025-07-17",
+   "url": "https://es.wikivoyage.org/wiki/Montevideo"
+  },
+  "telenoche_malvin": {
+   "quien": "Vecinos, en Telenoche",
+   "dice": "Vecinos de Malvín y Malvín Norte denuncian robos a diario y piden más policía.",
+   "fecha": "2026-12-02",
+   "url": "https://www.telenoche.com.uy/sociedad/no-se-puede-vivir-asi-vecinos-malvin-y-malvin-norte-denuncian-robos-diario-n5408063"
+  },
+  "mvdportal_altoperu": {
+   "quien": "Vecinos, en Montevideo Portal",
+   "dice": "Dicen que los robos de carteras se repitieron en las últimas semanas en Alto Perú y Tabobá.",
+   "fecha": "2026-12-23",
+   "url": "https://www.montevideo.com.uy/Noticias/Ladron-simulo-tener-un-arma-y-robo-la-cartera-a-una-mujer-en-una-esquina-de-Malvin-Norte-uc986546"
+  },
+  "observador_cordon": {
+   "quien": "Vecinos, en El Observador",
+   "dice": "Vecinos de Cordón Norte, Punta Carretas y Pocitos reclamaron en el Parlamento por la inseguridad.",
+   "fecha": "2026-09-21",
+   "url": "https://www.elobservador.com.uy/si-estas-la-parada-un-celular-te-lo-sacan-y-siguen-vecinos-punta-carretas-y-pocitos-reclamaron-mayor-inseguridad-y-personas-situacion-calle-n6058015"
+  },
+  "mvdportal_cordon": {
+   "quien": "Vecinos, en Montevideo Portal",
+   "dice": "«Nunca me robaron tanto»: vecinos de Cordón cuentan hurtos y daños repetidos.",
+   "fecha": "2025-10-14",
+   "url": "https://www.montevideo.com.uy/Noticias/-Nunca-me-robaron-tanto--la-peripecia-de-los-vecinos-y-la-nueva-realidad-de-Cordon-uc939565"
+  },
+  "telenoche_buceo": {
+   "quien": "Vecinos, en Telenoche",
+   "dice": "Denuncian una ola de robos en la zona de Magenta y Solano López.",
+   "fecha": "2026-11-18",
+   "url": "https://www.telenoche.com.uy/sociedad/vecinos-del-buceo-denuncian-rapinas-cometidas-gurises-la-zona-es-tierra-nadie-n5407441"
+  },
+  "rg_carrasco": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Extremadamente seguro».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "ev_carrasco": {
+   "quien": "El Viajista (guía de viajes)",
+   "dice": "«Uno de los barrios más tranquilos y seguros de Montevideo».",
+   "fecha": "2026-05-15",
+   "url": "https://elviajista.com/donde-alojarse-en-montevideo/"
+  },
+  "wk_puntagorda": {
+   "quien": "Wikiviajes (guía colaborativa)",
+   "dice": "Lo pone entre «los barrios con hoteles más cuidados».",
+   "fecha": "2025-07-17",
+   "url": "https://es.wikivoyage.org/wiki/Montevideo"
+  },
+  "rg_pocitos": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Muy seguro de día y de noche».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_pcarretas": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Muy seguro a toda hora».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "ev_pcarretas": {
+   "quien": "El Viajista (guía de viajes)",
+   "dice": "«Un barrio tranquilo, seguro y con mucha vida».",
+   "fecha": "2026-05-15",
+   "url": "https://elviajista.com/donde-alojarse-en-montevideo/"
+  },
+  "rg_buceo": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Seguro y tranquilo».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_malvin": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "Pone a Malvín y Malvín Norte entre los «barrios residenciales seguros».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "ev_malvin": {
+   "quien": "El Viajista (guía de viajes)",
+   "dice": "«Un lugar sereno y seguro».",
+   "fecha": "2026-05-15",
+   "url": "https://elviajista.com/donde-alojarse-en-montevideo/"
+  },
+  "rg_malvinnorte": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "Opina lo contrario: lo ve seguro junto con Malvín. Las denuncias y la Embajada no lo apoyan.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_cv": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Seguro durante el día». De noche recomienda estar atento e ir por calles principales.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "ev_cv": {
+   "quien": "El Viajista (guía de viajes)",
+   "dice": "De noche aconseja la peatonal Sarandí y no pasar de la Plaza Matriz.",
+   "fecha": "2026-05-15",
+   "url": "https://elviajista.com/donde-alojarse-en-montevideo/"
+  },
+  "rg_centro": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "La avenida 18 de Julio es segura de día. De noche, más atento en las calles laterales.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_cordon": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Seguro en general», con precaución normal.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_prodo": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "De noche conviene evitar las zonas más oscuras del parque.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "ev_surpalermo": {
+   "quien": "El Viajista (guía de viajes)",
+   "dice": "De noche las calles están poco iluminadas y recorrerlas «puede conllevar algún grado de peligro».",
+   "fecha": "2026-05-15",
+   "url": "https://elviajista.com/donde-alojarse-en-montevideo/"
+  },
+  "rg_cerro": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "De día se puede visitar la fortaleza; de noche no recomienda pasear por el barrio.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_periferia": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "Recomienda evitarlo de noche: más criminalidad que la media.",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_pde": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "Punta del Este es «muy segura» y José Ignacio, «ultraseguro».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_maldonado": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "Maldonado ciudad «es segura».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "rg_rocha": {
+   "quien": "Regaluna (guía uruguaya)",
+   "dice": "«Los balnearios de Rocha son muy seguros».",
+   "fecha": "2026-02-15",
+   "url": "https://www.regaluna.com/guides/seguridad-en-uruguay-turistas"
+  },
+  "emb_resto": {
+   "quien": "Embajada de España en Uruguay",
+   "dice": "Fuera de las zonas que señala, «el resto del país es razonablemente seguro».",
+   "fecha": "2026-12-28",
+   "consulta": true,
+   "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"
+  },
+  "emb_maldonado": {
+   "quien": "Embajada de España en Uruguay",
+   "dice": "Avisa de que algunos barrios del departamento de Maldonado pueden ser peligrosos, sin decir cuáles.",
+   "fecha": "2026-12-28",
+   "consulta": true,
+   "url": "https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx"
+  },
+  "wk_mnuevo": {
+   "quien": "Wikiviajes (guía colaborativa)",
+   "dice": "Recomienda evitar Maldonado Nuevo. Dice que ha mejorado, pero aún podría ser peligroso.",
+   "fecha": "2025-07-27",
+   "url": "https://es.wikivoyage.org/wiki/Maldonado"
+  },
+  "mp_pde": {
+   "quien": "Vecinos, en Montevideo Portal",
+   "dice": "Vecinos y comerciantes, en «alerta total» por robos a locales y oficinas.",
+   "fecha": "2026-10-01",
+   "url": "https://www.montevideo.com.uy/Noticias/-Esto-nunca-se-habia-visto--vecinos-de-Punta-del-Este-en-alerta-total-por-ola-de-robos-uc977221"
+  },
+  "cdm_piria": {
+   "quien": "Comerciantes, en Cadena del Mar",
+   "dice": "Robos en casas vacías del Barrio Los Ángeles, cerca del camping de AEBU.",
+   "fecha": "2026-08-11",
+   "url": "https://cadenadelmar.uy/policiales/ola-de-robos-piriapolis-comerciantes-del-barrio-los-angeles-denuncian-incursiones-sistematicas-en-sus-viviendas-22835"
+  },
+  "mi_pdd": {
+   "quien": "Ministerio del Interior",
+   "dice": "Condenado un hombre por robos en comercios de Castillos y Punta del Diablo.",
+   "fecha": "2026-07-17",
+   "url": "https://www.gub.uy/ministerio-interior/comunicacion/noticias/fue-detenido-autor-hurtos-castillos-punta-del-diablo"
+  },
+  "wk_lista": {
+   "quien": "Wikiviajes (guía colaborativa)",
+   "dice": "Lo pone entre los barrios más seguros, citando una revista inmobiliaria.",
+   "fecha": "2025-07-17",
+   "url": "https://es.wikivoyage.org/wiki/Montevideo"
+  }
+ },
+ "costa": [
+  {
+   "localidad": "PIRIAPOLIS",
+   "depto": 10,
+   "nombre": "Piriápolis",
+   "region": "maldonado",
+   "comisaria": 11,
+   "sede": "Piriápolis",
+   "fuentes": [
+    "emb_resto",
+    "cdm_piria"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PUNTA DEL ESTE",
+   "depto": 10,
+   "nombre": "Punta del Este",
+   "region": "maldonado",
+   "comisaria": 10,
+   "sede": "Punta del Este",
+   "fuentes": [
+    "rg_pde",
+    "mp_pde"
+   ],
+   "nivel": 1,
+   "buena": true
+  },
+  {
+   "localidad": "MALDONADO",
+   "depto": 10,
+   "nombre": "Maldonado",
+   "region": "maldonado",
+   "comisaria": 1,
+   "sede": "Maldonado",
+   "fuentes": [
+    "emb_maldonado",
+    "rg_maldonado"
+   ],
+   "nivel": 1
+  },
+  {
+   "localidad": "LA BARRA",
+   "depto": 10,
+   "nombre": "La Barra",
+   "region": "maldonado",
+   "comisaria": 12,
+   "sede": "La Barra",
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "MANANTIALES",
+   "depto": 10,
+   "nombre": "Manantiales",
+   "region": "maldonado",
+   "comisaria": 12,
+   "sede": "La Barra",
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "FARO JOSE IGNACIO",
+   "depto": 10,
+   "nombre": "José Ignacio",
+   "region": "maldonado",
+   "comisaria": 13,
+   "sede": "José Ignacio",
+   "fuentes": [
+    "rg_pde"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PINARES - LAS DELICIAS",
+   "depto": 10,
+   "nombre": "Pinares, Las Delicias",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "SAN RAFAEL - EL PLACER",
+   "depto": 10,
+   "nombre": "San Rafael, El Placer",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PUNTA BALLENA",
+   "depto": 10,
+   "nombre": "Punta Ballena",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PLAYA HERMOSA",
+   "depto": 10,
+   "nombre": "Playa Hermosa",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PLAYA GRANDE",
+   "depto": 10,
+   "nombre": "Playa Grande",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PUNTA COLORADA",
+   "depto": 10,
+   "nombre": "Punta Colorada",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PUNTA NEGRA",
+   "depto": 10,
+   "nombre": "Punta Negra",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PLAYA VERDE",
+   "depto": 10,
+   "nombre": "Playa Verde",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "BELLA VISTA",
+   "depto": 10,
+   "nombre": "Bella Vista",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "OCEAN PARK",
+   "depto": 10,
+   "nombre": "Ocean Park",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "CHIHUAHUA",
+   "depto": 10,
+   "nombre": "Chihuahua",
+   "region": "maldonado",
+   "comisaria": null,
+   "sede": null,
+   "fuentes": [
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "PUNTA DEL DIABLO",
+   "depto": 14,
+   "nombre": "Punta del Diablo",
+   "region": "rocha",
+   "comisaria": 2,
+   "sede": "La Coronilla",
+   "fuentes": [
+    "rg_rocha",
+    "mi_pdd"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "LA ESMERALDA",
+   "depto": 14,
+   "nombre": "La Esmeralda",
+   "region": "rocha",
+   "comisaria": 4,
+   "sede": "Castillos",
+   "fuentes": [
+    "rg_rocha",
+    "emb_resto"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "AGUAS DULCES",
+   "depto": 14,
+   "nombre": "Aguas Dulces",
+   "region": "rocha",
+   "comisaria": 4,
+   "sede": "Castillos",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "BARRA DE VALIZAS",
+   "depto": 14,
+   "nombre": "Barra de Valizas",
+   "region": "rocha",
+   "comisaria": 4,
+   "sede": "Castillos",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "CABO POLONIO",
+   "depto": 14,
+   "nombre": "Cabo Polonio",
+   "region": "rocha",
+   "comisaria": 4,
+   "sede": "Castillos",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "LA PALOMA",
+   "depto": 14,
+   "nombre": "La Paloma (Rocha)",
+   "region": "rocha",
+   "comisaria": 11,
+   "sede": "La Paloma",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "LA PEDRERA",
+   "depto": 14,
+   "nombre": "La Pedrera",
+   "region": "rocha",
+   "comisaria": 11,
+   "sede": "La Paloma",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "ARACHANIA",
+   "depto": 14,
+   "nombre": "Arachania",
+   "region": "rocha",
+   "comisaria": 11,
+   "sede": "La Paloma",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "LA AGUADA Y COSTA AZUL",
+   "depto": 14,
+   "nombre": "La Aguada y Costa Azul",
+   "region": "rocha",
+   "comisaria": 11,
+   "sede": "La Paloma",
+   "fuentes": [
+    "rg_rocha"
+   ],
+   "buena": true
+  },
+  {
+   "localidad": "CASTILLOS",
+   "depto": 14,
+   "nombre": "Castillos",
+   "region": "rocha",
+   "comisaria": 4,
+   "sede": "Castillos",
+   "fuentes": [
+    "emb_resto",
+    "mi_pdd"
+   ],
+   "buena": true
+  },
+  {
+   "circulo": [
+    -34.89515,
+    -54.94002,
+    900
+   ],
+   "nombre": "Maldonado Nuevo",
+   "region": "maldonado",
+   "comisaria": 6,
+   "sede": "Maldonado Nuevo",
+   "fuentes": [
+    "wk_mnuevo"
+   ],
+   "nivel": 2,
+   "nota": "Límites aproximados: un círculo alrededor de su comisaría."
+  }
+ ]
 }

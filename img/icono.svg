@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <symbol id="marca" viewBox="0 0 32 32">
+    <rect width="32" height="32" rx="9" fill="#5cc8f5"/>
+    <path d="M17 10.500 32 5v11z" fill="#ffe27a"/>
+    <path d="M0 26c5-2.500 9-2.500 14 0s11 2 18-.500V32H0z" fill="#1f6fd6"/>
+    <path d="M11.500 26 13 13h6l1.500 13z" fill="#fff"/>
+    <path d="m12.500 17.500-.4 3.500h7.800l-.4-3.500z" fill="#ff5a4e"/>
+    <path d="M12.500 13V9.500L16 6l3.500 3.500V13z" fill="#201a3a"/>
+    <rect x="14.300" y="9.700" width="3.400" height="2.400" rx=".6" fill="#ffe27a"/>
+  </symbol>
+  <use href="#marca"/>
+</svg>

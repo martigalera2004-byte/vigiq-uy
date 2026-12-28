@@ -1,49 +1,88 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-momento="dia">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14342b">
-<title>Vigía · Montevideo a pie</title>
+<meta name="theme-color" content="#5cc8f5">
+<meta name="apple-mobile-web-app-title" content="Vigía">
+<title>Vigía · Uruguay a pie</title>
+<link rel="icon" href="img/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="barra">
-  <h1>Vigía</h1>
-  <div class="momento" role="group" aria-label="Momento del día">
-    <button type="button" data-momento="dia">Día</button>
-    <button type="button" data-momento="noche">Noche</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-aqui" viewBox="0 0 24 24"><path d="M20.5 3.5 3.5 10.8l7 2.7 2.7 7z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></symbol>
+  <symbol id="i-son" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.200 2.700c-.9.400-1.200 1-1.200 2.100M12 17.500v.1"/></symbol>
+  <symbol id="i-zona" viewBox="0 0 24 24"><path d="M4.500 8 11 4l8.500 3.500-1.500 9-7 3.500-6-4z"/></symbol>
+  <symbol id="i-lugar" viewBox="0 0 24 24"><path d="M12 21c4.500-4.800 6.700-8.300 6.700-11.200a6.700 6.700 0 0 0-13.400 0C5.300 12.700 7.500 16.200 12 21z"/><circle cx="12" cy="9.800" r="2.300"/></symbol>
+  <symbol id="i-calle" viewBox="0 0 24 24"><path d="M7.500 4 4.500 20M16.500 4l3 16M12 5v2.500M12 11v2.500M12 17v2.500"/></symbol>
+  <symbol id="i-hora" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/></symbol>
+</svg>
+
+<main id="mapa" aria-label="Mapa por zonas"></main>
+
+<header class="techo">
+  <button type="button" class="busca" id="abrir-busca">
+    <svg class="faro" viewBox="0 0 32 32" aria-hidden="true"><use href="img/icono.svg#marca"/></svg>
+    <span id="busca-texto">¿A dónde vas?</span>
+    <svg class="i"><use href="#i-lupa"/></svg>
+  </button>
+  <div class="mandos">
+    <button type="button" id="momento"><svg class="i"><use href="#i-sol"/></svg><span></span></button>
+    <button type="button" id="sonido" aria-label="Sonido de aviso" aria-pressed="true"><svg class="i"><use href="#i-son"/></svg></button>
+    <button type="button" id="abrir-ayuda" aria-label="Cómo leer el mapa"><svg class="i"><use href="#i-info"/></svg></button>
   </div>
-  <button type="button" id="sonido" aria-pressed="true">Sonido: sí</button>
-  <a class="sos" href="tel:911" aria-label="Llamar al 911, emergencias en Uruguay">911</a>
 </header>
 
-<main id="mapa" aria-label="Mapa de Montevideo por barrios"></main>
+<section class="hoja" id="hoja" aria-label="Información">
+  <div class="flota">
+    <a class="sos" href="tel:911" aria-label="Llamar al 911, emergencias en Uruguay">911</a>
+    <button type="button" id="ubicar" aria-label="Dónde estoy"><svg class="i"><use href="#i-aqui"/></svg></button>
+  </div>
+  <button type="button" class="asa" id="asa" aria-label="Encoger o ampliar el panel" aria-expanded="true"></button>
+  <div id="contenido" aria-live="polite"><p class="cargando">Cargando el mapa…</p></div>
+</section>
 
-<section class="ficha" id="ficha" aria-label="Información de la zona">
-  <button type="button" id="ubicar">Dónde estoy</button>
-  <div id="contenido" aria-live="polite"><p>Cargando el mapa…</p></div>
+<section class="buscador" id="buscador" role="dialog" aria-label="Buscar" hidden>
+  <form class="caja" id="caja" role="search">
+    <button type="button" id="cerrar-busca" aria-label="Volver"><svg class="i"><use href="#i-atras"/></svg></button>
+    <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar calle, esquina, barrio o lugar">
+    <button type="button" id="borrar" aria-label="Borrar" hidden><svg class="i"><use href="#i-cerrar"/></svg></button>
+  </form>
+  <div class="lista" id="lista"></div>
 </section>
 
 <dialog id="ayuda">
-  <h2>Cómo leer el mapa</h2>
+  <h2 tabindex="-1" autofocus>Cómo leer el mapa</h2>
   <ul class="leyenda">
-    <li><i class="n3"></i><span><b>Evitar.</b> Lo dice la Embajada, vecinos o guías.</span></li>
-    <li><i class="n2"></i><span><b>Mucha precaución.</b> Muchas denuncias de robos con violencia, o mala fama de noche.</span></li>
-    <li><i class="n1"></i><span><b>Atención.</b> Sobre todo tirones, o quejas de vecinos.</span></li>
-    <li><i class="n0"></i><span><b>Sin avisos destacados.</b> No significa que sea segura.</span></li>
-    <li><i class="punto"></i><span><b>Calle mencionada.</b> Está marcada porque una noticia o los vecinos la nombran.</span></li>
+    <li><i data-n="3"></i><span><b>Evitar.</b> Lo dice la Embajada, vecinos o guías.</span></li>
+    <li><i data-n="2"></i><span><b>Mucha precaución.</b> Muchas denuncias de robos con violencia, o mala fama.</span></li>
+    <li><i data-n="1"></i><span><b>Atención.</b> Sobre todo tirones, o quejas de vecinos.</span></li>
+    <li><i data-n="bien"></i><span><b>Buena fama.</b> Alguna fuente habla bien de ella y no hay nada que lo contradiga.</span></li>
+    <li><i data-n="0"></i><span><b>Sin avisos destacados.</b> Nadie la señala, pero no significa que sea segura.</span></li>
+    <li><i class="punto"></i><span><b>Calle mencionada.</b> Una noticia o los vecinos la nombran. Se borra sola con el tiempo.</span></li>
   </ul>
-  <p>Las denuncias pueden subir el nivel de un barrio, nunca bajarlo: hay robos que no se denuncian. Los límites de cada barrio son orientativos.</p>
-  <p>Tu posición se calcula en el móvil y no se envía ni se guarda. El dibujo del mapa se descarga de OpenStreetMap, que recibe la zona que estás mirando.</p>
-  <p>Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Es una ayuda, no una garantía.</p>
-  <form method="dialog"><button>Cerrar</button></form>
+  <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos.</p>
+  <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
+  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenStreetMap, que recibe la zona que estás mirando.</p>
+  <p class="menor">Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>.</p>
+  <form method="dialog"><button class="gordo">Entendido</button></form>
 </dialog>
 
 <noscript>Esta app necesita JavaScript.</noscript>
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/rutas.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
 """Convierte los datos oficiales en data/zonas.geojson.
 
-Uso:  python3 herramientas/construir_datos.py DENUNCIAS.csv BARRIOS.shp
+Uso:  python3 herramientas/construir_datos.py DENUNCIAS.csv BARRIOS.shp LOCALIDADES.shp
   DENUNCIAS.csv  "Denuncias de otros delitos" (catalogodatos.gub.uy); vale el final del archivo
   BARRIOS.shp    ine_barrios_mvd_nbi85.shp (INE, mapas vectoriales 2011)
+  LOCALIDADES.shp  ine_loc11_pg.shp (INE), para los pueblos de la costa
 Necesita: pip install pyshp shapely pyproj
 """
 import json, sys, unicodedata
@@ -36,15 +37,51 @@ def clave(s):
     return ALIAS.get(s, s)
 
 
-def main(csv, shp):
-    filas = []
+def costa(fuentes, shp, filas, a_grados):
+    """Pueblos de la costa. Las cifras son por comisaría y no cambian el nivel: cubren zonas muy grandes."""
+    regs = {(r.record["DEPTO"], r.record["NOMBLOC"]): shape(r.shape.__geo_interface__)
+            for r in shapefile.Reader(str(shp), encoding="latin1").shapeRecords()}
+    a_metros = Transformer.from_crs(4326, 32721, always_xy=True).transform
+    cifras = Counter()
+    for c in filas:
+        tipo = "rapinas" if c[1].startswith("RAPI") else "hurtos" if c[1] == "HURTO" else None
+        if tipo:
+            cifras[c[12], c[13], tipo] += 1
+    circulos, zonas = [], []
+    for z in fuentes["costa"]:
+        if "circulo" in z:
+            lat, lon, radio = z["circulo"]
+            geo = shapely.Point(*a_metros(lon, lat)).buffer(radio, quad_segs=12)
+            circulos.append(geo)
+        else:
+            geo = regs[z["depto"], z["localidad"]]
+        zonas.append((z, geo))
+    salida = []
+    for z, geo in zonas:
+        if "circulo" not in z:
+            geo = shapely.simplify(shapely.difference(geo, shapely.union_all(circulos)), 10)
+        depto = {"maldonado": "MALDONADO", "rocha": "ROCHA"}[z["region"]]
+        n = z.get("comisaria")
+        nivel = z.get("nivel", 0)
+        salida.append({"type": "Feature", "geometry": mapping(shapely.set_precision(shapely.transform(geo, a_grados), 0.00001)), "properties": {
+            "nombre": z["nombre"], "region": z["region"], "dia": nivel, "noche": max(nivel, z.get("nivel_noche", 0)),
+            "buena": z.get("buena", False), "tirones": False, "violencia": False, "nota": z.get("nota"),
+            "comisaria": {"sede": z["sede"], "rapinas": cifras[depto, f"SECCIONAL {n}", "rapinas"],
+                          "hurtos": cifras[depto, f"SECCIONAL {n}", "hurtos"]} if n else None,
+            "fuentes": [fuentes["fuentes"][f] for f in z["fuentes"]]}})
+    return salida
+
+
+def main(csv, shp, shp_loc):
+    filas, fuera = [], []
     for linea in open(csv, encoding="utf-8", errors="replace"):
         c = linea.strip().split(";")
-        if len(c) == 15 and c[12] == "MONTEVIDEO" and c[6].isdigit() and c[9] in TRIMESTRES:
-            filas.append(c)
+        if len(c) == 15 and c[6].isdigit() and c[9] in TRIMESTRES:
+            (filas if c[12] == "MONTEVIDEO" else fuera).append(c)
     orden = lambda c: int(c[6]) * 4 + TRIMESTRES.index(c[9])
     ultimo = max(map(orden, filas))
     filas = [c for c in filas if ultimo - 3 <= orden(c) <= ultimo]
+    fuera = [c for c in fuera if ultimo - 3 <= orden(c) <= ultimo]
     por_trim = Counter(map(orden, filas))
     if len(por_trim) != 4 or min(por_trim.values()) < 0.7 * max(por_trim.values()):
         sys.exit(f"Falta parte del último año en el archivo: {dict(por_trim)}")
@@ -91,22 +128,23 @@ def main(csv, shp):
         dia = max(datos, local.get("nivel", 0))
         geo = mapping(shapely.set_precision(shapely.transform(g, a_grados), 0.00001))
         salida.append({"type": "Feature", "geometry": geo, "properties": {
-            "nombre": BONITO.get(nombre, nombre), "dia": dia, "noche": max(dia, local.get("nivel_noche", 0)),
+            "nombre": BONITO.get(nombre, nombre), "region": "montevideo", "buena": local.get("buena", False), "dia": dia, "noche": max(dia, local.get("nivel_noche", 0)),
             "nivel_datos": datos, "violencia": violencia, "tirones": tirones,
             "rapinas": rapinas[b], "a_pie": a_pie[b],
             "pct_noche": round(100 * noche[b] / con_hora[b]) if con_hora[b] >= 30 else None,
             "puesto_rapinas": p_rap[b], "puesto_a_pie": p_pie[b],
             "nota": local.get("nota"), "fuentes": [fuentes["fuentes"][f] for f in local.get("fuentes", [])],
         }})
+    salida += costa(fuentes, shp_loc, fuera, a_grados)
     a0, t0 = divmod(ultimo - 3, 4)
     a1, t1 = divmod(ultimo, 4)
     doc = {"type": "FeatureCollection", "periodo": f"{INICIO[t0]} {a0} – {FIN[t1]} {a1}",
            "revisado": fuentes["revisado"], "sin_barrio": rapinas["SINCLASIFICAR"], "features": salida}
     (RAIZ / "data/zonas.geojson").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
-    print(doc["periodo"], len(salida), "barrios; rapiñas", sum(rapinas.values()), "sin barrio", doc["sin_barrio"])
+    print(doc["periodo"], len(salida), "zonas; rapiñas en Montevideo", sum(rapinas.values()), "sin barrio", doc["sin_barrio"])
     for n in (3, 2, 1, 0):
-        print(n, [f["properties"]["nombre"] for f in salida if f["properties"]["dia"] == n])
+        print(n, [f["properties"]["nombre"] + ("+" if f["properties"]["buena"] else "") for f in salida if f["properties"]["dia"] == n])
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])
