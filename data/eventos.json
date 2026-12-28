@@ -1,0 +1,9 @@
+{
+ "revisado": "2026-12-28",
+ "eventos": [
+  { "n": "Desfile Inaugural del Carnaval", "desde": "2027-01-21", "hasta": "2027-01-21", "lugar": "Avenida 18 de Julio, Montevideo", "lat": -34.90567, "lon": -56.18799, "url": "https://montevideo.gub.uy/noticias/el-carnaval-ya-tiene-fechas-0" },
+  { "n": "Desfile de Escuelas de Samba", "desde": "2027-01-22", "hasta": "2027-01-22", "lugar": "Avenida 18 de Julio, Montevideo", "lat": -34.90567, "lon": -56.18799, "url": "https://montevideo.gub.uy/noticias/el-carnaval-ya-tiene-fechas-0" },
+  { "n": "Empieza el Concurso Oficial de Carnaval", "desde": "2027-01-25", "hasta": "2027-01-25", "lugar": "Teatro de Verano, Montevideo", "sitio": "Teatro de Verano", "url": "https://montevideo.gub.uy/noticias/el-carnaval-ya-tiene-fechas-0" },
+  { "n": "Desfile de Llamadas", "desde": "2027-02-05", "hasta": "2027-02-06", "lugar": "Calle Isla de Flores, Montevideo", "lat": -34.91112, "lon": -56.18627, "url": "https://montevideo.gub.uy/noticias/el-carnaval-ya-tiene-fechas-0" }
+ ]
+}

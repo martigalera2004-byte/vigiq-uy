@@ -15,11 +15,14 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=198820cee5">
+<link rel="stylesheet" href="css/app.css?v=bc9668dd5b">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.500L12 4.500l8 7M6 10v9.500h12V10M10 19.500v-5h4v5"/></symbol>
+  <symbol id="i-viaje" viewBox="0 0 24 24"><path d="M4 8.500h16v11H4zM9 8.500v-3h6v3M4 13.500h16"/></symbol>
+  <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM18.500 16v4M16.500 18h4"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
   <symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v8.500H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
@@ -166,6 +169,7 @@
   <p><b>Al caminar.</b> Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
   <p><b>Tu punto azul.</b> El haz azul enseña hacia dónde apunta el móvil. El iPhone te pide permiso la primera vez: di que sí a «movimiento y orientación». Si falla, haz un ocho en el aire con el móvil.</p>
   <p><b>La ficha de abajo.</b> Arrástrala con el dedo o toca la rayita de arriba. Al bajarla, el mapa vuelve a tu punto exacto. Al subirla, se ve otra vez el camino entero.</p>
+  <p><b>Qué hacer.</b> Te propone sitios cerca, según la hora, lo que se tarda y los avisos de la zona. Puedes guardar sitios, marcar a los que ya has ido y encender el modo viaje: Claude te hace un itinerario por días. Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú. Se guarda solo en este móvil.</p>
   <p><b>Mi estancia.</b> Toca el botón de la casa para guardar tu casa o tu hotel, y luego para volver con un toque. De noche te propone primero Uber o taxi. Puedes ocultarla en el mapa para hacer capturas. Solo se guarda en este móvil.</p>
   <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. La pantalla se oscurece poco a poco desde el atardecer hasta que es de noche del todo, y se aclara desde el alba hasta que sale el sol. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
   <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. La estrella muestra u oculta los sitios. Las tres rayas de al lado filtran las zonas por color y los avisos por tipo. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
@@ -191,8 +195,9 @@
 <script src="js/transporte.js?v=13741abfd7"></script>
 <script src="js/viajes.js?v=9ae6507e67"></script>
 <script src="js/recorrido.js?v=cc3132438e"></script>
-<script src="js/estancia.js?v=fc0ceb3815"></script>
-<script src="js/chat.js?v=dfa01ee104"></script>
-<script src="js/app.js?v=7249fe8b55"></script>
+<script src="js/plan.js?v=e9cc212991"></script>
+<script src="js/estancia.js?v=39e6323d16"></script>
+<script src="js/chat.js?v=e25f030cdb"></script>
+<script src="js/app.js?v=bf44e6b142"></script>
 </body>
 </html>

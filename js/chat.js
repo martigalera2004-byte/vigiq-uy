@@ -1,8 +1,8 @@
 // Preguntas a Claude (Haiku). El servicio de Netlify pasa la conversación; las consultas las hace la app aquí, con sus datos.
 // La conversación vive solo en memoria: al cerrar la app se pierde.
 const Chat = (() => {
-  const SERVICIO = 'https://vigia-avisos.netlify.app/chat', MAX_PREGUNTAS = 8, MAX_VUELTAS = 8;
-  const HACE = { zona: 'Mirando qué se sabe de la zona…', como_ir: 'Calculando cómo ir…', salidas: 'Mirando las próximas salidas…', buscar_cerca: 'Buscando cerca…', sitios: 'Buscando sitios…', noticias: 'Leyendo las noticias…', emergencia: 'Buscando la comisaría más cercana…' };
+  const SERVICIO = 'https://vigia-avisos.netlify.app/', MAX_PREGUNTAS = 8, MAX_VUELTAS = 8;
+  const HACE = { zona: 'Mirando qué se sabe de la zona…', como_ir: 'Calculando cómo ir…', salidas: 'Mirando las próximas salidas…', buscar_cerca: 'Buscando cerca…', sitios: 'Buscando sitios…', comprobar: 'Mirando mis ideas en el mapa…', noticias: 'Leyendo las noticias…', emergencia: 'Buscando la comisaría más cercana…' };
   const FALLOS = {
     red: 'No me llega internet, y sin conexión no puedo contestar. El mapa, las rutas y los horarios guardados sí funcionan.',
     tope: 'Hoy ya se han gastado las preguntas gratis. Mañana vuelvo. Mientras tanto, todo lo demás de la app funciona igual.',
@@ -38,15 +38,19 @@ const Chat = (() => {
   }
   const botones = (l) => l.length > 0 && app.el('div', { class: 'dicho-botones' }, l.map(([t, fn, href]) => href ? app.el('a', { href }, t) : app.el('button', { type: 'button', onclick: () => { d.close(); fn(); } }, t)));
 
-  async function pedir() {
+  // Los botones de lo que nombra la respuesta, en su orden; los demás, después.
+  const deQueHabla = (t, l) => { const en = (a) => { const i = t.indexOf(a[0]); return i < 0 ? 1e6 : i; }; return l.map((a, i) => [en(a), i, a]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]); };
+  async function servicio(ruta, cuerpo) {
     let r;
     corte = new AbortController();
-    const reloj = setTimeout(() => corte.abort(), 50000);
-    try { r = await fetch(SERVICIO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mensajes }), signal: corte.signal }); } catch { throw new Error(navigator.onLine ? 'ia' : 'red'); } finally { clearTimeout(reloj); }
+    const reloj = setTimeout(() => corte.abort(), 58000);
+    try { r = await fetch(SERVICIO + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: corte.signal }); } catch { throw new Error(navigator.onLine ? 'ia' : 'red'); } finally { clearTimeout(reloj); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(FALLOS[j.error] ? j.error : r.status === 429 ? 'prisa' : 'ia');
     return j;
   }
+  const pedir = () => servicio('chat', { mensajes });
+  const fallo = (e, si) => (['red', 'tope', 'prisa'].includes(e.message) ? { red: 'Sin internet no puedo pedírselo a Claude. Lo que ya está guardado sí funciona.', tope: 'Hoy ya se han gastado las peticiones gratis a Claude. Mañana puedes seguir.' }[e.message] || FALLOS[e.message] : si);
   // Para no mandar una conversación cada vez más larga: se quedan las últimas preguntas, solo con lo que se dijo.
   function recortar() {
     const es = (m) => m.role === 'user' && m.content[0].type === 'text', i = mensajes.map((m, k) => (es(m) ? k : -1)).filter((k) => k >= 0);
@@ -86,7 +90,7 @@ const Chat = (() => {
       if (!dice || r.fin === 'tool_use') throw new Error('ia');
       mensajes.push({ role: 'assistant', content: r.contenido });
       espera.remove();
-      poner('dice', parrafos(dice), r.fin === 'max_tokens' && app.el('p', { class: 'menor' }, 'Se ha cortado: pídeme que siga.'), botones([...new Map(acciones.map((a) => [a[0], a])).values()].slice(0, 4)));
+      poner('dice', parrafos(dice), r.fin === 'max_tokens' && app.el('p', { class: 'menor' }, 'Se ha cortado: pídeme que siga.'), botones(deQueHabla(dice, [...new Map(acciones.map((a) => [a[0], a])).values()]).slice(0, 4)));
     } catch (e) {
       mensajes = antes; // una pregunta a medias no se manda otra vez
       espera.remove();
@@ -96,14 +100,16 @@ const Chat = (() => {
     } finally { ocupado = false; d.classList.remove('ocupado'); log.scrollTop = log.scrollHeight; }
   }
 
-  function abrir() {
+  function abrir(t) {
     if (!log.childElementCount) {
       poner('dice', app.el('p', {}, 'Pregúntame lo que quieras: cómo llegar, dónde comer, qué ver o si conviene pasar por un barrio.'),
         app.el('p', { class: 'menor' }, 'Soy una IA (Claude) y puedo equivocarme. Para contestar se envía a Netlify y a Anthropic lo que escribes y lo que consulto, como la zona donde estás. Tu punto exacto no. No escribas dónde te alojas.'));
       $('chat-ideas').replaceChildren(...app.ideas().map((t) => app.el('button', { type: 'button', onclick: () => preguntar(t) }, t)));
       $('chat-ideas').hidden = false;
     }
-    d.showModal(); ajustar();
+    if (!d.open) d.showModal();
+    ajustar();
+    if (t) preguntar(t);
   }
   // En el iPhone el teclado tapa la mitad de abajo sin avisar a la página.
   const ajustar = () => { const v = visualViewport; if (d.open && v) { d.style.height = v.height + 'px'; d.style.top = v.offsetTop + 'px'; log.scrollTop = log.scrollHeight; } };
@@ -115,5 +121,5 @@ const Chat = (() => {
     window.visualViewport?.addEventListener('resize', ajustar);
     window.visualViewport?.addEventListener('scroll', ajustar);
   }
-  return { iniciar, abrir };
+  return { iniciar, abrir, servicio, fallo };
 })();

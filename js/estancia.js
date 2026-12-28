@@ -1,8 +1,8 @@
 // Mi estancia: los sitios a los que se vuelve (casa, hotel…). Solo se guardan en este móvil: ni en la dirección de la página, ni en ningún servicio.
 const Estancia = (() => {
-  const MAX = 12, MARCA = 'VIGIA1.';
+  const MAX = 12, MARCA = 'VIGIA2.';
   // Todo lo que la app guarda de una persona. El mapa sin conexión va aparte: no dice nada de nadie y tarda en bajarse.
-  const SUYO = ['estancias', 'recientes', 'avisos', 'tierra', 'sitios', 'policia', 'cambio', 'recorrido', 'emt'];
+  const SUYO = ['estancias', 'recientes', 'avisos', 'tierra', 'sitios', 'policia', 'cambio', 'recorrido', 'emt', 'plan'];
   const texto = (t, n) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, n) : '');
   // Lo que viene de fuera (otro móvil) se revisa entero antes de guardarlo.
   const limpia = (x) => {
@@ -30,19 +30,20 @@ const Estancia = (() => {
       return { e: n, guardada: guardar() };
     },
     quitar(x) { d.l = d.l.filter((y) => y !== x); return guardar(); },
-    // Para pasarlas a otro móvil: un texto que envía la persona.
-    codigo: () => MARCA + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d.l)))),
-    // Cuántas se han añadido, o null si el código no vale.
+    // Para pasarlo todo a otro móvil (estancias, guardados y viaje): un texto que envía la persona.
+    codigo: () => MARCA + btoa(Array.from(new TextEncoder().encode(JSON.stringify({ e: d.l, p: Plan.copia() })), (c) => String.fromCharCode(c)).join('')),
+    // Cuántas cosas se han añadido, o null si el código no vale. Los VIGIA1 solo llevaban estancias.
     traer(t) {
-      const m = /VIGIA1\.([A-Za-z0-9+/]+=*)/.exec(t || '');
-      let l;
-      try { l = limpias(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))))); } catch { return null; }
-      if (!l.length) return null;
+      const m = /VIGIA[12]\.([A-Za-z0-9+/]+=*)/.exec(t || '');
+      let x;
+      try { x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0)))); } catch { return null; }
+      if (!x || typeof x !== 'object') return null;
+      const l = limpias(Array.isArray(x) ? x : x.e);
       const nuevas = l.filter((x) => !d.l.some((y) => igual(x, y))).slice(0, MAX - d.l.length);
       d.l.push(...nuevas);
       if (nuevas.length) guardar();
-      return nuevas.length;
+      return nuevas.length + (Array.isArray(x) ? 0 : Plan.juntar(x.p));
     },
-    borrarTodo() { d = { l: [], oculta: false }; try { for (const k of SUYO) localStorage.removeItem(k); } catch { /* navegación privada */ } },
+    borrarTodo() { d = { l: [], oculta: false }; Plan.borrar(); try { for (const k of SUYO) localStorage.removeItem(k); } catch { /* navegación privada */ } },
   };
 })();

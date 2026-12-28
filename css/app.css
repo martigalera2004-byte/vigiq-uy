@@ -86,6 +86,20 @@ h2,h3,p{margin:0}
 .caja-texto{width:100%;min-height:50px;border:0;border-radius:15px;background:var(--hundido);color:inherit;font:inherit;font-weight:600;padding:0 14px;-webkit-appearance:none;appearance:none}
 .elige{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.elige button[aria-pressed=true]{background:var(--mar);color:#fff}
 .elige+.caja-texto{margin-top:8px}
+/* Qué hacer y modo viaje */
+.par.dos{grid-template-columns:1fr 1fr}.par.dos .gordo{padding-left:10px;padding-right:10px}.gordo.claro[aria-pressed=true]{color:var(--enlace)}
+.pestanas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;padding:4px;border-radius:17px;background:var(--hundido)}
+.pestanas button{min-height:42px;border-radius:13px;font-weight:600;font-size:16px}.pestanas button[aria-pressed=true]{background:var(--papel);box-shadow:0 1px 4px #0003}
+.tira-elige button[aria-pressed=true],.dias button[aria-pressed=true]{background:var(--mar);color:#fff}
+.fila.suelta{min-height:0}.fila.suelta a{color:var(--enlace)}
+.fechas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fechas input{width:100%;min-height:50px;border:0;border-radius:15px;background:var(--hundido);color:inherit;font:inherit;font-weight:600;padding:0 12px;-webkit-appearance:none;appearance:none;text-align:left}
+.plan-dia{list-style:none;margin:8px 0 0;padding:0}.plan-dia li{border-bottom:1.500px solid var(--linea)}.plan-dia li:last-child{border:0}
+.plan-dia button,.plan-dia li>div{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:12px 2px}
+.plan-dia .h{font-weight:700}.plan-dia b,.plan-dia .menor,.plan-dia .aviso-corto{display:block}.plan-dia b{font-size:18px;line-height:1.2}.plan-dia .ido{opacity:.6}
+.plan-dia i{width:16px;height:16px;border-radius:50%;background:var(--n0)}.plan-dia i[data-n="3"]{background:var(--n3)}.plan-dia i[data-n="2"]{background:var(--n2)}.plan-dia i[data-n="1"]{background:var(--n1)}.plan-dia i[data-n=bien]{background:var(--bien)}.plan-dia i[data-n=gen]{background:var(--gen)}.plan-dia i[data-n=sd]{background:none;border:2px dashed var(--suave)}
+.pide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.pide .gordo{width:auto;padding:0 16px}
+.mio-pin{display:grid;place-items:center}.mio-pin::before{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:var(--mar);border:2.500px solid #fff;box-shadow:0 2px 8px #0005}
+.mio-pin .i,.mio-pin b{position:relative;width:18px;height:18px;color:#fff}.mio-pin .i{fill:currentColor}.mio-pin b{width:auto;height:auto;font-size:16px;line-height:1}
 .gordo.rojo{color:#c01a35}:root[data-momento=noche] .gordo.rojo{color:#ff9aa8}
 #ubicar.busca-gps .i{animation:late 1s ease-in-out infinite alternate}
 @keyframes late{to{opacity:.25}}
