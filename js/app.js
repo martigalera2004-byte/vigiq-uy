@@ -1453,7 +1453,7 @@
     for (const p of Viajes.datos.paradas) {
       if (!p.rutas.length) continue;
       const tipo = Math.max(...p.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo))), n = paradaDe(p.nombre).replace(/ \d$/, ''), k = tipo ? `Estació ${n.replace(/^Estació /, '')} (${tipo === 2 && !p.rutas.some(([r]) => r.linea.tipo === 1) ? 'metro' : p.rutas.some(([r]) => r.linea.tipo === 2) ? 'tren y metro' : 'tren'})` : `Parada ${n}`;
-      if (!v.has(k)) v.set(k, [k, p.lat, p.lon]);
+      if (!v.has(k)) v.set(k, [k, p.lat, p.lon, tipo ? 0 : 0.6]); // entre iguales, antes la estación o el sitio que la parada de bus
     }
     return (paradasNombre = [...v.values()]);
   }
@@ -1469,7 +1469,7 @@
     const suyos = lugares.filter((x) => tierraDe(x[1], x[2]) === tierra);
     if (enMallorca() && Viajes.datos) suyos.push(...nombresParadas());
     const w = Rutas.normal(t).split(' ')[0];
-    if (locales[tierra] && w.length > 2) suyos.push(...locales[tierra].l.filter((x) => (' ' + x.k).includes(' ' + w)).slice(0, 400).map((x) => [x.n, x.lat, x.lon]));
+    if (locales[tierra] && w.length > 2) suyos.push(...locales[tierra].l.filter((x) => (' ' + x.k).includes(' ' + w)).slice(0, 400).map((x) => [x.n, x.lat, x.lon, 0.8])); // un local solo va delante si se llama justo así
     return Rutas.buscar(t, { lugares: suyos, redes: pais().redes, ref, zonas: zonas.filter((z) => z.tierra === tierra).map((z) => ({ nombre: z.properties.nombre, detalle: '', lat: z.centro[0], lon: z.centro[1] })) });
   }
   function elegir(r) {
@@ -1816,7 +1816,8 @@
       await preparar();
       const p = await resolver(t, 'mallorca');
       if (!p) return t ? noEsta(t) : NO_SE;
-      const l = Viajes.datos.paradas.filter((q) => q.rutas.length).map((q) => ({ q, d: Rutas.metrosEntre([p.lat, p.lon], [q.lat, q.lon]) })).sort((a, b) => a.d - b.d).slice(0, 3);
+      const todas = Viajes.datos.paradas.filter((q) => q.rutas.length).map((q) => ({ q, d: Rutas.metrosEntre([p.lat, p.lon], [q.lat, q.lon]) })).sort((a, b) => a.d - b.d), tren = todas.find(({ q, d }) => d < 1200 && q.rutas.some(([r]) => r.linea.tipo === 1 || r.linea.tipo === 2)), l = todas.slice(0, 3);
+      if (tren && !l.includes(tren)) l.push(tren); // el tren o el metro, aunque haya paradas de bus más cerca
       if (l[0].d > 3000) return { error: 'No hay ninguna parada a menos de 3 km.' };
       return { cerca_de: p.nombre, paradas: await Promise.all(l.map(async ({ q, d }) => {
         let vivas = [], falla = false;

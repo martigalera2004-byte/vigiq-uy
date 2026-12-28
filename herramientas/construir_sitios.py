@@ -66,5 +66,7 @@ for s in sitios:
         s.update(d=resumen(textos[w]), f="Wikipedia", u="https://es.wikipedia.org/wiki/" + urllib.parse.quote(w.replace(" ", "_")))
     elif len(corta) > 24 and not re.match(r"playa |plaza en|parque público", corta, re.I):  # «Playa en Maldonado» no aporta nada
         s.update(d=corta[0].upper() + corta[1:].rstrip(".") + ".")
+if previo.exists():  # los de Mallorca los pone construir_sitios_mallorca.py
+    sitios += [s for s in json.loads(previo.read_text())["sitios"] if s["lat"] > 0]
 (RAIZ / "data/sitios.json").write_text(json.dumps({"fuente": "Wikidata (CC0) y Wikipedia en español (CC BY-SA 4.0)", "sitios": sitios}, ensure_ascii=False, indent=0))
 print(len(sitios), "sitios,", sum(bool(s["d"]) for s in sitios), "con descripción")

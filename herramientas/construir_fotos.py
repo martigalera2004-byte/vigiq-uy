@@ -26,7 +26,7 @@ sitios = [s["n"] for s in json.loads((RAIZ / "data/sitios.json").read_text())["s
 
 
 def vale(p, sitio):
-    if "imageinfo" not in p or p["title"][5:] in fuera:
+    if "imageinfo" not in p or p["title"][5:] in fuera or f"{sitio}: {p['title'][5:]}" in fuera:  # «archivo» o «sitio: archivo»
         return None
     i = p["imageinfo"][0]
     m = {k: v["value"] for k, v in i.get("extmetadata", {}).items()}
@@ -49,8 +49,12 @@ def vale(p, sitio):
     return {"nota": nota, "t": t, "fila": [p["title"][5:], f"{c[0]}/{c[:2]}", w, autor[:60].strip(), lic.replace("Public domain", "Dominio público"), m.get("LicenseUrl", "").replace("http:", "https:")]}
 
 
-fotos = {}
+# Se conservan las de los sitios que no vengan en CATEGORIAS.json (así Uruguay y Mallorca se hacen por separado).
+previas = RAIZ / "data/fotos.json"
+fotos = {k: v for k, v in (json.loads(previas.read_text())["fotos"] if previas.exists() else {}).items() if k in sitios and k not in crudo}
 for s in sitios:
+    if s not in crudo:
+        continue
     ps = [ppal["File:" + f] for f in comm.get(s, {}).get("p", []) if "File:" + f in ppal]
     ya = {p["title"] for p in ps}
     ps += [p for p in crudo.get(s, []) if p["title"] not in ya]

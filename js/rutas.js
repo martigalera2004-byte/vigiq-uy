@@ -179,6 +179,17 @@ const Rutas = (() => {
     }
     return p + Math.max(0, nombre.filter((n) => !RELLENO.has(n)).length - buscadas.filter((n) => !RELLENO.has(n)).length) * 0.4;
   }
+  // Estaciones y sitios. «metro parc bit» y «parcbit» valen para «Estació ParcBit (metro)».
+  const PARADA = new Set(['parada', 'estacion', 'metro', 'tren', 'bus', 'autobus', 'local']);
+  const sinParada = (l) => { const r = l.filter((w) => !PARADA.has(w)); return r.some((w) => !RELLENO.has(w)) ? r : l; };
+  const ARTICULO = new Set(['de', 'del', 'la', 'los', 'las', 'y', 'd', 'l', 'el', 'els', 'les', 'es', 'sa', 'ses', 's']);
+  const pegado = (l) => l.filter((w) => !ARTICULO.has(w)).join('').replace(/^parque/, 'parc');
+  function puntuaLugar(ks, nombre) {
+    const n = claves(nombre), b = sinParada(ks), m = sinParada(n), a = pegado(b);
+    if (a.length > 3 && a === pegado(m)) return n.includes('estacion') ? -0.6 : -0.3;
+    const p = puntua(ks, n), q = b.length < ks.length || m.length < n.length ? puntua(b, m) : null;
+    return p === null ? q : q === null ? p : Math.min(p, q);
+  }
   const callesQue = (red, ks, max) => (ks.length ? red.calles.map((c) => ({ c, red, p: puntua(ks, c.claves), t: c.tramos.length })).filter((x) => x.p !== null).map((x) => ({ ...x, p: x.p - Math.min(1, Math.log10(x.t) / 2) })).sort((a, b) => a.p - b.p).slice(0, max) : []);
   const mitad = (red, i) => { const p = puntos(red, i); return cortar(p, 0, largo(p) / 2).pop(); };
 
@@ -206,7 +217,7 @@ const Rutas = (() => {
     const lejos = (la, lo) => (ref ? Math.min(3, metrosEntre(ref, [la, lo]) / 40000) : 0);
     const mete = (r) => res.push({ ...r, p: r.p + lejos(r.lat, r.lon) * (r.tipo === 'zona' ? 0.3 : 1) });
     for (const z of zonas) { const p = puntua(ks, claves(z.nombre)); if (p !== null) mete({ tipo: 'zona', nombre: z.nombre, detalle: z.detalle, lat: z.lat, lon: z.lon, p: p - 3 }); }
-    for (const [nombre, lat, lon] of lugares) { const p = puntua(ks, claves(nombre)); if (p !== null) mete({ tipo: 'lugar', nombre, detalle: '', lat, lon, p: p - 1.5 }); }
+    for (const [nombre, lat, lon, resta = 0] of lugares) { const p = puntuaLugar(ks, nombre); if (p !== null) mete({ tipo: 'lugar', nombre, detalle: '', lat, lon, p: p - 1.5 + resta }); }
     const todas = Object.values(redes).filter((r) => !cuales || cuales.includes(r.region));
     // «Calle y calle»: se prueba cada corte posible, porque hay calles con «y» en el nombre.
     const palabras = claves(texto.replace(/[&/]|\besq(uina)?\b\.?/gi, ' y '));

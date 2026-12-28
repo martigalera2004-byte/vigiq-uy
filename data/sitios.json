@@ -1,5 +1,5 @@
 {
-"fuente": "Wikidata (CC0) y Wikipedia en español (CC BY-SA 4.0)",
+"fuente": "Wikidata (CC0), Wikipedia en español (CC BY-SA 4.0) y Overture Maps",
 "sitios": [
 {
 "n": "Cabo Polonio",
@@ -1152,6 +1152,528 @@
 "d": "El puerto del Buceo es una pequeña ensenada o bahía en la costa del Río de la Plata en Montevideo que actualmente sirve como puerto deportivo para embarcaciones recreativas y de pesca artesanal. Se ubica en un extremo del barrio del Buceo, próximo a Pocitos.",
 "u": "https://es.wikipedia.org/wiki/Puerto_del_Buceo",
 "f": "Wikipedia"
+},
+{
+"n": "Catedral de Mallorca",
+"t": "historia",
+"lat": 39.5675,
+"lon": 2.64806,
+"d": "La catedral-basílica de Santa María en Palma, también llamada catedral de Mallorca, es el principal edificio religioso de la isla de Mallorca. En mallorquín, se la conoce como La Seu.",
+"u": "https://es.wikipedia.org/wiki/Catedral_de_Palma_de_Mallorca",
+"f": "Wikipedia"
+},
+{
+"n": "Castillo de Bellver",
+"t": "historia",
+"lat": 39.56375,
+"lon": 2.61934,
+"d": "El castillo de Bellver es una fortificación de estilo gótico situada a unos tres kilómetros de la ciudad española de Palma de Mallorca, en Baleares. Fue construido a principios del siglo XIV por orden del rey Jaime II de Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Castillo_de_Bellver",
+"f": "Wikipedia"
+},
+{
+"n": "Palacio de la Almudaina",
+"t": "historia",
+"lat": 39.5675,
+"lon": 2.64722,
+"d": "El Palacio Real de la Almudaina es el palacio real o alcázar real de la ciudad de Palma de Mallorca, en España, y una de las residencias de la familia real española, gestionada por el organismo público Patrimonio Nacional.",
+"u": "https://es.wikipedia.org/wiki/Palacio_Real_de_la_Almudaina",
+"f": "Wikipedia"
+},
+{
+"n": "La Lonja de Palma",
+"t": "historia",
+"lat": 39.56836,
+"lon": 2.64446,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Baños árabes de Palma",
+"t": "historia",
+"lat": 39.56677,
+"lon": 2.65107,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Basílica de San Francisco",
+"t": "historia",
+"lat": 39.56897,
+"lon": 2.65344,
+"d": "El convento de San Francisco de Palma de Mallorca es un conjunto formado por la basílica menor del mismo nombre, el claustro y varias edificaciones adosadas.",
+"u": "https://es.wikipedia.org/wiki/Convento_de_San_Francisco_%28Palma_de_Mallorca%29",
+"f": "Wikipedia"
+},
+{
+"n": "Gran Hotel",
+"t": "historia",
+"lat": 39.57175,
+"lon": 2.65006,
+"d": "El Gran Hotel de Palma de Mallorca es una construcción modernista del arquitecto Lluís Domènech i Montaner, inaugurada el 9 de febrero de 1903. Está situada en el número 3 de la Plaza Weyler.",
+"u": "https://es.wikipedia.org/wiki/Gran_Hotel_%28Palma_de_Mallorca%29",
+"f": "Wikipedia"
+},
+{
+"n": "Pueblo Español de Palma",
+"t": "historia",
+"lat": 39.57289,
+"lon": 2.62802,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Es Baluard",
+"t": "museo",
+"lat": 39.57025,
+"lon": 2.64133,
+"d": "Es Baluard Museu d’Art Contemporani de Palma, situado en Palma de Mallorca e inaugurado el 30 de enero de 2004, es un museo que cuenta con un fondo de más de 700 obras de arte vinculadas a artistas del ámbito de las Islas y/o de referencia internacional.",
+"u": "https://es.wikipedia.org/wiki/Es_Baluard",
+"f": "Wikipedia"
+},
+{
+"n": "Museo de Mallorca",
+"t": "museo",
+"lat": 39.56722,
+"lon": 2.65083,
+"d": "El Museo de Mallorca es un edificio construido en el siglo XVI mediante la unión de varias viviendas antiguas en la ciudad de Palma, capital de la isla de Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Museo_de_Mallorca",
+"f": "Wikipedia"
+},
+{
+"n": "Fundación Miró Mallorca",
+"t": "museo",
+"lat": 39.55495,
+"lon": 2.60979,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Palma Aquarium",
+"t": "museo",
+"lat": 39.5323,
+"lon": 2.72835,
+"d": "Palma Aquarium es un acuario inaugurado en 2007 en Mallorca, España, y propiedad de la empresa Coral World International, especializada en la creación de parques marinos.",
+"u": "https://es.wikipedia.org/wiki/Palma_Aquarium",
+"f": "Wikipedia"
+},
+{
+"n": "Paseo del Borne",
+"t": "paseo",
+"lat": 39.56931,
+"lon": 2.64647,
+"d": "El paseo del Borne es una vía del centro de la ciudad de Palma de Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Paseo_del_Borne_%28Palma_de_Mallorca%29",
+"f": "Wikipedia"
+},
+{
+"n": "Mercado del Olivar",
+"t": "paseo",
+"lat": 39.57372,
+"lon": 2.65343,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Cuevas de Génova",
+"t": "naturaleza",
+"lat": 39.56167,
+"lon": 2.59889,
+"d": "Las Cuevas de Génova es un conjunto de cuevas subterráneas de origen calcáreo que se encuentran situadas en medio del barrio residencial de Génova, perteneciente al municipio de Palma de Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Cuevas_de_G%C3%A9nova",
+"f": "Wikipedia"
+},
+{
+"n": "Cala Mayor",
+"t": "playa",
+"lat": 39.55278,
+"lon": 2.60833,
+"d": "Cala Mayor es un barrio de la ciudad de Palma de Mallorca, en Baleares, España. Está situado al oeste del puerto, entre Portopí y el municipio de Calviá, en el Distrito Poniente. Su nombre proviene de la playa homónima situada al sur del barrio.",
+"u": "https://es.wikipedia.org/wiki/Cala_Mayor",
+"f": "Wikipedia"
+},
+{
+"n": "Playa de Palma",
+"t": "playa",
+"lat": 39.52028,
+"lon": 2.74,
+"d": "El distrito de la Playa de Palma es una de las cinco zonas administrativas en que se divide el término municipal de Palma de Mallorca, en Baleares, España.",
+"u": "https://es.wikipedia.org/wiki/Playa_de_Palma",
+"f": "Wikipedia"
+},
+{
+"n": "Illetes",
+"t": "playa",
+"lat": 39.53697,
+"lon": 2.59042,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Valldemossa",
+"t": "paseo",
+"lat": 39.71168,
+"lon": 2.62258,
+"d": "Valldemossa, también llamado Valldemosa, es un municipio y localidad española situada en la parte occidental de la comarca de la Sierra de Tramontana, en la isla de Mallorca, comunidad autónoma de Islas Baleares. Cuenta con una población de 2053 habitantes.",
+"u": "https://es.wikipedia.org/wiki/Valldemossa",
+"f": "Wikipedia"
+},
+{
+"n": "Cartuja de Valldemossa",
+"t": "historia",
+"lat": 39.70945,
+"lon": 2.62237,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Deià",
+"t": "paseo",
+"lat": 39.75,
+"lon": 2.63306,
+"d": "Deyá es una localidad y municipio español de la comunidad autónoma de las Islas Baleares. Situado en la comarca de la Sierra de Tramontana, en la isla de Mallorca. Limita con los municipios de Valdemosa, Sóller y Buñola.",
+"u": "https://es.wikipedia.org/wiki/Dey%C3%A1",
+"f": "Wikipedia"
+},
+{
+"n": "Son Marroig",
+"t": "historia",
+"lat": 39.75131,
+"lon": 2.62886,
+"d": "Son Marroig es una posesión del término municipal de Deyá, en Mallorca. En sus dominios está la imponente península de Sa Foradada.",
+"u": "https://es.wikipedia.org/wiki/Son_Marroig",
+"f": "Wikipedia"
+},
+{
+"n": "Cala Deià",
+"t": "playa",
+"lat": 39.76015,
+"lon": 2.64093,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Port de Sóller",
+"t": "paseo",
+"lat": 39.79861,
+"lon": 2.69361,
+"d": "El Puerto de Sóller es una localidad española perteneciente al municipio de Sóller, en Mallorca, comunidad autónoma de las Islas Baleares. Dispone de un puerto natural en plena costa mediterránea, en la Sierra de Tramontana. En 2022 contaba con 2438 habitantes.",
+"u": "https://es.wikipedia.org/wiki/Puerto_de_S%C3%B3ller",
+"f": "Wikipedia"
+},
+{
+"n": "Tren de Sóller",
+"t": "historia",
+"lat": 39.57698,
+"lon": 2.6542,
+"d": "El tren de Sóller es una línea de tren, con un ancho de vía de 914 mm, que enlaza Palma de Mallorca y Sóller, pasando por Son Sardina y Buñola.",
+"u": "https://es.wikipedia.org/wiki/Ferrocarril_de_S%C3%B3ller",
+"f": "Wikipedia"
+},
+{
+"n": "Fornalutx",
+"t": "paseo",
+"lat": 39.78268,
+"lon": 2.74092,
+"d": "Fornalutx o también Fornaluig es un municipio y localidad española situada en la parte occidental de Mallorca, comunidad autónoma de las Islas Baleares. A orillas del mar Mediterráneo, este municipio limita con los de Sóller y Escorca.",
+"u": "https://es.wikipedia.org/wiki/Fornalutx",
+"f": "Wikipedia"
+},
+{
+"n": "Jardines de Alfabia",
+"t": "naturaleza",
+"lat": 39.71738,
+"lon": 2.69137,
+"d": "Los Jardines de Alfabia se encuentran en Buñola, en el kilómetro 17 de la carretera de Palma a Sóller, dentro del conjunto de la sierra de Alfabia.",
+"u": "https://es.wikipedia.org/wiki/Jardines_de_Alfabia",
+"f": "Wikipedia"
+},
+{
+"n": "Sa Calobra",
+"t": "playa",
+"lat": 39.85097,
+"lon": 2.8,
+"d": "La Calobra es una cala del municipio de Escorca, en la isla de Mallorca. Se encuentra situada en plena sierra de Tramuntana y es al mismo tiempo núcleo turístico que toma el nombre de una pequeña aldea que había en las proximidades.",
+"u": "https://es.wikipedia.org/wiki/La_Calobra",
+"f": "Wikipedia"
+},
+{
+"n": "Torrent de Pareis",
+"t": "naturaleza",
+"lat": 39.85226,
+"lon": 2.80572,
+"d": "El torrente de Pareis es un torrente que atraviesa la sierra de Tramontana de Mallorca. Desciende hasta el mar Mediterráneo desde el lugar llamado S'Entreforc, en la confluencia del torrente Gorg Blau o Sa Fosca y el torrente de Lluc.",
+"u": "https://es.wikipedia.org/wiki/Torrente_de_Pareis",
+"f": "Wikipedia"
+},
+{
+"n": "Santuario de Lluc",
+"t": "historia",
+"lat": 39.82292,
+"lon": 2.88444,
+"d": "El santuario de Santa María de Lluc y cuyo topónimo proviene del latín Lucus para referirse a \"bosque sagrado\", se encuentra situado en el municipio español de Escorca, a unos 400 metros de altitud, en plena sierra de Tramontana de la isla de Mallorca, la mayor de las Baleares.",
+"u": "https://es.wikipedia.org/wiki/Monasterio_de_Santa_Mar%C3%ADa_de_Lluc",
+"f": "Wikipedia"
+},
+{
+"n": "Embalse de Cúber",
+"t": "naturaleza",
+"lat": 39.78726,
+"lon": 2.79689,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Castillo de Alaró",
+"t": "historia",
+"lat": 39.73389,
+"lon": 2.79169,
+"d": "Castillo de Alaró, es un castillo de Alaró, en Mallorca. Está catalogado en España como bien de interés cultural desde el 3 de junio de 1931 y es uno de los tres castillos de Mallorca denominados roquers.",
+"u": "https://es.wikipedia.org/wiki/Castillo_de_Alar%C3%B3",
+"f": "Wikipedia"
+},
+{
+"n": "La Granja de Esporles",
+"t": "historia",
+"lat": 39.66924,
+"lon": 2.55886,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Cap de Formentor",
+"t": "faro",
+"lat": 39.96222,
+"lon": 3.21361,
+"d": "El cabo de Formentor es el entrante de tierra más septentrional de la isla de Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Cabo_de_Formentor",
+"f": "Wikipedia"
+},
+{
+"n": "Playa de Formentor",
+"t": "playa",
+"lat": 39.9299,
+"lon": 3.13392,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Cala Sant Vicenç",
+"t": "playa",
+"lat": 39.92034,
+"lon": 3.05384,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Pollentia",
+"t": "historia",
+"lat": 39.84931,
+"lon": 3.12242,
+"d": "Pollentia fue una ciudad romana y es el yacimiento arqueológico de época romana más importante en Mallorca. Se ubica en el término municipal de Alcudia, si bien su nombre fue heredado en época islámica por la localidad próxima de Pollensa.",
+"u": "https://es.wikipedia.org/wiki/Pollentia",
+"f": "Wikipedia"
+},
+{
+"n": "Albufera de Mallorca",
+"t": "naturaleza",
+"lat": 39.80039,
+"lon": 3.11897,
+"d": "El Parque Natural de la Albufera de Mallorca es un espacio natural protegido español situado en la isla de Mallorca, comunidad autónoma de las Islas Baleares.",
+"u": "https://es.wikipedia.org/wiki/Parque_natural_de_la_Albufera_de_Mallorca",
+"f": "Wikipedia"
+},
+{
+"n": "Playa de Muro",
+"t": "playa",
+"lat": 39.80338,
+"lon": 3.11706,
+"d": "Playa de Muro es una localidad y pedanía española perteneciente al municipio de Muro, en la parte septentrional de Mallorca, comunidad autónoma de las Islas Baleares.",
+"u": "https://es.wikipedia.org/wiki/Playa_de_Muro",
+"f": "Wikipedia"
+},
+{
+"n": "Cuevas de Campanet",
+"t": "naturaleza",
+"lat": 39.79238,
+"lon": 2.9694,
+"d": "Las cuevas de Campanet son unas cuevas situadas en la ladera sur del Puig de Sant Miquel, en la sierra de Tramontana, al norte de la isla de Mallorca, la mayor de las Baleares, en España.",
+"u": "https://es.wikipedia.org/wiki/Cuevas_de_Campanet",
+"f": "Wikipedia"
+},
+{
+"n": "Cuevas de Artà",
+"t": "naturaleza",
+"lat": 39.65611,
+"lon": 3.45083,
+"d": "Las cuevas de Artá son unas cuevas situadas en el municipio español de Capdepera, en la costa este de la isla de Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Cuevas_de_Art%C3%A1",
+"f": "Wikipedia"
+},
+{
+"n": "Castillo de Capdepera",
+"t": "historia",
+"lat": 39.70417,
+"lon": 3.43304,
+"d": "El castillo de Capdepera es una fortaleza con recinto amurallado situada en el municipio español de Capdepera, en la isla de Mallorca. Su construcción comenzó en 1300, aunque en el siglo XIV fue reconstruido sobre los restos de una villa musulmana.",
+"u": "https://es.wikipedia.org/wiki/Castillo_de_Capdepera",
+"f": "Wikipedia"
+},
+{
+"n": "Faro de Capdepera",
+"t": "faro",
+"lat": 39.71547,
+"lon": 3.47775,
+"d": "El faro de Capdepera, en Mallorca, junto con el faro de Artrutx en la costa de Menorca, baliza el canal que separa las dos islas en su punto más estrecho. Se sitúa en el municipio español de Capdepera.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Capdepera",
+"f": "Wikipedia"
+},
+{
+"n": "Ses Païsses",
+"t": "historia",
+"lat": 39.68722,
+"lon": 3.35524,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Cala Agulla",
+"t": "playa",
+"lat": 39.72117,
+"lon": 3.45396,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Cala Mesquida",
+"t": "playa",
+"lat": 39.74312,
+"lon": 3.43017,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Cala Millor",
+"t": "playa",
+"lat": 39.60528,
+"lon": 3.38611,
+"d": "Cala Millor es una localidad española situada en la costa del Levante de Mallorca, la mayor de las Islas Baleares, distribuida entre los municipios de San Lorenzo del Cardezar y Son Servera.",
+"u": "https://es.wikipedia.org/wiki/Cala_Millor",
+"f": "Wikipedia"
+},
+{
+"n": "Cuevas del Drach",
+"t": "naturaleza",
+"lat": 39.53574,
+"lon": 3.33062,
+"d": "Las cuevas del Drach son cuatro grandes cuevas que se encuentran en la isla española de Mallorca, Baleares.",
+"u": "https://es.wikipedia.org/wiki/Cuevas_del_Drach",
+"f": "Wikipedia"
+},
+{
+"n": "Cuevas dels Hams",
+"t": "naturaleza",
+"lat": 39.54583,
+"lon": 3.32,
+"d": "Las cuevas dels Hams son un sistema de cuevas localizadas en la costa este de la isla española de Mallorca, en las Baleares. Se encuentran situadas en el término municipal de Manacor, a 1 km al oeste de la localidad de Porto Cristo.",
+"u": "https://es.wikipedia.org/wiki/Cuevas_dels_Hams",
+"f": "Wikipedia"
+},
+{
+"n": "Parque natural de Mondragó",
+"t": "naturaleza",
+"lat": 39.35217,
+"lon": 3.18841,
+"d": "El Parque Natural de Mondragón es un espacio natural protegido español situado al sureste de la isla de Mallorca, en el municipio de Santañí, comunidad autónoma de las Islas Baleares, que fue declarado parque natural en 1992.",
+"u": "https://es.wikipedia.org/wiki/Parque_natural_de_Mondrag%C3%B3n",
+"f": "Wikipedia"
+},
+{
+"n": "Cala Figuera",
+"t": "paseo",
+"lat": 39.32972,
+"lon": 3.16972,
+"d": "Cala Figuera es una localidad y pedanía española perteneciente al municipio de Santañí, en la parte suroriental de Mallorca, comunidad autónoma de las Islas Baleares.",
+"u": "https://es.wikipedia.org/wiki/Cala_Figuera",
+"f": "Wikipedia"
+},
+{
+"n": "Caló des Moro",
+"t": "playa",
+"lat": 39.31376,
+"lon": 3.12141,
+"d": "La Cala del Moro, o \"Caló d'es Moro\" en mallorquín, es una playa que está situada junto a la localidad española de Cala Llombards, municipio de Santañí, Mallorca.",
+"u": "https://es.wikipedia.org/wiki/Cal%C3%B3_d%27es_Moro",
+"f": "Wikipedia"
+},
+{
+"n": "Cala Llombards",
+"t": "playa",
+"lat": 39.31944,
+"lon": 3.13528,
+"d": "Cala Llombards es una localidad y pedanía española perteneciente al municipio de Santañí, en la parte suroriental de Mallorca, comunidad autónoma de las Islas Baleares.",
+"u": "https://es.wikipedia.org/wiki/Cala_Llombards",
+"f": "Wikipedia"
+},
+{
+"n": "Es Trenc",
+"t": "playa",
+"lat": 39.34556,
+"lon": 2.98333,
+"d": "El Trench es una playa que está situada junto a la localidad española de Las Covetas, municipio de Campos, Mallorca. Se trata de una zona de protección natural, cerca de la cual se encuentran las Salinas del Trench, donde se cosecha la tradicional flor de sal.",
+"u": "https://es.wikipedia.org/wiki/El_Trench",
+"f": "Wikipedia"
+},
+{
+"n": "Santuario de Sant Salvador",
+"t": "historia",
+"lat": 39.45553,
+"lon": 3.18585,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Castillo de Santueri",
+"t": "historia",
+"lat": 39.43167,
+"lon": 3.1875,
+"d": "El castillo de Santueri es una fortificación situada en una de las cima de la Sierra de Levante de Mallorca, en el municipio español de Felanich, con una altitud de 408 metros.",
+"u": "https://es.wikipedia.org/wiki/Castillo_de_Santueri",
+"f": "Wikipedia"
+},
+{
+"n": "Cala Pi",
+"t": "playa",
+"lat": 39.3615,
+"lon": 2.83527,
+"d": "",
+"u": "",
+"f": "Overture Maps"
+},
+{
+"n": "Sa Dragonera",
+"t": "naturaleza",
+"lat": 39.58767,
+"lon": 2.32867,
+"d": "",
+"u": "",
+"f": "Overture Maps"
 }
 ]
 }
