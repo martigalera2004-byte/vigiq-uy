@@ -10,11 +10,11 @@ window.Recorrido = (() => {
   // Textos fijos, sin datos de fuera. «en» es lo que se ilumina; «mapa» es el hueco libre del mapa.
   const PASOS = [
     { t: 'Así funciona Vigía', h: '<p>Te dice qué zonas conviene evitar y por dónde rodearlas. Te lo enseño en un minuto.</p>' },
-    { en: 'mapa', t: 'El color es la fama de la zona', h: `<ul class="leyenda dos">${color(3, 'Evitar')}${color(2, 'Mucha precaución')}${color(1, 'Atención')}${color('bien', 'Buena fama')}</ul><p>Gris es que no hay avisos destacados. Sin color, que no tengo datos. Ninguno de los dos quiere decir «segura».</p>` },
+    { en: 'mapa', t: 'El color es la fama de la zona', h: `<ul class="leyenda dos">${color(3, 'Evitar')}${color(2, 'Mucha precaución')}${color(1, 'Atención')}${color('bien', 'Buena fama')}${color('gen', 'Sin alertas oficiales')}${color(0, 'Sin avisos destacados')}</ul><p>Sin color es que no tengo datos. Ningún color quiere decir «segura».</p>` },
     { en: 'mapa', t: 'Los dibujos se pueden tocar', h: `<ul class="leyenda dos">${gota('disparos', 'Disparos o muertes')}${gota('robo', 'Robos')}${gota('queja', 'Quejas de vecinos')}<li><span class="sitio policia">${ic('policia')}</span><span>Comisaría</span></li></ul><p>Los círculos son sitios para visitar. En las alertas verás la fecha y el enlace a la noticia.</p>` },
     { en: '.busca', t: 'Busca a dónde vas', h: '<p>Te digo cómo es la zona y te dibujo un camino que rodea las zonas malas cuando se puede.</p>' },
-    { en: 'ubicar', t: 'Mira dónde estás', h: '<p>Toca la flecha y da permiso. Con la app abierta, el móvil pita si entras en una zona naranja o roja.</p>' },
-    { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('sitios', 'Mostrar u ocultar los sitios')}${mando('filtro', 'Elegir colores y tipos de aviso')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('son', 'Quitar o poner los pitidos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
+    { en: 'ubicar', t: 'Mira dónde estás', h: '<p>Toca la flecha y da permiso. Con la app abierta, te sale en pantalla si tienes cerca una zona naranja o roja.</p>' },
+    { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('sitios', 'Mostrar u ocultar los sitios')}${mando('filtro', 'Elegir colores y tipos de aviso')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
     { en: 'abrir-menu', t: 'Lo demás está en el menú', h: '<p>La comisaría más cercana, qué hacer si te roban, transporte, taxis, avisos en el móvil y cómo usarla sin conexión.</p>' },
     { en: '.sos', t: () => `En peligro, llama al ${document.querySelector('.sos').textContent}`, h: '<p>Este botón llama a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
   ];

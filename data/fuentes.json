@@ -121,8 +121,7 @@
    "nivel": 0,
    "fuentes": [
     "wk_puntagorda"
-   ],
-   "buena": true
+   ]
   },
   "Centro": {
    "nivel": 0,
@@ -169,8 +168,7 @@
    "nivel": 0,
    "fuentes": [
     "wk_lista"
-   ],
-   "buena": true
+   ]
   },
   "Conciliacion": {
    "nivel": 0,
@@ -426,7 +424,7 @@
     "emb_resto",
     "cdm_piria"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PUNTA DEL ESTE",
@@ -465,7 +463,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "MANANTIALES",
@@ -477,7 +475,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "FARO JOSE IGNACIO",
@@ -501,7 +499,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "SAN RAFAEL - EL PLACER",
@@ -513,7 +511,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PUNTA BALLENA",
@@ -525,7 +523,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PLAYA HERMOSA",
@@ -537,7 +535,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PLAYA GRANDE",
@@ -549,7 +547,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PUNTA COLORADA",
@@ -561,7 +559,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PUNTA NEGRA",
@@ -573,7 +571,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PLAYA VERDE",
@@ -585,7 +583,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "BELLA VISTA",
@@ -597,7 +595,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "OCEAN PARK",
@@ -609,7 +607,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "CHIHUAHUA",
@@ -621,7 +619,7 @@
    "fuentes": [
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "PUNTA DEL DIABLO",
@@ -634,7 +632,7 @@
     "rg_rocha",
     "mi_pdd"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "LA ESMERALDA",
@@ -647,7 +645,7 @@
     "rg_rocha",
     "emb_resto"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "AGUAS DULCES",
@@ -659,7 +657,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "BARRA DE VALIZAS",
@@ -671,7 +669,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "CABO POLONIO",
@@ -683,7 +681,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "LA PALOMA",
@@ -695,7 +693,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "LA PEDRERA",
@@ -707,7 +705,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "ARACHANIA",
@@ -719,7 +717,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "LA AGUADA Y COSTA AZUL",
@@ -731,7 +729,7 @@
    "fuentes": [
     "rg_rocha"
    ],
-   "buena": true
+   "general": true
   },
   {
    "localidad": "CASTILLOS",
@@ -744,7 +742,7 @@
     "emb_resto",
     "mi_pdd"
    ],
-   "buena": true
+   "general": true
   },
   {
    "circulo": [

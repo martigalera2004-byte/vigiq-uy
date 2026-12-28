@@ -19,6 +19,8 @@ TRIMESTRES = ["ENE-MAR", "ABR-JUN", "JUL-SET", "OCT-DIC"]
 INICIO, FIN = ["ene", "abr", "jul", "oct"], ["mar", "jun", "sep", "dic"]
 NOCHE = {20, 21, 22, 23, 0, 1, 2, 3, 4, 5}
 ALTOS = 15  # los 15 barrios más altos de 62 (la cuarta parte)
+MITAD = 31  # la mitad de los barrios con más robos con violencia: como mínimo, «Atención»
+DE_NOCHE = 40  # si este % o más de los tirones y atracos a gente a pie es de noche, el barrio sube un nivel al oscurecer
 ALIAS = {"VILLAGARCIA,MANGARURAL": "VILLAGARCIA,MANGARUR."}
 BONITO = {
     "Cordon": "Cordón", "Parque Rodo": "Parque Rodó", "Pque. Batlle, V. Dolores": "Parque Batlle, Villa Dolores",
@@ -35,6 +37,17 @@ BONITO = {
 def clave(s):
     s = unicodedata.normalize("NFD", s.upper()).encode("ascii", "ignore").decode().replace(" ", "")
     return ALIAS.get(s, s)
+
+
+def matizar(barrios):
+    """Sube a «Atención» la mitad con más robos y, de noche, los barrios donde se concentran a esas horas. Nunca baja nada."""
+    for i, p in enumerate(sorted(barrios, key=lambda p: -p["rapinas"]), 1):
+        p["puesto_total"] = i
+        if i <= MITAD:
+            p["nivel_datos"] = max(p["nivel_datos"], 1)
+        p["dia"] = max(p["dia"], p["nivel_datos"])
+        p["sube_noche"] = p["pct_noche"] is not None and p["pct_noche"] >= DE_NOCHE and p["dia"] < 3
+        p["noche"] = max(p["noche"], p["dia"] + p["sube_noche"])
 
 
 def costa(fuentes, shp, filas, a_grados):
@@ -65,7 +78,7 @@ def costa(fuentes, shp, filas, a_grados):
         nivel = z.get("nivel", 0)
         salida.append({"type": "Feature", "geometry": mapping(shapely.set_precision(shapely.transform(geo, a_grados), 0.00001)), "properties": {
             "nombre": z["nombre"], "region": z["region"], "dia": nivel, "noche": max(nivel, z.get("nivel_noche", 0)),
-            "buena": z.get("buena", False), "tirones": False, "violencia": False, "nota": z.get("nota"),
+            "buena": z.get("buena", False), "general": z.get("general", False), "tirones": False, "violencia": False, "nota": z.get("nota"),
             "comisaria": {"sede": z["sede"], "rapinas": cifras[depto, f"SECCIONAL {n}", "rapinas"],
                           "hurtos": cifras[depto, f"SECCIONAL {n}", "hurtos"]} if n else None,
             "fuentes": [fuentes["fuentes"][f] for f in z["fuentes"]]}})
@@ -135,6 +148,7 @@ def main(csv, shp, shp_loc):
             "puesto_rapinas": p_rap[b], "puesto_a_pie": p_pie[b],
             "nota": local.get("nota"), "fuentes": [fuentes["fuentes"][f] for f in local.get("fuentes", [])],
         }})
+    matizar([f["properties"] for f in salida])
     salida += costa(fuentes, shp_loc, fuera, a_grados)
     a0, t0 = divmod(ultimo - 3, 4)
     a1, t1 = divmod(ultimo, 4)

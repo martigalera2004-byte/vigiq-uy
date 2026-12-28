@@ -1,6 +1,6 @@
 @font-face{font-family:Gabarito;src:url(../vendor/gabarito/gabarito.woff2) format("woff2");font-weight:400 900;font-display:swap}
 :root{color-scheme:light;--tinta:#201a3a;--suave:#625d78;--papel:#fff;--hundido:#f1f0f6;--linea:#e4e2ec;--cielo:#5cc8f5;--mar:#1f6fd6;--accion:#201a3a;--sobre:#fff;--enlace:#1a5fc0;
---n3:#d6203c;--n2:#ff8126;--n1:#ffcf33;--bien:#93e3b1;--n0:#dcdae6;--sombra:0 2px 6px #201a3a1f,0 10px 30px #201a3a26;--teselas:saturate(.5) brightness(1.05) contrast(.94)}
+--n3:#d6203c;--n2:#ff8126;--n1:#ffcf33;--bien:#93e3b1;--gen:#c3ccff;--n0:#dcdae6;--sombra:0 2px 6px #201a3a1f,0 10px 30px #201a3a26;--teselas:saturate(.5) brightness(1.05) contrast(.94)}
 :root[data-momento=noche]{color-scheme:dark;--tinta:#f4f2fb;--suave:#b3adc9;--papel:#231d3f;--hundido:#322b54;--linea:#3d3563;--accion:#5cc8f5;--sobre:#17122c;--enlace:#8dd6fa;--n0:#4a4370;--sombra:0 2px 6px #0006,0 10px 30px #0008;--teselas:invert(1) hue-rotate(200deg) saturate(.55) brightness(.82) contrast(.88)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -79,7 +79,7 @@ h2,h3,p{margin:0}
 
 /* Cartel: el color dice el nivel antes de leer */
 .cartel{position:relative;border-radius:22px;padding:15px 18px 17px;color:#201a3a;background:var(--n0);display:grid;gap:3px}
-.cartel[data-n="3"]{background:var(--n3);color:#fff}.cartel[data-n="2"]{background:var(--n2)}.cartel[data-n="1"]{background:var(--n1)}.cartel[data-n=bien]{background:var(--bien)}
+.cartel[data-n="3"]{background:var(--n3);color:#fff}.cartel[data-n="2"]{background:var(--n2)}.cartel[data-n="1"]{background:var(--n1)}.cartel[data-n=bien]{background:var(--bien)}.cartel[data-n=gen]{background:var(--gen)}
 .cartel[data-n="0"]{background:var(--n0);color:var(--tinta)}
 .cartel[data-n=sd]{background:none;border:2px dashed var(--linea);color:var(--tinta)}
 .cartel .donde{font-weight:500;font-size:15px;padding-right:44px}
@@ -89,9 +89,10 @@ h2,h3,p{margin:0}
 .bloque{margin-top:16px}
 .bloque h3{font-size:19px;font-weight:700;margin-bottom:8px}
 .menor{color:var(--suave);font-size:15px}
+.graves{padding:12px 14px;border-radius:16px;background:var(--hundido);margin:10px 0 12px}.graves h3{display:flex;align-items:center;gap:8px;margin:0 0 6px}.graves p{margin:0 0 6px}.graves p:last-child{margin:0}
 .cerca{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:11px 14px;border-radius:16px;background:var(--hundido);margin-bottom:10px}
 .cerca i,.punto-n{width:14px;height:14px;border-radius:50%;background:var(--n0);flex:none}
-i[data-n="3"]{background:var(--n3)}i[data-n="2"]{background:var(--n2)}i[data-n="1"]{background:var(--n1)}i[data-n=bien]{background:var(--bien)}i[data-n="0"]{background:var(--n0)}
+i[data-n="3"]{background:var(--n3)}i[data-n="2"]{background:var(--n2)}i[data-n="1"]{background:var(--n1)}i[data-n=bien]{background:var(--bien)}i[data-n=gen]{background:var(--gen)}i[data-n="0"]{background:var(--n0)}
 i[data-n=sd]{background:none;border:2px dashed var(--suave)}
 i.punto{background:#7a2fd0}
 .gordo{width:100%;min-height:54px;border-radius:18px;background:var(--accion);color:var(--sobre);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 16px}
@@ -208,7 +209,7 @@ a.fila{color:inherit;text-decoration:none}
 .fila{width:100%;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;padding:9px 4px;min-height:62px;border-radius:16px}
 .fila:active{background:var(--hundido)}
 .ficho{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--n0);color:#201a3a}
-.ficho[data-n="3"]{background:var(--n3);color:#fff}.ficho[data-n="2"]{background:var(--n2)}.ficho[data-n="1"]{background:var(--n1)}.ficho[data-n=bien]{background:var(--bien)}
+.ficho[data-n="3"]{background:var(--n3);color:#fff}.ficho[data-n="2"]{background:var(--n2)}.ficho[data-n="1"]{background:var(--n1)}.ficho[data-n=bien]{background:var(--bien)}.ficho[data-n=gen]{background:var(--gen)}
 .ficho[data-n="0"],.ficho[data-n=sd]{color:var(--tinta)}.ficho[data-n=sd]{background:none;box-shadow:inset 0 0 0 2px var(--linea)}
 .ficho[data-n=yo]{background:var(--cielo)}
 .fila b{display:block;font-size:18px;font-weight:600;line-height:1.2}

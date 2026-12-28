@@ -3,8 +3,11 @@
 Mapa de Montevideo y de la costa de Maldonado y Rocha para ir a pie. Dice qué zonas conviene rodear, por qué, y busca un camino que las evite.
 
 - **Niveles:** opinión local revisada (`data/fuentes.json`) más denuncias oficiales. Las denuncias pueden subir un nivel, nunca bajarlo.
-- **Buena fama (verde claro):** solo si una fuente con nombre y fecha habla bien de la zona y nada sube su nivel.
-- **Denuncias altas en Montevideo:** los 15 barrios de 62 con más robos con violencia, en total o por km² (en este caso solo si están en la mitad con más casos). También los 15 con más tirones y atracos a peatones por km².
+- **Buena fama (verde claro):** solo si una fuente con nombre y fecha habla bien de ese sitio en concreto y nada sube su nivel.
+- **Sin alertas oficiales (azul):** lo bueno que se dice es del país o de la costa en general. No significa segura.
+- **Denuncias altas en Montevideo:** los 15 barrios de 62 con más robos con violencia, en total o por km² (en este caso solo si están en la mitad con más casos). También los 15 con más tirones y atracos a peatones por km². La mitad con más robos con violencia (31 de 62) es como mínimo «Atención».
+- **Noche:** si el 40 % o más de los tirones y atracos a gente a pie es entre las 20:00 y las 6:00, el barrio sube un nivel de noche.
+- **Cerca de una zona:** a menos de 150 m se usa esa zona y se dice «junto a».
 - **Costa:** las denuncias son por comisaría y cubren zonas muy grandes, así que se enseñan pero no cambian el nivel. Los límites de Maldonado Nuevo son un círculo aproximado.
 - **Calles concretas:** `data/avisos.json`. Cada una lleva fecha, motivo y enlace, y caduca sola.
 - **Sin datos no significa segura.**
