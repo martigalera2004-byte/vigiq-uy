@@ -2,7 +2,7 @@
 name: Noticias
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "17,47 * * * *" # dos intentos por hora: GitHub se salta algunos
   workflow_dispatch:
   push:
     paths: [herramientas/noticias.py, .github/workflows/noticias.yml]
