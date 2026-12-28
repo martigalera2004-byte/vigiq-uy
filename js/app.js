@@ -148,10 +148,11 @@
     if (n === 'sd' || !seVe(z)) return { opacity: 0, fillOpacity: 0 };
     return { color: COLOR[n], weight: n === 0 ? 1 : 1.6, opacity: 0.85, dashArray: z.properties.aprox ? '7 6' : null, fillColor: COLOR[n], fillOpacity: { 3: 0.42, 2: 0.36, 1: 0.32, bien: 0.26, gen: 0.2, 0: 0.07 }[n] };
   };
+  let altoHoja = 0; // mientras la hoja se mueve, dónde va a acabar
   // Deja libre lo que tapan el buscador y la hoja.
   function encuadrar(puntos, zoom = 17) {
     const h = $('hoja').getBoundingClientRect(), ancho = innerWidth >= 800;
-    mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [34, document.querySelector('.mandos').getBoundingClientRect().bottom + 4], paddingBottomRight: ancho ? [40, 40] : [34, h.height + 78] });
+    mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [34, document.querySelector('.mandos').getBoundingClientRect().bottom + 4], paddingBottomRight: ancho ? [40, 40] : [34, (altoHoja || h.height) + 78] });
   }
   mapa.createPane('yo').style.zIndex = 640; // tu punto azul, siempre por encima de los demás dibujos
   mapa.getPane('yo').style.pointerEvents = 'none';
@@ -1576,7 +1577,7 @@
     c.replaceChildren(...partes);
     if (corrida) { const f = c.querySelector('.fotos'); if (f) f.scrollLeft = corrida; }
     for (const d of c.querySelectorAll('details')) d.open = abiertos.has(d.querySelector('summary').textContent);
-    c.scrollTop = alto;
+    c.scrollTop = alto; medirBaja();
     $('busca-texto').textContent = destino ? destino.nombre : '¿A dónde vas?';
     dibujar(); pintarChips(); colocarEstancias();
     if (capaLocales.getLayers().length && !(panel === 'locales' || elegido?.local) || destino) capaLocales.clearLayers();
@@ -1586,12 +1587,82 @@
 
   // ---------- hoja ----------
   const hoja = $('hoja'), asa = $('asa');
-  function ponerHoja(abierta) { hoja.classList.toggle('mini', !abierta); asa.setAttribute('aria-expanded', String(abierta)); }
-  const abrirHoja = () => { ponerHoja(true); $('contenido').scrollTop = 0; };
-  let y0 = null;
-  asa.onpointerdown = (e) => { y0 = e.clientY; asa.setPointerCapture(e.pointerId); };
-  asa.onpointerup = (e) => { const d = e.clientY - y0; if (Math.abs(d) > 20) { ponerHoja(d < 0); asa.dataset.arrastre = '1'; } };
-  asa.onclick = () => { if (asa.dataset.arrastre) delete asa.dataset.arrastre; else ponerHoja(hoja.classList.contains('mini')); };
+  const cont = $('contenido'), quieto = matchMedia('(prefers-reduced-motion:reduce)'), ancha = matchMedia('(min-width:800px)');
+  const encogida = () => hoja.classList.contains('mini');
+  // Encogida se ve solo lo primero (el cartel). Guiando se queda entera: es corta y dice por dónde seguir.
+  function medirBaja() {
+    if (!encogida()) return;
+    let h = 0;
+    if (!guia) for (const x of cont.children) { if (!x.offsetHeight) continue; h = x.offsetTop - cont.offsetTop + x.offsetHeight; if (h >= 90) break; }
+    cont.style.setProperty('--baja', guia ? '43dvh' : Math.min(h, 170) + 12 + (cont.querySelector('.par.fija')?.offsetHeight || 0) + 'px');
+  }
+  function ponerHoja(abierta) { hoja.classList.toggle('mini', !abierta); asa.setAttribute('aria-expanded', String(abierta)); if (!abierta) cont.scrollTop = 0; medirBaja(); }
+  const abrirHoja = () => { ponerHoja(true); cont.scrollTop = 0; };
+  // Con el dedo: la hoja lo sigue y, al soltar, termina sola el recorrido.
+  function moverHoja(abierta, desde = cont.offsetHeight) {
+    const cambia = abierta === encogida();
+    cont.style.height = cont.style.maxHeight = '';
+    ponerHoja(abierta);
+    const h = cont.offsetHeight;
+    if (!quieto.matches && Math.abs(h - desde) > 1) cont.animate([{ height: desde + 'px', maxHeight: 'none' }, { height: h + 'px', maxHeight: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (!cambia) return;
+    altoHoja = hoja.offsetHeight - cont.offsetHeight + h; irAMiPunto(abierta); altoHoja = 0;
+  }
+  // Al bajarla, el mapa vuelve a tu punto exacto; al subirla, al camino entero. Si estás mirando otro sitio, el mapa no se mueve.
+  function irAMiPunto(abierta) {
+    if (abierta) { if (destino && !guia && siguiendo) { siguiendo = false; verCamino(); } return; }
+    if (panel || origen || (elegido && !elegido.estancia)) return;
+    if (!posicion) { if (destino || elegido) { siguiendo = true; vigilar(); } return; }
+    if (tierraDe(posicion.lat, posicion.lon) !== tierra) return;
+    siguiendo = true;
+    encuadrar([[posicion.lat, posicion.lon]], Math.max(17, mapa.getZoom()));
+  }
+  let tira = null; // el gesto: {x, y, y0, va, mini, h, min, max, yy, t, v}
+  const agarrar = (x, y) => { tira = { x, y, y0: y, va: false, mini: encogida() }; };
+  function empezarArrastre(y) {
+    const { mini } = tira, h = cont.offsetHeight, baja = cont.scrollTop;
+    // La otra altura se mide sin que se llegue a ver el cambio.
+    ponerHoja(mini); const otra = cont.offsetHeight; ponerHoja(!mini); cont.scrollTop = baja;
+    Object.assign(tira, { va: true, y, h, min: Math.min(h, otra), max: Math.max(h, otra), yy: y, t: performance.now(), v: 0 }); // desde aquí, sin salto
+  }
+  function arrastrar(y) {
+    const t = performance.now(), d = tira.h + tira.y - y, fuera = d > tira.max ? d - tira.max : d < tira.min ? d - tira.min : 0;
+    tira.v = 0.6 * tira.v + 0.4 * (tira.yy - y) / Math.max(1, t - tira.t); tira.yy = y; tira.t = t;
+    if (tira.mini) hoja.classList.remove('mini');
+    cont.style.maxHeight = 'none';
+    cont.style.height = Math.max(40, d - fuera * 0.75) + 'px'; // en los topes cede un poco
+  }
+  function soltar() {
+    const { va, v, y0, yy, mini } = tira, h = cont.offsetHeight, d = y0 - yy;
+    tira = null;
+    if (!va) return;
+    if (mini) hoja.classList.add('mini');
+    moverHoja(Math.abs(v) > 0.35 ? v > 0 : Math.abs(d) > 24 ? d > 0 : !mini, h); // basta un gesto corto
+  }
+  hoja.addEventListener('touchstart', (e) => {
+    tira = null;
+    if (e.touches.length === 1 && !ancha.matches && !e.target.closest('.flota,input,.leaflet-container')) agarrar(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  hoja.addEventListener('touchmove', (e) => {
+    if (!tira) return;
+    const { clientX: x, clientY: y } = e.touches[0], dy = y - tira.y, dx = x - tira.x;
+    if (!tira.va) {
+      if (Math.hypot(dx, dy) < 6) return;
+      // Desde el contenido solo si no le toca a él: de lado, o con algo que desplazar, manda el contenido.
+      const libre = e.target.closest('.asa') || (Math.abs(dy) > Math.abs(dx) && (tira.mini ? dy < 0 : dy > 0 && cont.scrollTop <= 0));
+      if (!libre) { tira = null; return; }
+      empezarArrastre(y);
+    }
+    if (e.cancelable) e.preventDefault();
+    arrastrar(y);
+  }, { passive: false });
+  hoja.addEventListener('touchend', () => { if (tira) soltar(); });
+  hoja.addEventListener('touchcancel', () => { if (tira) soltar(); });
+  // Con ratón, solo desde el asa.
+  asa.onpointerdown = (e) => { if (e.pointerType !== 'mouse') return; agarrar(e.clientX, e.clientY); asa.setPointerCapture(e.pointerId); };
+  asa.onpointermove = (e) => { if (e.pointerType !== 'mouse' || !tira) return; if (!tira.va) { if (Math.abs(e.clientY - tira.y) < 6) return; empezarArrastre(e.clientY); } arrastrar(e.clientY); };
+  asa.onpointerup = (e) => { if (e.pointerType !== 'mouse' || !tira) return; if (tira.va) asa.dataset.arrastre = '1'; soltar(); };
+  asa.onclick = () => { if (asa.dataset.arrastre) delete asa.dataset.arrastre; else moverHoja(encogida()); };
   new ResizeObserver(() => document.documentElement.style.setProperty('--hoja', hoja.offsetHeight + 'px')).observe(hoja);
 
   // ---------- buscador ----------
