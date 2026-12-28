@@ -15,7 +15,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=8167e40b66">
+<link rel="stylesheet" href="css/app.css?v=9b41999232">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -95,7 +95,8 @@
     <button type="button" id="ubicar" aria-label="Dónde estoy"><svg class="i"><use href="#i-aqui"/></svg></button>
   </div>
   <button type="button" class="asa" id="asa" aria-label="Encoger o ampliar el panel" aria-expanded="true"></button>
-  <div id="contenido" aria-live="polite"><p class="cargando">Cargando el mapa…</p></div>
+  <div id="contenido"><p class="cargando">Cargando el mapa…</p></div>
+  <p id="voz" class="solo-voz" role="status"></p>
 </section>
 
 <section class="buscador" id="buscador" role="dialog" aria-label="Buscar" hidden>
@@ -108,7 +109,7 @@
 </section>
 
 <dialog id="menu" class="menu" aria-label="Menú">
-  <div class="menu-techo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="img/icono.svg?v=5"/></svg><h2 tabindex="-1" autofocus>Vigía</h2>
+  <div class="menu-techo"><img src="img/icono.svg?v=5" alt="" width="44" height="44"><h2 tabindex="-1" autofocus>Vigía</h2>
     <button type="button" id="cerrar-menu" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
   <div id="menu-cuerpo"></div>
 </dialog>
@@ -156,12 +157,12 @@
   <p>Todos los avisos son de algo malo: no hay avisos buenos. Lo bueno se ve en el color verde de la zona. La app elige el dibujo por las palabras de la noticia, así que puede equivocarse. Se borran con el tiempo.</p>
   <h3>Lugares</h3>
   <ul class="leyenda">
-    <li><span class="sitio policia"><svg class="i" aria-hidden="true"><use href="#i-policia"/></svg></span><span><b>Comisaría.</b> Tócala para ver el teléfono y cómo ir. Al acercar el mapa salen más. Faltan las que no tienen dirección conocida.</span></li>
+    <li><span class="sitio policia"><svg class="i" aria-hidden="true"><use href="#i-policia"/></svg></span><span><b>Comisaría.</b> Tócala para ver el teléfono y cómo ir. Salen al acercar el mapa. Faltan las que no tienen dirección conocida.</span></li>
     <li><span class="sitio"><svg class="i" aria-hidden="true"><use href="#i-playa"/></svg></span><span><b>Sitio para visitar.</b> Playas, museos, parques y más.</span></li>
   </ul>
   <p><b>Al caminar.</b> Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
   <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a modo noche, y al amanecer vuelve a día. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
-  <p><b>Sitios y colores.</b> La estrella muestra u oculta los sitios para visitar; al acercar el mapa salen más. Las tres rayas de al lado filtran las zonas por color y los avisos por tipo. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
+  <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. La estrella muestra u oculta los sitios. Las tres rayas de al lado filtran las zonas por color y los avisos por tipo. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
   <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos; los de borde a rayas están dibujados a mano. En Mallorca solo tienen color los barrios de los que hablan las fuentes: el resto es «sin datos».</p>
   <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
   <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían. En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras, no dónde estás. Si activas los avisos, las zonas elegidas y la dirección de avisos de tu móvil se guardan en un servicio privado en Netlify, sin tu nombre ni tu ubicación, y el aviso llega a través de Apple o Google. Al apagarlos se borran.</p>
@@ -183,8 +184,8 @@
 <script src="js/rutas.js?v=236425a272"></script>
 <script src="js/transporte.js?v=13741abfd7"></script>
 <script src="js/viajes.js?v=9ae6507e67"></script>
-<script src="js/recorrido.js?v=f2d88fa189"></script>
+<script src="js/recorrido.js?v=cc3132438e"></script>
 <script src="js/chat.js?v=dfa01ee104"></script>
-<script src="js/app.js?v=dfa30bff0d"></script>
+<script src="js/app.js?v=4021c24e4f"></script>
 </body>
 </html>

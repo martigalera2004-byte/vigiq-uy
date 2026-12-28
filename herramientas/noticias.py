@@ -358,6 +358,43 @@ def parecidos(a, b):
     return len(p & q) / max(1, min(len(p), len(q)))
 
 
+MUERTE = re.compile(r"asesin|homicid|\bmat(?:aron|ó|an)\b|\bmuert[oea]|\bmurió|falleci", re.I)
+
+
+def mismo_homicidio(mapa, a, b):
+    """El mismo homicidio aunque cada medio nombre un barrio: misma edad, un día de diferencia como mucho y barrios pegados."""
+    edades = [re.findall(r"\b(\d{1,2}) años", n["titular"]) for n in (a, b)]
+    if a["medio"] == b["medio"] or edades[0] != edades[1] or len(edades[0]) != 1 or not all(n["tipo"] == "suceso" and MUERTE.search(n["titular"]) for n in (a, b)):
+        return False
+    if len({bool(re.search(r"\b(?:mujer|una joven|una adolescente|niña)\b", n["titular"], re.I)) for n in (a, b)}) > 1:
+        return False
+    if abs((datetime.fromisoformat(a["fecha"]) - datetime.fromisoformat(b["fecha"])).days) > 1:
+        return False
+    if "lat" in a and "lat" in b:
+        return metros((a["lat"], a["lon"]), (b["lat"], b["lon"])) < 1500
+    if not all(z in mapa.zonas for n in (a, b) for z in n["zonas"]):
+        return False
+    return any(mapa.a_zona(q, y, x) < 500 for p in a["zonas"] for q in b["zonas"] for r in anillos(mapa.zonas[p]["geometry"]) for x, y in r)
+
+
+def unir_homicidios(mapa, lista):
+    """Una sola ficha por homicidio, con todos los barrios que nombran los medios."""
+    sale = []
+    for n in lista:
+        v = next((v for v in sale if mismo_homicidio(mapa, v, n)), None)
+        if not v:
+            sale.append(n)
+            continue
+        if set(v["zonas"]) != set(n["zonas"]):
+            v["barrio_dudoso"] = True
+        v["zonas"] = [*v["zonas"], *(z for z in n["zonas"] if z not in v["zonas"])]
+        ya = [v["medio"], *(o["medio"] for o in v.get("otros", []))]
+        v["otros"] = (v.get("otros", []) + [o for o in ({k: n[k] for k in ("medio", "url", "fecha")}, *n.get("otros", [])) if o["medio"] not in ya])[:3]
+        if "lat" in n and "lat" not in v:
+            v.update({k: n[k] for k in ("lugar", "lat", "lon")})
+    return sale
+
+
 def anadir(lista, n):
     """Junta la misma noticia contada por varios medios. Se queda la primera y guarda los otros enlaces."""
     for v in lista:
@@ -432,6 +469,7 @@ def main():
                 n = len(lista)
                 anadir(lista, {"titular": titulo, "medio": medio, "url": url, **d})
                 nuevas += len(lista) - n
+    lista = unir_homicidios(mapa, lista)
     lista = sorted((n for n in lista if (hoy - datetime.fromisoformat(n["fecha"]).date()).days <= CADUCA[n["tipo"]]), key=lambda n: n["fecha"], reverse=True)
     vistos = {u: f for u, f in vistos.items() if (hoy - datetime.fromisoformat(f).date()).days <= DIAS_MALLORCA + 1}
     d = {"revisado": ahora.isoformat(timespec="minutes"), "fallos": sorted(set(fallos)), "noticias": lista, "vistos": vistos}

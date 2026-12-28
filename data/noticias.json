@@ -9,17 +9,16 @@
    "tipo": "suceso",
    "fecha": "2026-12-28",
    "zonas": [
-    "Casavalle"
-   ]
-  },
-  {
-   "titular": "Un hombre de 47 años fue asesinado a tiros en Plácido Ellauri",
-   "medio": "Subrayado",
-   "url": "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028",
-   "tipo": "suceso",
-   "fecha": "2026-12-28",
-   "zonas": [
+    "Casavalle",
     "Piedras Blancas"
+   ],
+   "barrio_dudoso": true,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028",
+     "fecha": "2026-12-28"
+    }
    ]
   },
   {
