@@ -147,8 +147,22 @@ const Rutas = (() => {
     return { linea, metros, zonas, bordes, calles, tramos: trozos.map((x) => x.i), saltoInicio: A.d, saltoFin: B.d };
   }
 
+  // Letras que hay que cambiar para pasar de a a b.
+  function letras(a, b) {
+    let f = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const g = [i]; for (let j = 1; j <= b.length; j++) g[j] = Math.min(g[j - 1] + 1, f[j] + 1, f[j - 1] + (a[i - 1] !== b[j - 1])); f = g; }
+    return f[b.length];
+  }
+  // Perdona erratas («piriapoliz», «punta del diavlo»). null si no se parece.
+  function parecido(texto, nombre) {
+    const a = claves(texto).join(' '), b = claves(nombre).join(' ');
+    if (a.length < 4) return null;
+    const d = Math.min(letras(a, b), a.length > 4 && b.length > a.length ? letras(a, b.slice(0, a.length)) + 0.5 : 99);
+    return d <= Math.min(3, a.length / 4) ? d : null;
+  }
+
   // ---------- búsqueda ----------
-  const ABREV = { av: 'avenida', avda: 'avenida', ave: 'avenida', bvar: 'bulevar', blvr: 'bulevar', bv: 'bulevar', br: 'bulevar', boulevard: 'bulevar', dr: 'doctor', dra: 'doctora', gral: 'general', cno: 'camino', rbla: 'rambla', pte: 'presidente', cnel: 'coronel', ing: 'ingeniero', arq: 'arquitecto', prof: 'profesor', sta: 'santa', pza: 'plaza', pque: 'parque', psje: 'pasaje' };
+  const ABREV = { av: 'avenida', avda: 'avenida', ave: 'avenida', bvar: 'bulevar', blvr: 'bulevar', bv: 'bulevar', br: 'bulevar', boulevard: 'bulevar', dr: 'doctor', dra: 'doctora', gral: 'general', cno: 'camino', rbla: 'rambla', pte: 'presidente', cnel: 'coronel', ing: 'ingeniero', arq: 'arquitecto', prof: 'profesor', sta: 'santa', pza: 'plaza', pta: 'punta', pque: 'parque', psje: 'pasaje' };
   const normal = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const claves = (s) => normal(s).split(' ').map((w) => ABREV[w] || w).filter(Boolean);
   const RELLENO = new Set(['avenida', 'calle', 'bulevar', 'camino', 'doctor', 'general', 'de', 'del', 'la', 'los', 'las', 'y']);
@@ -213,9 +227,13 @@ const Rutas = (() => {
       }
       for (const { c, p } of callesQue(red, ks, 8)) { const m = centroCalle(red, c); mete({ tipo: 'calle', nombre: c.nombre, detalle: c.loc, lat: m[0], lon: m[1], p }); }
     }
+    if (!res.length) {
+      for (const z of zonas) { const p = parecido(texto, z.nombre); if (p !== null) mete({ tipo: 'zona', nombre: z.nombre, detalle: z.detalle, lat: z.lat, lon: z.lon, p }); }
+      for (const [nombre, lat, lon] of lugares) { const p = parecido(texto, nombre); if (p !== null) mete({ tipo: 'lugar', nombre, detalle: '', lat, lon, p }); }
+    }
     const vistos = new Set();
     return res.sort((a, b) => a.p - b.p).filter((r) => { const k = r.nombre + '|' + r.lat.toFixed(3) + r.lon.toFixed(3); return !vistos.has(k) && vistos.add(k); }).slice(0, 14);
   }
 
-  return { REGIONES, redes, cargar, camino, buscar, redDe, enganchar, proyectar, metrosEntre, normal };
+  return { REGIONES, redes, cargar, camino, buscar, redDe, enganchar, proyectar, metrosEntre, normal, claves, puntua, parecido };
 })();

@@ -87,8 +87,21 @@ const Transporte = (() => {
     datos.largos.lugares.forEach(([nombre, , la, lo], i) => { if (la === null) return; const d = Rutas.metrosEntre([lat, lon], [la, lo]); if (!m || d < m.d) m = { i, d, nombre }; });
     return m;
   }
+  const directo = (o, d) => datos.largos.viajes.some((v) => { let a = false; for (let i = 4; i < v.length; i += 2) { if (v[i] === o) a = true; else if (a && v[i] === d) return true; } return false; });
+  // La parada más cercana que tenga bus directo con la otra punta; si ninguna cercana lo tiene, la más cercana.
+  function paradaPara(lat, lon, otro, esOrigen) {
+    const l = datos.largos.lugares.map(([nombre, , la, lo], i) => ({ i, nombre, d: la === null ? Infinity : Rutas.metrosEntre([lat, lon], [la, lo]) })).filter((x) => x.d < 60000).sort((a, b) => a.d - b.d);
+    if (!l.length || otro === undefined) return l[0] || null;
+    return l.find((x) => x.i !== otro && x.d <= l[0].d * 1.6 + 3000 && (esOrigen ? directo(x.i, otro) : directo(otro, x.i))) || l[0];
+  }
+  // Paradas por nombre, perdonando erratas.
+  function paradasQue(texto) {
+    const ks = Rutas.claves(texto);
+    const p = (n) => { const x = Rutas.puntua(ks, Rutas.claves(n)); return x !== null ? x : (Rutas.parecido(texto, n) ?? NaN) + 5; };
+    return datos.largos.lugares.map(([nombre, depto], i) => ({ i, nombre, depto, p: p(nombre) })).filter((x) => x.p >= -9).sort((a, b) => a.p - b.p || a.nombre.localeCompare(b.nombre));
+  }
   const lugar = (nombre, depto) => datos.largos.lugares.findIndex((l) => l[0] === nombre && (!depto || l[1] === depto));
   const cubre = (f) => datos.largos.viajes.some((v) => f >= v[2] && f <= v[3]);
 
-  return { datos, cargar, ahora, masDias, hora, directos, largos, lugarCerca, lugar, cubre, feriado };
+  return { datos, cargar, ahora, masDias, hora, directos, largos, lugarCerca, paradaPara, paradasQue, lugar, cubre, feriado };
 })();

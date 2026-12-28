@@ -1,0 +1,1157 @@
+{
+"fuente": "Wikidata (CC0) y Wikipedia en español (CC BY-SA 4.0)",
+"sitios": [
+{
+"n": "Cabo Polonio",
+"t": "naturaleza",
+"lat": -34.39932,
+"lon": -53.78843,
+"d": "Cabo Polonio es un balneario ubicado en el municipio de Castillos del departamento de Rocha en Uruguay, y forma parte del Parque nacional Cabo Polonio.",
+"u": "https://es.wikipedia.org/wiki/Cabo_Polonio",
+"f": "Wikipedia"
+},
+{
+"n": "Teatro Solís",
+"t": "historia",
+"lat": -34.90786,
+"lon": -56.20103,
+"d": "El Teatro Solís es un teatro de ópera de Uruguay, ubicado en el casco histórico de la ciudad de Montevideo. Sus obras comenzaron en 1842 —apenas 17 años después de la independencia de Uruguay— y fue inaugurado en 1856.",
+"u": "https://es.wikipedia.org/wiki/Teatro_Sol%C3%ADs",
+"f": "Wikipedia"
+},
+{
+"n": "Casapueblo",
+"t": "paseo",
+"lat": -34.90887,
+"lon": -55.04491,
+"d": "El Museo Casapueblo es el nombre con el que se conoce a una edificación construida por el artista uruguayo Carlos Páez Vilaró ubicada en Punta Ballena, a 13 kilómetros de Punta del Este, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Casapueblo",
+"f": "Wikipedia"
+},
+{
+"n": "Parque de Santa Teresa",
+"t": "naturaleza",
+"lat": -33.99745,
+"lon": -53.56695,
+"d": "El Parque Nacional de Santa Teresa es un parque nacional de Uruguay ubicado en el departamento de Rocha. En el mismo se encuentra la fortaleza homónima.",
+"u": "https://es.wikipedia.org/wiki/Parque_nacional_de_Santa_Teresa",
+"f": "Wikipedia"
+},
+{
+"n": "Playa Brava (Punta del Este)",
+"t": "playa",
+"lat": -34.95761,
+"lon": -54.93578,
+"d": "La Playa Brava es una playa uruguaya situada en Punta del Este, Maldonado, en la costa del océano Atlántico. Desde Playa Brava se divisa la Isla de Lobos, tiene olas picadas y en invierno, se practican deportes de navegación como tabla a vela.",
+"u": "https://es.wikipedia.org/wiki/Playa_Brava_%28Maldonado%29",
+"f": "Wikipedia"
+},
+{
+"n": "Playa La Balconada",
+"t": "playa",
+"lat": -34.6656,
+"lon": -54.1634,
+"d": "La Balconada es una de las principales playas del departamento de Rocha y se encuentra ubicada en La Paloma, siendo muy famosa por los atardeceres que se pueden apreciar desde sus costas.",
+"u": "https://es.wikipedia.org/wiki/Playa_La_Balconada",
+"f": "Wikipedia"
+},
+{
+"n": "Playa Grande (Punta del Diablo)",
+"t": "playa",
+"lat": -34.02887,
+"lon": -53.54184,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996878",
+"f": "Wikidata"
+},
+{
+"n": "Cerro San Antonio (Piriápolis)",
+"t": "naturaleza",
+"lat": -34.87833,
+"lon": -55.27389,
+"d": "El Cerro San Antonio, también llamado Cerro del Inglés, es un cerro que se encuentra en Piriápolis. Tiene una altura de 130 m sobre el nivel del mar.",
+"u": "https://es.wikipedia.org/wiki/Cerro_San_Antonio",
+"f": "Wikipedia"
+},
+{
+"n": "Puente de Laguna Garzón",
+"t": "paseo",
+"lat": -34.8024,
+"lon": -54.5721,
+"d": "El Puente Laguna Garzón es un puente que cruza la Laguna Garzón en Uruguay, en el límite entre los departamentos de Maldonado y Rocha. El puente es reconocido principalmente por su inusual forma circular y fue diseñado por el arquitecto uruguayo Rafael Viñoly.",
+"u": "https://es.wikipedia.org/wiki/Puente_de_Laguna_Garz%C3%B3n",
+"f": "Wikipedia"
+},
+{
+"n": "Faro de José Ignacio",
+"t": "faro",
+"lat": -34.84628,
+"lon": -54.63282,
+"d": "El Faro de José Ignacio o Faro Punta José Ignacio está ubicado sobre la costa del Océano Atlántico, en José Ignacio, Maldonado, Uruguay. Fue iluminado el 1 de junio de 1877.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Jos%C3%A9_Ignacio",
+"f": "Wikipedia"
+},
+{
+"n": "Fortaleza de Santa Teresa",
+"t": "historia",
+"lat": -33.97222,
+"lon": -53.54861,
+"d": "La fortaleza de Santa Teresa es una antigua fortificación de Uruguay ubicada en el departamento de Rocha, a 305 kilómetros de Montevideo y a 36 kilómetros de la localidad internacional de Chuy, en la frontera con Brasil.",
+"u": "https://es.wikipedia.org/wiki/Fortaleza_de_Santa_Teresa",
+"f": "Wikipedia"
+},
+{
+"n": "Mercado del Puerto",
+"t": "paseo",
+"lat": -34.90567,
+"lon": -56.21178,
+"d": "El Mercado del Puerto es un paseo gastronómico y cultural de Montevideo, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Mercado_del_Puerto",
+"f": "Wikipedia"
+},
+{
+"n": "Playa de Piriápolis",
+"t": "playa",
+"lat": -34.8566,
+"lon": -55.29337,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996783",
+"f": "Wikidata"
+},
+{
+"n": "Playa Pocitos",
+"t": "playa",
+"lat": -34.91507,
+"lon": -56.14773,
+"d": "La playa Pocitos es una playa uruguaya, enteramente comprendida dentro del barrio homónimo en de Montevideo. Se encuentra a orillas del Río de la Plata y bordea la totalidad de la rambla República del Perú.",
+"u": "https://es.wikipedia.org/wiki/Playa_Pocitos",
+"f": "Wikipedia"
+},
+{
+"n": "La Mano (Los Dedos)",
+"t": "paseo",
+"lat": -34.95786,
+"lon": -54.93718,
+"d": "La mano es una escultura de cinco dedos emergiendo en arena, localizada en la parada 1 de la playa Brava en Punta del Este, Uruguay. Se lo refiere coloquialmente como Los dedos u Hombre emergiendo a la vida.",
+"u": "https://es.wikipedia.org/wiki/La_Mano_de_Punta_del_Este",
+"f": "Wikipedia"
+},
+{
+"n": "Palacio Legislativo",
+"t": "historia",
+"lat": -34.89107,
+"lon": -56.18726,
+"d": "El Palacio Legislativo es el palacio sede del Poder Legislativo de la República Oriental del Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Palacio_Legislativo_del_Uruguay",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Nacional de Artes Visuales",
+"t": "museo",
+"lat": -34.91389,
+"lon": -56.16472,
+"d": "El Museo Nacional de Artes Visuales es la institución que alberga la mayor colección pública de pintura y escultura de Uruguay, así como una destacada selección de arte extranjero. Se encuentra en el Parque Rodó de la ciudad de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Museo_Nacional_de_Artes_Visuales",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Joaquín Torres García",
+"t": "museo",
+"lat": -34.90644,
+"lon": -56.20131,
+"d": "El Museo Torres García, se encuentra ubicado en la peatonal Sarandí 683, Ciudad Vieja en Montevideo, Uruguay. Resguarda parte de la obra del profesor, escritor y pintor Joaquín Torres García, fundador del universalismo constructivo.",
+"u": "https://es.wikipedia.org/wiki/Museo_Torres_Garc%C3%ADa",
+"f": "Wikipedia"
+},
+{
+"n": "Plaza Independencia",
+"t": "historia",
+"lat": -34.9065,
+"lon": -56.19975,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q2099121",
+"f": "Wikidata"
+},
+{
+"n": "Fortaleza del Cerro",
+"t": "historia",
+"lat": -34.88833,
+"lon": -56.26,
+"d": "La Fortaleza General Artigas o Fortaleza del Cerro de Montevideo es una antigua fortificación de Uruguay construida por orden del gobernador Francisco Javier de Elío en 1808.",
+"u": "https://es.wikipedia.org/wiki/Fortaleza_General_Artigas",
+"f": "Wikipedia"
+},
+{
+"n": "Fuerte de San Miguel",
+"t": "historia",
+"lat": -33.6894,
+"lon": -53.53885,
+"d": "El Fuerte de San Miguel es una antigua fortificación militar uruguaya ubicada seis kilómetros al sur de la Laguna Merín, dentro del departamento de Rocha y próxima a la ciudad de Chuy.",
+"u": "https://es.wikipedia.org/wiki/Fuerte_de_San_Miguel_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Estadio Centenario",
+"t": "historia",
+"lat": -34.89444,
+"lon": -56.15278,
+"d": "El Estadio Centenario es un recinto deportivo mundialista ubicado en la ciudad de Montevideo, Uruguay. Se sitúa en el barrio de Parque Batlle.",
+"u": "https://es.wikipedia.org/wiki/Estadio_Centenario",
+"f": "Wikipedia"
+},
+{
+"n": "Punta Ballena",
+"t": "naturaleza",
+"lat": -34.88153,
+"lon": -55.05213,
+"d": "Punta Ballena una extensión rocosa, del tipo cabo o península, formado por la prolongación de la falla geológica que discurre a lo largo de la Sierra de la Ballena sobre el Río de la Plata. Está ubicada sobre la costa del departamento de Maldonado.",
+"u": "https://es.wikipedia.org/wiki/Punta_Ballena",
+"f": "Wikipedia"
+},
+{
+"n": "Isla Gorriti",
+"t": "naturaleza",
+"lat": -34.95339,
+"lon": -54.97155,
+"d": "La isla Gorriti es una isla del Río de la Plata, en el sudeste del Uruguay, frente al puerto de Punta del Este. Es visible desde la playa Mansa entre Punta Ballena y el puerto de Punta del Este.",
+"u": "https://es.wikipedia.org/wiki/Isla_Gorriti",
+"f": "Wikipedia"
+},
+{
+"n": "Isla de Lobos",
+"t": "naturaleza",
+"lat": -35.02444,
+"lon": -54.88306,
+"d": "La Isla de Lobos es una pequeña isla del océano Atlántico, ubicada a unos 8 kilómetros al sudeste de Punta del Este, siendo el punto emergido más austral de Uruguay. Administrativamente pertenece al departamento de Maldonado.",
+"u": "https://es.wikipedia.org/wiki/Isla_de_Lobos_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Isla de Flores",
+"t": "naturaleza",
+"lat": -34.94583,
+"lon": -55.93222,
+"d": "La isla de Flores es una pequeña isla del Río de la Plata, perteneciente a Uruguay, que tiene una superficie aproximada de 31 hectáreas.",
+"u": "https://es.wikipedia.org/wiki/Isla_de_Flores_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Laguna de Rocha",
+"t": "naturaleza",
+"lat": -34.62318,
+"lon": -54.28946,
+"d": "La laguna de Rocha es un extenso espejo de agua de escasa profundidad separado del mar por una barrera arenosa, ubicado en el departamento de Rocha, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Laguna_de_Rocha_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Laguna Negra",
+"t": "naturaleza",
+"lat": -34.01667,
+"lon": -53.63333,
+"d": "La laguna Negra, también conocida como laguna de los Difuntos, es una laguna del sureste de Uruguay ubicada en el departamento de Rocha. Integra el Parque Nacional Laguna Negra bajo el Sistema Nacional de Áreas Protegidas de Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Laguna_Negra_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Laguna de Castillos",
+"t": "naturaleza",
+"lat": -34.31726,
+"lon": -53.92956,
+"d": "La Laguna de Castillos es una laguna de Uruguay ubicada en el departamento de Rocha, 15 kilómetros al sur de la ciudad de Castillos, y a 50 kilómetros al noreste de la capital departamental.",
+"u": "https://es.wikipedia.org/wiki/Laguna_de_Castillos",
+"f": "Wikipedia"
+},
+{
+"n": "Laguna del Sauce",
+"t": "naturaleza",
+"lat": -34.82528,
+"lon": -55.06028,
+"d": "La Laguna del Sauce está ubicada en Uruguay, dentro del departamento de Maldonado. Se encuentra aproximadamente a unos 15 km de Punta del Este en línea recta.",
+"u": "https://es.wikipedia.org/wiki/Laguna_del_Sauce",
+"f": "Wikipedia"
+},
+{
+"n": "Laguna José Ignacio",
+"t": "naturaleza",
+"lat": -34.82615,
+"lon": -54.70237,
+"d": "La laguna José Ignacio es una pequeña laguna de Uruguay ubicada en el departamento de Maldonado, se encuentra próxima a la localidad atlántica de José Ignacio. Tiene una extensión de 8 km en su parte más ancha.",
+"u": "https://es.wikipedia.org/wiki/Laguna_Jos%C3%A9_Ignacio",
+"f": "Wikipedia"
+},
+{
+"n": "Laguna del Diario",
+"t": "naturaleza",
+"lat": -34.90244,
+"lon": -55.00808,
+"d": "La laguna del Diario es una pequeña laguna de Uruguay ubicada en el departamento de Maldonado, siendo la más próxima a las ciudades de Maldonado y Punta del Este.",
+"u": "https://es.wikipedia.org/wiki/Laguna_del_Diario",
+"f": "Wikipedia"
+},
+{
+"n": "Parque Nacional San Miguel",
+"t": "naturaleza",
+"lat": -33.71056,
+"lon": -53.54306,
+"d": "El parque nacional San Miguel es uno de los parques nacionales de Uruguay ubicado en el Departamento de Rocha. Desde el año 2010 integra el Sistema nacional de áreas protegidas de este país.",
+"u": "https://es.wikipedia.org/wiki/Parque_nacional_San_Miguel",
+"f": "Wikipedia"
+},
+{
+"n": "Reserva de fauna Cerro Pan de Azúcar",
+"t": "naturaleza",
+"lat": -34.815,
+"lon": -55.251,
+"d": "La Estación de cría y fauna autóctona Cerro Pan de Azúcar es un parque zoológico situado muy próximo a la ciudad balnearia de Piriápolis en el departamento de Maldonado, sudeste del Uruguay. Pertenece a la Intendencia de Maldonado.",
+"u": "https://es.wikipedia.org/wiki/Estaci%C3%B3n_de_cr%C3%ADa_de_fauna_aut%C3%B3ctona_Cerro_Pan_de_Az%C3%BAcar",
+"f": "Wikipedia"
+},
+{
+"n": "Jardín Japonés",
+"t": "naturaleza",
+"lat": -34.85331,
+"lon": -56.19889,
+"d": "El Jardín Japonés de Montevideo se emplaza en las áreas exteriores del Museo Juan Manuel Blanes de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Jard%C3%ADn_Japon%C3%A9s_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Jardín Botánico",
+"t": "naturaleza",
+"lat": -34.85968,
+"lon": -56.19945,
+"d": "El Museo y jardín botánico profesor Atilio Lombardo, más conocido como Jardín Botánico se encuentra ubicado en el barrio de El Prado de Montevideo, Uruguay, el cual es administrado por la Intendencia de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Museo_y_Jard%C3%ADn_Bot%C3%A1nico_Profesor_Atilio_Lombardo",
+"f": "Wikipedia"
+},
+{
+"n": "Parque del Prado",
+"t": "naturaleza",
+"lat": -34.85494,
+"lon": -56.20676,
+"d": "El Parque del Prado es un espacio verde en Montevideo, Uruguay, que consta de 102 hectáreas y por el cual pasa el Arroyo Miguelete.",
+"u": "https://es.wikipedia.org/wiki/Parque_del_Prado",
+"f": "Wikipedia"
+},
+{
+"n": "Parque Rodó (parque)",
+"t": "naturaleza",
+"lat": -34.9128,
+"lon": -56.16696,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q6062262",
+"f": "Wikidata"
+},
+{
+"n": "Parque Batlle",
+"t": "naturaleza",
+"lat": -34.894,
+"lon": -56.15572,
+"d": "El Parque José Batlle y Ordóñez, conocido como Parque Batlle, es un parque de la ciudad de Montevideo ubicado en el barrio homónimo de la capital. Lleva su nombre en homenaje al presidente José Batlle y Ordóñez.",
+"u": "https://es.wikipedia.org/wiki/Parque_Jos%C3%A9_Batlle_y_Ord%C3%B3%C3%B1ez",
+"f": "Wikipedia"
+},
+{
+"n": "Parque Lecocq",
+"t": "naturaleza",
+"lat": -34.7918,
+"lon": -56.33427,
+"d": "El Parque Lecocq es un parque zoológico y centro de conservación de especies animales y vegetales ubicado en el departamento de Montevideo, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Parque_Lecocq",
+"f": "Wikipedia"
+},
+{
+"n": "Parque de las Instrucciones del Año XIII",
+"t": "naturaleza",
+"lat": -34.92329,
+"lon": -56.16533,
+"d": "El Parque de las Instrucciones del Año XIII es un parque de Montevideo, situado sobre la zona occidental del barrio Punta Carretas, considerado uno de los puntos más australes de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Parque_de_las_Instrucciones_del_A%C3%B1o_XIII",
+"f": "Wikipedia"
+},
+{
+"n": "Parque Roosevelt",
+"t": "naturaleza",
+"lat": -34.85817,
+"lon": -56.02171,
+"d": "El Parque de los Derechos de los Niños y Niñas - Franklin Delano Roosevelt, conocido habitualmente como Parque Roosevelt, es un parque público situado en el departamento de Canelones, en las localidades de Ciudad de la Costa y Paso Carrasco, próximo al límite con el departamento de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Parque_Franklin_Delano_Roosevelt",
+"f": "Wikipedia"
+},
+{
+"n": "Isla de las Gaviotas",
+"t": "naturaleza",
+"lat": -34.9025,
+"lon": -56.10417,
+"d": "La isla de las Gaviotas es un pequeño islote en el Río de la Plata, perteneciente a Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Isla_de_las_Gaviotas_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Playa Mansa (Punta del Este)",
+"t": "playa",
+"lat": -34.95284,
+"lon": -54.94102,
+"d": "La playa Mansa es una playa situada en las ciudades de Maldonado y Punta del Este, Maldonado, Uruguay. Se ubica en la costa del Río de la Plata, entre la playa de Pinares y la de los Ingleses, en el lado oeste de la península.",
+"u": "https://es.wikipedia.org/wiki/Playa_Mansa_%28Maldonado%29",
+"f": "Wikipedia"
+},
+{
+"n": "Playa del Rivero",
+"t": "playa",
+"lat": -34.04028,
+"lon": -53.53889,
+"d": "Dependiendo de las condiciones, ofrece grandes olas para surfear.",
+"u": "https://es.wikivoyage.org/wiki/Punta_del_Diablo",
+"f": "Wikiviajes"
+},
+{
+"n": "Playa de la Viuda",
+"t": "playa",
+"lat": -34.06,
+"lon": -53.55139,
+"d": "Tiene buenas olas para surfear y, en su extremo sur, las mejores dunas de Punta del Diablo.",
+"u": "https://es.wikivoyage.org/wiki/Punta_del_Diablo",
+"f": "Wikiviajes"
+},
+{
+"n": "Playa La Coronilla",
+"t": "playa",
+"lat": -33.89699,
+"lon": -53.5079,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996922",
+"f": "Wikidata"
+},
+{
+"n": "Playa La Esmeralda",
+"t": "playa",
+"lat": -34.14947,
+"lon": -53.66336,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996924",
+"f": "Wikidata"
+},
+{
+"n": "Playa Aguas Dulces",
+"t": "playa",
+"lat": -34.27639,
+"lon": -53.77778,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996624",
+"f": "Wikidata"
+},
+{
+"n": "Playa de la Calavera (Cabo Polonio)",
+"t": "playa",
+"lat": -34.38361,
+"lon": -53.78167,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996723",
+"f": "Wikidata"
+},
+{
+"n": "Playa de las Achiras",
+"t": "playa",
+"lat": -33.98024,
+"lon": -53.53206,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996743",
+"f": "Wikidata"
+},
+{
+"n": "Playa del Barco",
+"t": "playa",
+"lat": -33.99269,
+"lon": -53.53421,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996831",
+"f": "Wikidata"
+},
+{
+"n": "Playa de los Moros",
+"t": "playa",
+"lat": -34.21278,
+"lon": -53.72611,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996765",
+"f": "Wikidata"
+},
+{
+"n": "Playa La Sirena",
+"t": "playa",
+"lat": -34.25846,
+"lon": -53.76622,
+"d": "La Playa La Sirena es una playa situada a dos kilómetros de la localidad de Aguas Dulces, en el departamento de Rocha, Uruguay, autorizada por las autoridades departamentales para la práctica del naturismo.",
+"u": "https://es.wikipedia.org/wiki/Playa_La_Sirena",
+"f": "Wikipedia"
+},
+{
+"n": "Playa California",
+"t": "playa",
+"lat": -34.23547,
+"lon": -53.7457,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996659",
+"f": "Wikidata"
+},
+{
+"n": "Playa La Paloma",
+"t": "playa",
+"lat": -34.66778,
+"lon": -54.15227,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q112419425",
+"f": "Wikidata"
+},
+{
+"n": "Playa Arenas de José Ignacio",
+"t": "playa",
+"lat": -34.8275,
+"lon": -54.61889,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q49323116",
+"f": "Wikidata"
+},
+{
+"n": "Playa Juanita",
+"t": "playa",
+"lat": -34.84028,
+"lon": -54.65833,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996909",
+"f": "Wikidata"
+},
+{
+"n": "Playa San Vicente",
+"t": "playa",
+"lat": -34.87722,
+"lon": -54.75778,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31997069",
+"f": "Wikidata"
+},
+{
+"n": "Playa San Juan del Este",
+"t": "playa",
+"lat": -34.88306,
+"lon": -54.77028,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31997057",
+"f": "Wikidata"
+},
+{
+"n": "Playa San Rafael",
+"t": "playa",
+"lat": -34.93944,
+"lon": -54.90861,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31997061",
+"f": "Wikidata"
+},
+{
+"n": "Playa de las Delicias",
+"t": "playa",
+"lat": -34.93196,
+"lon": -54.95603,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996747",
+"f": "Wikidata"
+},
+{
+"n": "Playa de los Ingleses (Punta del Este)",
+"t": "playa",
+"lat": -34.96806,
+"lon": -54.94806,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996756",
+"f": "Wikidata"
+},
+{
+"n": "Playa Honda (Isla Gorriti)",
+"t": "playa",
+"lat": -34.95472,
+"lon": -54.97278,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996894",
+"f": "Wikidata"
+},
+{
+"n": "Playa de la Gruta (Punta Ballena)",
+"t": "playa",
+"lat": -34.91028,
+"lon": -55.04028,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996726",
+"f": "Wikidata"
+},
+{
+"n": "Playa Portezuelo",
+"t": "playa",
+"lat": -34.88222,
+"lon": -55.05806,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31997036",
+"f": "Wikidata"
+},
+{
+"n": "Playa Chihuahua",
+"t": "playa",
+"lat": -34.87778,
+"lon": -55.09167,
+"d": "La playa Chihuahua está situada en la bahía de Portezuelo, departamento de Maldonado, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Playa_Chihuahua",
+"f": "Wikipedia"
+},
+{
+"n": "Playa San Sebastián",
+"t": "playa",
+"lat": -34.80111,
+"lon": -54.55778,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q49323416",
+"f": "Wikidata"
+},
+{
+"n": "Playa Ramírez",
+"t": "playa",
+"lat": -34.9162,
+"lon": -56.17018,
+"d": "La playa Ramírez es una playa urbana ubicada en la costa de Montevideo, sobre la rambla del Parque Rodó.",
+"u": "https://es.wikipedia.org/wiki/Playa_Ram%C3%ADrez",
+"f": "Wikipedia"
+},
+{
+"n": "Playa Malvín",
+"t": "playa",
+"lat": -34.8972,
+"lon": -56.10761,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q49323020",
+"f": "Wikidata"
+},
+{
+"n": "Playa del Buceo",
+"t": "playa",
+"lat": -34.89915,
+"lon": -56.12012,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996838",
+"f": "Wikidata"
+},
+{
+"n": "Playa Honda (Montevideo)",
+"t": "playa",
+"lat": -34.89576,
+"lon": -56.09222,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996899",
+"f": "Wikidata"
+},
+{
+"n": "Playa de los Ingleses (Montevideo)",
+"t": "playa",
+"lat": -34.89585,
+"lon": -56.08523,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996760",
+"f": "Wikidata"
+},
+{
+"n": "Playa Verde (Montevideo)",
+"t": "playa",
+"lat": -34.89792,
+"lon": -56.07342,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31997096",
+"f": "Wikidata"
+},
+{
+"n": "Playa La Mulata",
+"t": "playa",
+"lat": -34.89887,
+"lon": -56.06924,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996930",
+"f": "Wikidata"
+},
+{
+"n": "Playa Carrasco",
+"t": "playa",
+"lat": -34.88847,
+"lon": -56.04787,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q31996693",
+"f": "Wikidata"
+},
+{
+"n": "Faro de Punta Carretas",
+"t": "faro",
+"lat": -34.93528,
+"lon": -56.16,
+"d": "El Faro de Punta Brava es un faro situado en Montevideo, en el barrio de Punta Carretas y sobre las costas del Río de la Plata. Esta declarado como Monumento Nacional.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Punta_Brava",
+"f": "Wikipedia"
+},
+{
+"n": "Faro de Punta del Este",
+"t": "faro",
+"lat": -34.96889,
+"lon": -54.95139,
+"d": "El Faro de Punta del Este está ubicado sobre la costa del Océano Atlántico, en Punta del Este, Maldonado, Uruguay. Fue construido en 1860.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Punta_del_Este",
+"f": "Wikipedia"
+},
+{
+"n": "Faro de La Paloma",
+"t": "faro",
+"lat": -34.66739,
+"lon": -54.15308,
+"d": "El Faro de Cabo de Santa María está ubicado la costa del Océano Atlántico, sobre el cabo homónimo en La Paloma, Rocha, Uruguay. Fue construido e iluminado el 1 de septiembre de 1874.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Cabo_de_Santa_Mar%C3%ADa_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Faro de Cabo Polonio",
+"t": "faro",
+"lat": -34.40528,
+"lon": -53.77778,
+"d": "El Faro de Cabo Polonio se ubica sobre la costa del Océano Atlántico, en Cabo Polonio, Rocha, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Cabo_Polonio",
+"f": "Wikipedia"
+},
+{
+"n": "Faro de Punta Palmar",
+"t": "faro",
+"lat": -34.06694,
+"lon": -53.55083,
+"d": "El Faro de Punta Palmar está ubicado sobre las costa del Océano Atlántico, en Punta Palmar, Rocha, Uruguay. Fue construido en 1977.",
+"u": "https://es.wikipedia.org/wiki/Faro_de_Punta_Palmar",
+"f": "Wikipedia"
+},
+{
+"n": "Castillo de Piria",
+"t": "historia",
+"lat": -34.82869,
+"lon": -55.25167,
+"d": "El Castillo de Piria es un edificio monumental uruguayo, que fue construido con el objeto de servir de residencia particular a Fernando Juan Santiago Francisco María Piria de Grossi, más conocido como Francisco Piria, un empresario famoso por crear el balneario denominado Piriápolis.",
+"u": "https://es.wikipedia.org/wiki/Castillo_de_Piria",
+"f": "Wikipedia"
+},
+{
+"n": "Iglesia de Piria",
+"t": "historia",
+"lat": -34.84528,
+"lon": -55.27157,
+"d": "La Iglesia de Piria es una iglesia inconclusa construida por el empresario uruguayo Francisco Piria en el año 1917.",
+"u": "https://es.wikipedia.org/wiki/Iglesia_de_Piria",
+"f": "Wikipedia"
+},
+{
+"n": "Argentino Hotel (Piriápolis)",
+"t": "historia",
+"lat": -34.86347,
+"lon": -55.27934,
+"d": "El Argentino Hotel constituye el mayor complejo hotelero de la ciudad de Piriápolis, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Argentino_Hotel",
+"f": "Wikipedia"
+},
+{
+"n": "Hotel Carrasco",
+"t": "historia",
+"lat": -34.8905,
+"lon": -56.0554,
+"d": "El Hotel Casino Carrasco conocido también como Sofitel Montevideo Casino Carrasco and Spa, es un hotel e histórico edificio de la ciudad de Montevideo, ubicado sobre la Rambla de Montevideo, en el barrio de Carrasco.",
+"u": "https://es.wikipedia.org/wiki/Hotel_Carrasco",
+"f": "Wikipedia"
+},
+{
+"n": "Castillo Pittamiglio",
+"t": "historia",
+"lat": -34.92103,
+"lon": -56.14977,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q5756981",
+"f": "Wikidata"
+},
+{
+"n": "Catedral de Montevideo",
+"t": "historia",
+"lat": -34.907,
+"lon": -56.20411,
+"d": "La Catedral Basílica Metropolitana es el principal templo católico de Montevideo. Se encuentra en la Ciudad Vieja, frente a la Plaza Constitución o Plaza Matriz, llamada así precisamente porque la Catedral es la Iglesia Matriz.",
+"u": "https://es.wikipedia.org/wiki/Catedral_metropolitana_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Plaza Matriz",
+"t": "historia",
+"lat": -34.90658,
+"lon": -56.20353,
+"d": "La Plaza de la Constitución o Plaza Matriz se encuentra en la ciudad de Montevideo, Uruguay, en el centro del barrio histórico de la Ciudad Vieja.",
+"u": "https://es.wikipedia.org/wiki/Plaza_Matriz",
+"f": "Wikipedia"
+},
+{
+"n": "Cabildo de Montevideo",
+"t": "historia",
+"lat": -34.90658,
+"lon": -56.20286,
+"d": "El Cabildo de Montevideo es un edificio histórico situado en la Ciudad Vieja de Montevideo. Su construcción comenzó en 1804 bajo la dirección del maestro de obras Tomás Toribio, y durante el período colonial funcionó como sede del Cabildo y Reales Cárceles.",
+"u": "https://es.wikipedia.org/wiki/Cabildo_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Palacio Taranco",
+"t": "historia",
+"lat": -34.90697,
+"lon": -56.20839,
+"d": "El Palacio Taranco es un edificio de carácter histórico, ubicado frente a la Plaza Zabala, en el barrio Ciudad Vieja de Montevideo, Uruguay. Desde 1972 es sede del Museo de Artes Decorativas. En 1975 fue declarado Monumento Histórico Nacional.",
+"u": "https://es.wikipedia.org/wiki/Palacio_Taranco",
+"f": "Wikipedia"
+},
+{
+"n": "Plaza Zabala",
+"t": "historia",
+"lat": -34.90766,
+"lon": -56.20814,
+"d": "La Plaza Zabala es un espacio público ubicado en la Ciudad Vieja de Montevideo. Inaugurada en diciembre de 1890, fue nombrada en honor al militar español Bruno Mauricio de Zabala, fundador de la ciudad.",
+"u": "https://es.wikipedia.org/wiki/Plaza_Zabala",
+"f": "Wikipedia"
+},
+{
+"n": "Iglesia de Cristo Obrero (Atlántida)",
+"t": "historia",
+"lat": -34.744,
+"lon": -55.766,
+"d": "La Iglesia de Cristo Obrero y Nuestra Señora de Lourdes es un templo religioso de culto católico situado en el departamento de Canelones en la localidad de Estación Atlántida, Uruguay. Se encuentra ubicada en el kilómetro 164 de la Ruta 11.",
+"u": "https://es.wikipedia.org/wiki/Iglesia_de_Cristo_Obrero_y_Nuestra_Se%C3%B1ora_de_Lourdes",
+"f": "Wikipedia"
+},
+{
+"n": "Catedral de Maldonado",
+"t": "historia",
+"lat": -34.9088,
+"lon": -54.9589,
+"d": "La Catedral de San Fernando es el principal edificio de la Iglesia católica en Maldonado, Uruguay. Desde 1966 tomó el nombre de Catedral por ser sede de la Diócesis de Maldonado-Punta del Este, fundada por S.S. Pablo VI el 10 de enero de 1966.",
+"u": "https://es.wikipedia.org/wiki/Catedral_de_Maldonado",
+"f": "Wikipedia"
+},
+{
+"n": "Cuartel de Dragones (Maldonado)",
+"t": "historia",
+"lat": -34.91001,
+"lon": -54.95884,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q42969242",
+"f": "Wikidata"
+},
+{
+"n": "Cementerio Central",
+"t": "historia",
+"lat": -34.9125,
+"lon": -56.18722,
+"d": "El Cementerio Central de Montevideo es un cementerio ubicado en la ciudad de Montevideo, Uruguay. Fundado en 1835, es uno de los cementerios más importantes del Uruguay y constituye una de sus primeras necrópolis.",
+"u": "https://es.wikipedia.org/wiki/Cementerio_Central_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Memorial del Holocausto del Pueblo Judío",
+"t": "historia",
+"lat": -34.92508,
+"lon": -56.17019,
+"d": "Memorial del Holocausto del Pueblo Judío es un memorial dedicado a las víctimas del Holocausto. Está localizado en el barrio montevideano de Punta Carretas, en la Rambla Presidente Wilson, sobre el Río de la Plata.",
+"u": "https://es.wikipedia.org/wiki/Memorial_del_Holocausto_del_Pueblo_Jud%C3%ADo",
+"f": "Wikipedia"
+},
+{
+"n": "Monumento a la Carreta",
+"t": "historia",
+"lat": -34.89258,
+"lon": -56.15527,
+"d": "El Monumento a la Carreta es una obra de arte histórica ubicada en la ciudad de Montevideo, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Monumento_a_la_Carreta",
+"f": "Wikipedia"
+},
+{
+"n": "Teatro de Verano",
+"t": "historia",
+"lat": -34.92081,
+"lon": -56.16968,
+"d": "El Teatro de Verano Ramón Collazo es un importante complejo de espectáculos a cielo abierto de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Teatro_de_Verano_Ram%C3%B3n_Collazo",
+"f": "Wikipedia"
+},
+{
+"n": "Museo de Arte Precolombino e Indígena",
+"t": "museo",
+"lat": -34.90752,
+"lon": -56.21028,
+"d": "El Museo de Arte Precolombino e Indígena es un organismo uruguayo, dependiente del Departamento de Cultura de la Intendencia de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Museo_de_Arte_Precolombino_e_Ind%C3%ADgena",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Gurvich",
+"t": "museo",
+"lat": -34.90748,
+"lon": -56.20429,
+"d": "El Museo Gurvich es un museo uruguayo dedicado a la obra y la vida de José Gurvich, ubicado en la Ciudad Vieja de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Museo_Gurvich",
+"f": "Wikipedia"
+},
+{
+"n": "Museo del Carnaval",
+"t": "museo",
+"lat": -34.90571,
+"lon": -56.21217,
+"d": "El Museo del Carnaval es un museo uruguayo dedicado a preservar y difundir las tradiciones del carnaval. Se encuentra en la Ciudad Vieja de Montevideo, en pleno centro histórico de la ciudad.",
+"u": "https://es.wikipedia.org/wiki/Museo_del_Carnaval_%28Montevideo%29",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Histórico Nacional",
+"t": "museo",
+"lat": -34.90691,
+"lon": -56.20659,
+"d": "El Museo Histórico Nacional es el principal museo de historia de Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Museo_Hist%C3%B3rico_Nacional_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Romántico",
+"t": "museo",
+"lat": -34.90642,
+"lon": -56.207,
+"d": "La Casa de Antonio Montero es un edificio de carácter histórico de Montevideo en el cual funciona un museo dedicado a la conservación de diversos objetos históricos y artísticos centrados en la corriente estética del Romanticismo.",
+"u": "https://es.wikipedia.org/wiki/Casa_de_Antonio_Montero",
+"f": "Wikipedia"
+},
+{
+"n": "Museo de Historia del Arte",
+"t": "museo",
+"lat": -34.90628,
+"lon": -56.18659,
+"d": "El Museo de Historia del Arte es un museo didáctico que exhibe diversas piezas originales así como réplicas de diferentes culturas y regiones. El mismo se ubica en el ala oeste del Palacio Municipal, en pleno centro de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Museo_de_Historia_del_Arte",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Nacional de Historia Natural",
+"t": "museo",
+"lat": -34.8946,
+"lon": -56.18073,
+"d": "El Museo Nacional de Historia Natural, es la primera institución científica y museológica del Uruguay, una de las más antiguas del continente.",
+"u": "https://es.wikipedia.org/wiki/Museo_Nacional_de_Historia_Natural_de_Uruguay",
+"f": "Wikipedia"
+},
+{
+"n": "Museo del Fútbol",
+"t": "museo",
+"lat": -34.89427,
+"lon": -56.15149,
+"d": "El Museo del fútbol uruguayo está ubicado en la zona del Parque Batlle en Montevideo, debajo de la Tribuna Olímpica del Estadio Centenario, el cual fue sede de la primera Copa del Mundo realizada en 1930.",
+"u": "https://es.wikipedia.org/wiki/Museo_del_f%C3%BAtbol_uruguayo",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Naval",
+"t": "museo",
+"lat": -34.91074,
+"lon": -56.13577,
+"d": "El Museo Naval es una institución dependiente de la Armada Nacional de la República Oriental del Uruguay. El mismo se encuentra ubicado en el barrio de Pocitos de la ciudad de Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Museo_Naval_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Zorrilla",
+"t": "museo",
+"lat": -34.92753,
+"lon": -56.15958,
+"d": "El Museo Zorrilla es un museo uruguayo dedicado al poeta Juan Zorrilla de San Martín. Está ubicado en la que fuera su residencia de descanso, situada en el barrio montevideano de Punta Carretas.",
+"u": "https://es.wikipedia.org/wiki/Museo_Zorrilla",
+"f": "Wikipedia"
+},
+{
+"n": "Museo del Azulejo",
+"t": "museo",
+"lat": -34.9041,
+"lon": -56.18921,
+"d": "El Museo del Azulejo es un museo uruguayo dedicado a la azulejería, situado en el Centro de Montevideo, Uruguay. Además de su exposición estable de azulejos, cuenta con muestras temporales de pintura, escultura, cerámica, entre otros.",
+"u": "https://es.wikipedia.org/wiki/Museo_del_Azulejo_%28Montevideo%29",
+"f": "Wikipedia"
+},
+{
+"n": "Museo del Cannabis de Montevideo",
+"t": "museo",
+"lat": -34.90989,
+"lon": -56.17642,
+"d": "El Museo del Cannabis de Montevideo se abrió en diciembre de 2016, inspirado por la legalización de cannabis en Uruguay en 2013. Algunos elementos de la colección provinieron del Hash Marihuana & Hemp Museum en Ámsterdam.",
+"u": "https://es.wikipedia.org/wiki/Museo_del_Cannabis_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Museo de la Movilidad y las Identidades",
+"t": "museo",
+"lat": -34.90335,
+"lon": -56.20348,
+"d": "El Museo de la Movilidad y las Identidades es un museo de la ciudad de Montevideo dedicado al abordaje de la movilidad humana y sus impactos en la construcción de la sociedad, las culturas y las identidades, desde una mirada histórica, antropológica, cultural y artística.",
+"u": "https://es.wikipedia.org/wiki/Museo_de_las_Migraciones",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Nacional de Antropología",
+"t": "museo",
+"lat": -34.84505,
+"lon": -56.19995,
+"d": "El Museo Nacional de Antropología es un museo uruguayo de carácter estatal, creado formalmente en 1981, dedicado a la investigación, conservación y difusión del patrimonio antropológica.",
+"u": "https://es.wikipedia.org/wiki/Museo_Nacional_de_Antropolog%C3%ADa_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Aeronáutico",
+"t": "museo",
+"lat": -34.84053,
+"lon": -56.01583,
+"d": "El Museo Aeronáutico Coronel Jaime Meregalli es un museo militar y aeronáutico de Uruguay dedicado a la historia de la aviación nacional y mundial. Se encuentra ubicado en la Base Aérea Cesáreo Berisso, en la Ciudad de la Costa, departamento de Canelones.",
+"u": "https://es.wikipedia.org/wiki/Museo_Aeron%C3%A1utico_Coronel_%28Aviador%29_Jaime_Meregalli",
+"f": "Wikipedia"
+},
+{
+"n": "Espacio Ciencia",
+"t": "museo",
+"lat": -34.87896,
+"lon": -56.08188,
+"d": "",
+"u": "https://www.wikidata.org/wiki/Q111543669",
+"f": "Wikidata"
+},
+{
+"n": "Centro Cultural de España",
+"t": "museo",
+"lat": -34.90556,
+"lon": -56.20278,
+"d": "El Centro Cultural de España en Montevideo es un centro cultural uruguayo, está ubicado en la calle Rincón 629, entre las calles Juan Carlos Gómez y Bartolomé Mitre, Ciudad Vieja, Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Centro_Cultural_de_Espa%C3%B1a_en_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Casa de Garibaldi",
+"t": "museo",
+"lat": -34.90694,
+"lon": -56.20917,
+"d": "La Casa de José Garibaldi es un museo del Museo Histórico Nacional que conserva la antigua residencia de Giuseppe Garibaldi y su familia. Se ubica en el histórico barrio Ciudad Vieja, en Montevideo.",
+"u": "https://es.wikipedia.org/wiki/Casa_de_Jos%C3%A9_Garibaldi",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Atchugarry (MACA)",
+"t": "museo",
+"lat": -34.86604,
+"lon": -54.82065,
+"d": "El Museo de Arte Contemporáneo Atchugarry es un museo privado de acceso gratuito uruguayo, ubicado sobre la Ruta 104, Km 4,5, Manantiales, Maldonado, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Museo_de_Arte_Contempor%C3%A1neo_Atchugarry",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Ralli (Punta del Este)",
+"t": "museo",
+"lat": -34.92922,
+"lon": -54.92681,
+"d": "El Museo Ralli de Uruguay, ubicado en la ciudad de Punta del Este, es un museo de arte contemporáneo latinoamericano, de los más importantes del mundo, y de arte europeo. Fundado en 1988, es el primero de los museos Ralli en abrir sus puertas.",
+"u": "https://es.wikipedia.org/wiki/Museo_Ralli_%28Punta_del_Este%29",
+"f": "Wikipedia"
+},
+{
+"n": "Museo del Mar (La Barra)",
+"t": "museo",
+"lat": -34.89896,
+"lon": -54.87037,
+"d": "El Museo del Mar está ubicado en La Barra de Maldonado, Uruguay y abarca cinco museos. El Museo del Mar, Museo de Los Recuerdos, Museo de Los Balnearios, Insectario y Museo del Libro.",
+"u": "https://es.wikipedia.org/wiki/Museo_del_Mar_%28Uruguay%29",
+"f": "Wikipedia"
+},
+{
+"n": "Museo de San Fernando (Maldonado)",
+"t": "museo",
+"lat": -34.91013,
+"lon": -54.95745,
+"d": "Museo San Fernando es un museo histórico de Maldonado. Se encuentra ubicado en la calle Rafael Pérez del Puerto 745 esquina Sarandí en Maldonado.",
+"u": "https://es.wikipedia.org/wiki/Museo_San_Fernando",
+"f": "Wikipedia"
+},
+{
+"n": "Museo García Uriburu (Maldonado)",
+"t": "museo",
+"lat": -34.90908,
+"lon": -54.95977,
+"d": "El Museo Colección García Uriburu es una colección museográfica, ubicada en la ciudad de Maldonado, Uruguay. El museo abrió sus puertas en 1998, en la antigua escuela N° 2, lindera al edificio del Cuartel de Dragones de Maldonado.",
+"u": "https://es.wikipedia.org/wiki/Museo_Colecci%C3%B3n_Garc%C3%ADa_Uriburu",
+"f": "Wikipedia"
+},
+{
+"n": "Museo Ferroviario de Piriápolis",
+"t": "museo",
+"lat": -34.86361,
+"lon": -55.27667,
+"d": "El Museo Ferroviario de Piriápolis está ubicado próximo a la Rambla de los Argentinos de esta ciudad, sobre la calle Armenia casi Héctor Barrios. Es fácil llegar al museo, pues se encuentra frente al famoso Argentino Hotel.",
+"u": "https://es.wikipedia.org/wiki/Museo_Ferroviario_de_Piri%C3%A1polis",
+"f": "Wikipedia"
+},
+{
+"n": "Rambla de Montevideo",
+"t": "paseo",
+"lat": -34.9,
+"lon": -56.19583,
+"d": "La rambla de Montevideo es una extensa avenida y paseo costero de 22 kilómetros de largo que bordea la costa del Río de la Plata en Montevideo, capital de Uruguay, desde el puerto de Montevideo hasta el arroyo Carrasco.",
+"u": "https://es.wikipedia.org/wiki/Rambla_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Mercado Agrícola de Montevideo",
+"t": "paseo",
+"lat": -34.88694,
+"lon": -56.18333,
+"d": "El Mercado Agrícola de Montevideo es uno de los más grandes mercados agrícolas de Montevideo. Se encuentra ubicado en el barrio Aguada, sobre la calle José Terra.",
+"u": "https://es.wikipedia.org/wiki/Mercado_Agr%C3%ADcola_de_Montevideo",
+"f": "Wikipedia"
+},
+{
+"n": "Puente de La Barra",
+"t": "paseo",
+"lat": -34.91103,
+"lon": -54.87288,
+"d": "El Puente Leonel Viera, popularmente conocido como Puente de La Barra o Puente ondulado, es un puente carretero uruguayo que cruza el arroyo Maldonado, permitiendo de este modo la comunicación entre las ciudades balnearias de El Tesoro y Punta del Este.",
+"u": "https://es.wikipedia.org/wiki/Puente_Leonel_Viera",
+"f": "Wikipedia"
+},
+{
+"n": "Puerto de Punta del Este",
+"t": "paseo",
+"lat": -34.96163,
+"lon": -54.94929,
+"d": "El Puerto de Punta del Este también conocido como Puerto Nuestra Señora de la Candelaria, es un puerto deportivo internacional ubicado en Punta del Este, Maldonado, Uruguay.",
+"u": "https://es.wikipedia.org/wiki/Puerto_de_Punta_del_Este",
+"f": "Wikipedia"
+},
+{
+"n": "Puerto de Piriápolis",
+"t": "paseo",
+"lat": -34.87611,
+"lon": -55.28139,
+"d": "El Puerto de Piriápolis está ubicado sobre las aguas del Río de la Plata, en Piriápolis, departamento de Maldonado, Uruguay. Fue inaugurado en 1916. El puerto permite el ingreso de veleros, pesqueros artesanales y hasta ferry.",
+"u": "https://es.wikipedia.org/wiki/Puerto_de_Piri%C3%A1polis",
+"f": "Wikipedia"
+},
+{
+"n": "Puerto del Buceo",
+"t": "paseo",
+"lat": -34.90904,
+"lon": -56.13071,
+"d": "El puerto del Buceo es una pequeña ensenada o bahía en la costa del Río de la Plata en Montevideo que actualmente sirve como puerto deportivo para embarcaciones recreativas y de pesca artesanal. Se ubica en un extremo del barrio del Buceo, próximo a Pocitos.",
+"u": "https://es.wikipedia.org/wiki/Puerto_del_Buceo",
+"f": "Wikipedia"
+}
+]
+}

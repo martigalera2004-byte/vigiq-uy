@@ -16,7 +16,7 @@ def con_version(m):
     return f'{m[1]}="{m[2]}?v={huella}"'
 
 
-ahora = re.sub(r'(src|href)="((?:js|css|vendor/leaflet)/[^"?]+\.(?:js|css))(?:\?v=\w+)?"', con_version, antes)
+ahora = re.sub(r'(src|href)="((?:js|css|vendor/leaflet|vendor/maplibre)/[^"?]+\.(?:js|css))(?:\?v=\w+)?"', con_version, antes)
 if "--comprobar" in sys.argv:
     sys.exit("Falta ejecutar herramientas/poner_version.py" if ahora != antes else 0)
 pagina.write_text(ahora)

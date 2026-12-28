@@ -11,7 +11,13 @@ Mapa de Montevideo y de la costa de Maldonado y Rocha para ir a pie. Dice qué z
 
 ## Búsqueda y caminos
 
-Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.json`: ni la posición ni el destino se envían a ningún servidor. El dibujo del mapa sí se descarga de OpenStreetMap. El camino que evita zonas «alarga» los metros según el nivel; por el borde de una zona cuenta la cuarta parte. No es una garantía: no sabe de obras, luz ni gente, y puede unir calles que se cruzan a distinta altura.
+Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.json`: ni la posición ni el destino se envían a ningún servidor. El dibujo del mapa sí se descarga de OpenFreeMap. El camino que evita zonas «alarga» los metros según el nivel; por el borde de una zona cuenta la cuarta parte. No es una garantía: no sabe de obras, luz ni gente, y puede unir calles que se cruzan a distinta altura.
+
+## Sitios para visitar y mapa de fondo
+
+- `data/sitios.json` sale de `herramientas/sitios.csv`, una lista elegida a mano. Las coordenadas son de Wikidata y las descripciones de Wikipedia o Wikiviajes, con enlace. Si no hay descripción, la app lo dice.
+- El fondo es [OpenFreeMap](https://openfreemap.org), sin clave, dibujado con MapLibre GL dentro de Leaflet. Si no carga, se usa OpenStreetMap.
+- El filtro por color oculta zonas y sitios, pero los caminos y los avisos siguen contando todo.
 
 ## Transporte
 
@@ -30,5 +36,6 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 1. `python3 herramientas/construir_datos.py DENUNCIAS.csv BARRIOS.shp LOCALIDADES.shp`
 2. `python3 herramientas/construir_red.py CARPETA_EJES CARPETA_DIRECCIONES`
 3. `python3 herramientas/construir_buses.py PASADAS.csv PARADAS.shp DESTINOS.shp LARGA_DISTANCIA.csv LOCALIDADES.shp FECHA`
+4. `python3 herramientas/construir_sitios.py WIKIDATA.json`
 
-Fuentes: Ministerio del Interior de Uruguay (delitos denunciados), INE (límites, 2011), IDEUy (calles y números), Intendencia de Montevideo y Dirección Nacional de Transporte (horarios de buses), Wikiviajes (lugares, CC BY-SA), OpenStreetMap (mapa de fondo). Usa [Leaflet](https://leafletjs.com) y la letra [Gabarito](https://github.com/naipefoundry/gabarito) (OFL).
+Fuentes: Ministerio del Interior de Uruguay (delitos denunciados), INE (límites, 2011), IDEUy (calles y números), Intendencia de Montevideo y Dirección Nacional de Transporte (horarios de buses), Wikiviajes y Wikipedia (lugares, CC BY-SA), Wikidata (CC0), OpenFreeMap, OpenMapTiles y OpenStreetMap (mapa de fondo). Usa [Leaflet](https://leafletjs.com), [MapLibre GL](https://maplibre.org) y la letra [Gabarito](https://github.com/naipefoundry/gabarito) (OFL).
