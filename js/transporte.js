@@ -5,7 +5,7 @@ const Transporte = (() => {
   const MAX_ANDAR = 1300; // metros en línea recta hasta la parada
   const ANDAR = 1.3 / 78; // minutos por metro en línea recta
   const datos = {}, enCurso = {};
-  const cargar = (n) => (enCurso[n] ||= fetch(`data/buses-${n}.json`)
+  const cargar = (n) => (enCurso[n] ||= fetch(`data/buses-${n}.json`, { cache: 'no-cache' })
     .then((r) => { if (!r.ok) throw new Error('buses ' + r.status); return r.json(); })
     .then((d) => {
       if (n === 'montevideo') for (const l of d.lineas) for (const h of l.h) { let s = 0; h[0] = h[0].map((x) => (s += x)); }

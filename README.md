@@ -21,6 +21,10 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 - **Entre ciudades:** `data/buses-largos.json`, servicios de larga distancia de la Dirección Nacional de Transporte. Cada viaje lleva sus fechas de validez.
 - **Uber y Google Maps** reciben la salida y el destino solo si se toca su botón.
 
+## Antes de publicar
+
+`python3 herramientas/poner_version.py` pone un número de versión a los archivos de la página. Sin eso, un móvil puede mezclar archivos nuevos con otros guardados y fallar.
+
 ## Regenerar los datos
 
 1. `python3 herramientas/construir_datos.py DENUNCIAS.csv BARRIOS.shp LOCALIDADES.shp`

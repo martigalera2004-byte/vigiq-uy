@@ -469,11 +469,11 @@
   function vistaModos() {
     if (!viaje) return vistaCamino();
     const ok = !viaje.fallo, b = buses?.tipo === 'urbano' && buses.lista[0];
-    const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', 'Bus', b ? duracion(b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Taxi', '']];
+    const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', 'Bus', b ? duracion(b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Coche', '']];
     return [
       el('div', { class: 'modos', role: 'group', 'aria-label': 'Cómo ir' }, op.map(([k, n, t]) => el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': `${n} ${t}`, onclick: () => { modo = k; if (k === 'bus' && !buses) calcularBuses(); pintar(); verCamino(); } }, icono(k), el('span', {}, t || n)))),
       el('p', { class: 'salida' }, el('span', {}, 'Desde: ', el('b', {}, viaje.de.nombre)), boton('Cambiar', () => abrirBusca('origen'), '')),
-      ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios())]),
+      ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios()), el('div', { class: 'par' }, maps('driving'))]),
     ];
   }
 

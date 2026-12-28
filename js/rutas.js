@@ -25,7 +25,7 @@ const Rutas = (() => {
     return { region, N, lat, lon, t, off, primero, sig, calles, zonas: d.z, caja };
   }
   function cargar(region) {
-    enCurso[region] ||= fetch(`data/red-${region}.json`)
+    enCurso[region] ||= fetch(`data/red-${region}.json`, { cache: 'no-cache' })
       .then((r) => { if (!r.ok) throw new Error('red ' + r.status); return r.json(); })
       .then((d) => (redes[region] = preparar(region, d)))
       .catch((e) => { delete enCurso[region]; throw e; });
