@@ -692,8 +692,6 @@
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
         filaServicio('bus', 'Bus de Montevideo a Colonia', 'Para salir en barco desde allí', null, () => horariosA('Montevideo', 'Colonia'))),
       nota('No tengo los horarios de los barcos. Para Argentina necesitas el documento de viaje.')];
-    if (panel === 'tren') return [cabecera('tren', 'Tren'), el('p', { class: 'bloque' }, 'Ahora no hay trenes de pasajeros para moverse por Montevideo. El Gobierno estudia uno hasta Canelones. ', enlace('https://www.elobservador.com.uy/nacional/tren-pasajeros-montevideo-y-canelones-los-pasos-que-esta-dando-el-gobierno-y-la-ventaja-que-ofrece-el-ferrocarril-central-n6038262', 'El Observador, 23 mar 2026')),
-      el('div', { class: 'par' }, boton('Ver buses entre ciudades', () => abrirPanel('largos'), 'gordo', 'bus'))];
     if (panel === 'bici') return [cabecera('bici', 'Bici'), notaBici(), el('p', { class: 'bloque' }, 'Si ya tienes una, busca un destino y abre la pestaña de la bici.'), el('div', { class: 'par' }, boton('Buscar destino', () => { abrirBusca('destino'); quiere = 'bici'; }, 'gordo', 'lupa'))];
     const T = Transporte.datos.largos, cab = cabecera('bus', 'Buses entre ciudades', 'Directos, con el horario oficial');
     if (!T) return [cab, el('p', { class: 'bloque' }, 'Cargando los horarios…')];
@@ -716,7 +714,6 @@
       filaServicio('bus', 'Buses entre ciudades', 'Montevideo, costa y resto del país', null, () => abrirPanel('largos')),
       filaServicio('bus', 'Bus por Montevideo', 'Directos, con parada y hora', null, () => { m.close(); if (destino) { modo = 'bus'; panel = null; elegido = null; calcularBuses(); abrirHoja(); pintar(); if (viaje) verCamino(); } else { abrirBusca('destino'); quiere = 'bus'; } }),
       filaServicio('barco', 'Barco', 'A Buenos Aires', null, () => abrirPanel('barco')),
-      filaServicio('tren', 'Tren', 'Ahora no hay de pasajeros', null, () => abrirPanel('tren')),
       filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici')),
       el('h3', {}, 'La app'),
       filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
@@ -1365,6 +1362,11 @@
   }
   $('ubicar').onclick = ubicar;
   $('abrir-ayuda').onclick = () => { $('ayuda').showModal(); $('ayuda').scrollTop = 0; };
+  $('ver-recorrido').onclick = () => {
+    $('ayuda').close(); cerrarFiltro();
+    panel = null; mensaje = ''; ponerHoja(true); pintar();
+    Recorrido.empezar();
+  };
 
   // ---------- arranque ----------
   const leer = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
@@ -1391,6 +1393,8 @@
     cargarRedes();
     pedirCambio();
     pintarRed();
+    // La primera vez, el recorrido; no si se abre desde un aviso o un enlace a algo concreto.
+    if (!Recorrido.visto() && !location.hash) Recorrido.empezar();
     irAviso(location.hash);
     if (avisa.si) mirarAvisos();
   }).catch((e) => {

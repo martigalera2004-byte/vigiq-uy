@@ -73,6 +73,10 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 - El servicio no se publica solo al subir cambios aquí: hay que publicarlo desde la carpeta `avisos/`.
 - «Aviso al llegar a una zona» solo explica cómo preparar la app Atajos del iPhone; la web no puede vigilar la ubicación estando cerrada.
 
+## Recorrido
+
+`js/recorrido.js` enseña la app la primera vez (guarda `recorrido` en el móvil) y se repite desde el botón «?». Si se añade o se quita un botón importante, hay que revisar sus pasos.
+
 ## Si pasa algo
 
 - «Comisaría más cercana» usa `data/comisarias.json`, que crea `herramientas/construir_comisarias.py` con las listas del Ministerio del Interior. Si falta la dirección o el horario, la app lo dice.
