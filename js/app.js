@@ -20,8 +20,8 @@
   // Colores que se quieren ver (vacío = todos). No se guarda, para no abrir la app un día con las rojas ocultas.
   const soloColores = new Set();
   const seVe = (z) => !soloColores.size || soloColores.has(clase(z));
-  let verSitios = true, pintado = '';
-  try { verSitios = localStorage.getItem('sitios') !== 'no'; } catch { /* navegación privada */ }
+  let verSitios = true, verPolicia = true, pintado = '';
+  try { verSitios = localStorage.getItem('sitios') !== 'no'; verPolicia = localStorage.getItem('policia') !== 'no'; } catch { /* navegación privada */ }
   const dibujo = L.layerGroup();
 
   // ---------- utilidades ----------
@@ -679,7 +679,7 @@
     if (p === 'avisos') mirarAvisos();
     abrirHoja(); pintar();
   }
-  const cabecera = (ic, t, s) => el('div', { class: 'cabecera' }, el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('div', {}, el('h2', {}, t), s && el('p', { class: 'menor' }, s)), el('button', { type: 'button', 'aria-label': 'Cerrar', onclick: () => { panel = null; pintar(); } }, icono('cerrar')));
+  const cabecera = (ic, t, s, cerrar) => el('div', { class: 'cabecera' }, el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('div', {}, el('h2', {}, t), s && el('p', { class: 'menor' }, s)), el('button', { type: 'button', 'aria-label': 'Cerrar', onclick: cerrar || (() => { panel = null; pintar(); }) }, icono('cerrar')));
   const horariosA = (o, d) => { largo = null; abrirPanel('largos'); Transporte.cargar('largos').then(() => { largo = { o: Transporte.lugar(o), d: Transporte.lugar(d), fecha: Transporte.ahora().fecha }; pintar(); }).catch(() => {}); };
   function vistaPanel() {
     if (panel === 'sinred') return vistaSinRed();
@@ -710,7 +710,7 @@
     $('menu-cuerpo').replaceChildren(
       el('h3', {}, 'Si pasa algo'),
       filaServicio('policia', 'Comisaría más cercana', 'Cómo ir y teléfono', null, abrirComisaria),
-      filaServicio('escudo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
+      filaServicio('a-robo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
       el('h3', {}, 'Pide tus servicios fiables'), ...servicios(),
       el('h3', {}, 'Otros transportes'),
       filaServicio('bus', 'Buses entre ciudades', 'Montevideo, costa y resto del país', null, () => abrirPanel('largos')),
@@ -781,14 +781,28 @@
   let comisarias = null;
   const tel = (t) => 'tel:+598' + t.replace(/\D/g, '').replace(/^0(?=9)/, ''), verTel = (t) => t.replace(/^(\d{4})(\d{4})$/, '$1 $2');
   const llamar = (t, texto, clase = 'gordo claro') => el('a', { class: clase, href: t === '911' ? 'tel:911' : tel(t) }, texto);
-  async function pedirComisarias() {
-    try { comisarias ||= await fetch('data/comisarias.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('comisarías ' + r.status); return r.json(); }); } catch (e) { console.warn(e); mensaje = 'No se ha podido cargar la lista de comisarías. En una emergencia, llama al 911.'; }
+  async function pedirComisarias(callado) {
+    try { comisarias ||= await fetch('data/comisarias.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('comisarías ' + r.status); return r.json(); }); } catch (e) { console.warn(e); if (!callado) mensaje = 'No se ha podido cargar la lista de comisarías. En una emergencia, llama al 911.'; }
     if (panel === 'comisaria') pintar();
+    colocarSitios();
   }
   function abrirComisaria() {
     if (guia) { guia = null; soltarPantalla(); }
     ubicar(); siguiendo = false; // pide la ubicación con el mismo toque
     abrirPanel('comisaria'); pedirComisarias();
+  }
+  function datosComisaria(c, d, i) {
+    const n = nivel(zonaEn(c.lat, c.lon));
+    return [el('p', {}, [c.sin ? 'Dirección: sin datos' : c.d || 'En el mapa', c.sin || d == null ? null : `a ${metros(d)}`, c.h ? 'abierta 24 horas' : 'horario: sin datos'].filter(Boolean).join(' · ')),
+      c.sin && el('p', { class: 'menor' }, 'Está en el pueblo, pero no sé en qué calle. Llama antes de ir.'), c.x && el('p', { class: 'menor' }, c.x),
+      !c.sin && n >= 2 && el('p', { class: 'cerca' }, el('i', { n }), `Zona con aviso: ${NOMBRE[n].toLowerCase()}. ${n === 3 ? 'Ve en taxi hasta la puerta.' : momento === 'noche' ? 'De noche, mejor en taxi.' : 'Ve atento.'}`),
+      el('div', { class: 'par' }, !c.sin && boton('Cómo ir', () => irA({ nombre: c.n, lat: c.lat, lon: c.lon, parada: true }), i ? 'gordo claro' : 'gordo'), llamar(c.t, `Llamar al ${verTel(c.t)}`))];
+  }
+  // Al tocar una comisaría en el mapa.
+  function vistaPuesto() {
+    const c = elegido.puesto;
+    return [cabecera('policia', c.n, 'Comisaría de policía', quitarElegido), el('div', { class: 'bloque comisaria' }, datosComisaria(c)),
+      el('p', { class: 'menor bloque' }, 'Teléfono y dirección: ', enlace(comisarias.fuentes[c.f], 'Ministerio del Interior'), `, consultado el ${fecha(comisarias.consultado)}. Situación: OpenStreetMap y Wikidata. Pueden cambiar.`)];
   }
   function vistaComisaria() {
     const cab = cabecera('policia', 'Comisaría más cercana'), sos = el('div', { class: 'par' }, llamar('911', 'Emergencia: llamar al 911', 'gordo'));
@@ -797,14 +811,7 @@
     let l = posicion && lista(posicion.lat, posicion.lon);
     const lejos = l && l[0].d > 1e5, aqui = l && !lejos;
     if (!aqui) { const m = mapa.getCenter(); l = lista(m.lat, m.lng); }
-    const ficha = ({ c, d }, i) => {
-      const z = zonaEn(c.lat, c.lon), n = nivel(z);
-      return el('div', { class: 'bloque comisaria' }, el('h3', {}, c.n),
-        el('p', {}, [c.sin ? 'Dirección: sin datos' : c.d || 'En el mapa', c.sin ? null : `a ${metros(d)}`, c.h ? 'abierta 24 horas' : 'horario: sin datos'].filter(Boolean).join(' · ')),
-        c.sin && el('p', { class: 'menor' }, 'Está en el pueblo, pero no sé en qué calle. Llama antes de ir.'), c.x && el('p', { class: 'menor' }, c.x),
-        !c.sin && n >= 2 && el('p', { class: 'cerca' }, el('i', { n }), `Zona con aviso: ${NOMBRE[n].toLowerCase()}. ${n === 3 ? 'Ve en taxi hasta la puerta.' : momento === 'noche' ? 'De noche, mejor en taxi.' : 'Ve atento.'}`),
-        el('div', { class: 'par' }, !c.sin && boton('Cómo ir', () => irA({ nombre: c.n, lat: c.lat, lon: c.lon, parada: true }), i ? 'gordo claro' : 'gordo'), llamar(c.t, `Llamar al ${verTel(c.t)}`)));
-    };
+    const ficha = ({ c, d }, i) => el('div', { class: 'bloque comisaria' }, el('h3', {}, c.n), datosComisaria(c, d, i));
     return [cab, sos,
       el('p', { class: 'bloque' }, aqui ? 'Las más cercanas a donde estás, en línea recta:' : lejos ? 'Ahora no estás cerca de ninguna comisaría de Uruguay. Estas son las del centro del mapa:' : 'Aún no sé dónde estás. Estas son las más cercanas al centro del mapa:'),
       ...l.slice(0, verTodos ? 8 : 3).map(ficha), !verTodos && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
@@ -817,7 +824,7 @@
   }
   function vistaRobo() {
     const paso = (t, ...h) => el('li', {}, el('b', {}, t), ...h);
-    return [cabecera('escudo', 'Me han robado', 'Qué hacer, por orden'),
+    return [cabecera('a-robo', 'Me han robado', 'Qué hacer, por orden'),
       el('div', { class: 'par' }, llamar('911', 'Llamar al 911', 'gordo'), boton('Comisaría más cercana', abrirComisaria, 'gordo claro', 'policia')),
       el('ol', { class: 'bloque pasos-robo' },
         paso('Ponte a salvo.', el('p', {}, 'No persigas a nadie. Entra en un sitio con gente. Si hay peligro o alguien herido, llama al 911.')),
@@ -1050,6 +1057,7 @@
     else if (panel) v = vistaPanel();
     else if (elegido?.aviso) v = vistaAviso();
     else if (elegido?.sitio) v = vistaSitio();
+    else if (elegido?.puesto) v = vistaPuesto();
     else if (elegido) v = vistaZona();
     else if (destino) v = vistaDestino();
     else if (posicion) v = vistaAqui();
@@ -1211,17 +1219,33 @@
   // Solo se dibujan los que caben sin pisarse; los más conocidos van primero en la lista.
   function colocarSitios() {
     capaSitios.clearLayers();
-    if (!verSitios || guia || mapa.getZoom() < 7) return;
+    if (guia || mapa.getZoom() < 7) return;
     const zoom = mapa.getZoom(), puestos = [...vigentes(), destino].filter(Boolean).map((a) => mapa.project([a.lat, a.lon], zoom));
-    for (const s of sitios) {
-      const p = mapa.project([s.lat, s.lon], zoom);
-      if (soloColores.size && !(s.zona && soloColores.has(clase(s.zona)))) continue;
-      if (puestos.some((q) => Math.abs(q.x - p.x) < 38 && Math.abs(q.y - p.y) < 38)) continue;
-      puestos.push(p);
-      s.marca ||= L.marker([s.lat, s.lon], { pane: 'sitios', title: s.n, alt: `${TIPOS[s.t]}: ${s.n}`, icon: L.divIcon({ className: 'sitio', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${s.t}"/></svg>` }) })
-        .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { sitio: s, lat: s.lat, lon: s.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); });
-      capaSitios.addLayer(s.marca);
-    }
+    const comisariasYa = () => {
+      // Las comisarías sin dirección conocida no se dibujan: el punto sería inventado. De cerca salen todas, aunque se pisen con algo.
+      if (verPolicia && comisarias) for (const c of comisarias.lista) {
+        const p = mapa.project([c.lat, c.lon], zoom);
+        if (c.sin || (zoom < 14 && puestos.some((q) => Math.abs(q.x - p.x) < 30 && Math.abs(q.y - p.y) < 30))) continue;
+        puestos.push(p);
+        c.marca ||= L.marker([c.lat, c.lon], { pane: 'sitios', title: 'Comisaría: ' + c.n, alt: 'Comisaría: ' + c.n, icon: L.divIcon({ className: 'sitio policia', iconSize: [38, 38], html: '<svg class="i" aria-hidden="true"><use href="#i-policia"/></svg>' }) })
+          .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { puesto: c, lat: c.lat, lon: c.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); });
+        capaSitios.addLayer(c.marca);
+      }
+    };
+    const sitiosYa = () => {
+      if (!verSitios) return;
+      for (const s of sitios) {
+        const p = mapa.project([s.lat, s.lon], zoom);
+        if (soloColores.size && !(s.zona && soloColores.has(clase(s.zona)))) continue;
+        if (puestos.some((q) => Math.abs(q.x - p.x) < 38 && Math.abs(q.y - p.y) < 38)) continue;
+        puestos.push(p);
+        s.marca ||= L.marker([s.lat, s.lon], { pane: 'sitios', title: s.n, alt: `${TIPOS[s.t]}: ${s.n}`, icon: L.divIcon({ className: 'sitio', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${s.t}"/></svg>` }) })
+          .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { sitio: s, lat: s.lat, lon: s.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); });
+        capaSitios.addLayer(s.marca);
+      }
+    };
+    // De lejos mandan los sitios y las comisarías ocupan los huecos; de cerca, al revés.
+    if (zoom < 13) { sitiosYa(); comisariasYa(); } else { comisariasYa(); sitiosYa(); }
   }
   mapa.on('zoomend', colocarSitios);
   function botonSitios() { $('ver-sitios').setAttribute('aria-pressed', String(verSitios)); $('ver-sitios').setAttribute('aria-label', verSitios ? 'Ocultar sitios para visitar' : 'Mostrar sitios para visitar'); }
@@ -1243,7 +1267,13 @@
       el('b', { class: 'otro-filtro' }, 'Ver solo los avisos'),
       el('div', { class: 'colores avisos' }, CLASES.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(soloClases.has(k)), onclick: () => { soloClases.has(k) ? soloClases.delete(k) : soloClases.add(k); filtrar(); } }, dibujoAviso(k), t))),
       m > 0 && boton('Ver todos los avisos', () => { soloClases.clear(); filtrar(); }, 'enlace') || '',
-      el('p', { class: 'menor' }, 'Los caminos y los pitidos siguen contando todo.'));
+      el('p', { class: 'menor' }, 'Los caminos y los pitidos siguen contando todo.'),
+      el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: verPolicia, onchange: (e) => {
+        verPolicia = e.target.checked;
+        try { localStorage.setItem('policia', verPolicia ? 'si' : 'no'); } catch { /* navegación privada */ }
+        if (!verPolicia && elegido?.puesto) { elegido = null; pintar(); }
+        colocarSitios();
+      } }), 'Mostrar las comisarías'));
     $('abrir-filtro').classList.toggle('puesto', n + m > 0);
     $('solo').hidden = !(n + m) || abierto;
     $('solo').replaceChildren(el('span', {}, 'Solo ' + lista([...COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]), ...CLASES.filter(([k]) => soloClases.has(k)).map((x) => x[1].toLowerCase())])), icono('cerrar'));
@@ -1355,7 +1385,7 @@
     momento = sol = segunHora();
     for (const x of sitios) x.zona = zonaEn(x.lat, x.lon);
     capa = L.geoJSON(g, { style: estilo, interactive: false }).addTo(mapa);
-    pintarAvisos();
+    pintarAvisos(); pedirComisarias(true);
     ponerMomento(momento);
     if (!posicion && !destino) encuadrar(VISTAS.Montevideo);
     cargarRedes();

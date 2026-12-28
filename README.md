@@ -77,3 +77,4 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 
 - «Comisaría más cercana» usa `data/comisarias.json`, que crea `herramientas/construir_comisarias.py` con las listas del Ministerio del Interior. Si falta la dirección o el horario, la app lo dice.
 - «Me han robado» es una guía fija en `js/app.js` (`vistaRobo`), con sus fuentes. Se abre directamente con `#robo`, y la lista de comisarías con `#comisaria`.
+- Las comisarías salen también en el mapa (se ocultan en el filtro). Las marcadas con `sin` no se dibujan, porque no se sabe dónde están.
