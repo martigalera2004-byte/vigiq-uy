@@ -72,3 +72,8 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 - Las claves de firma se crean solas la primera vez y se quedan en el almacén privado de Netlify. No hay secretos en el código.
 - El servicio no se publica solo al subir cambios aquí: hay que publicarlo desde la carpeta `avisos/`.
 - «Aviso al llegar a una zona» solo explica cómo preparar la app Atajos del iPhone; la web no puede vigilar la ubicación estando cerrada.
+
+## Si pasa algo
+
+- «Comisaría más cercana» usa `data/comisarias.json`, que crea `herramientas/construir_comisarias.py` con las listas del Ministerio del Interior. Si falta la dirección o el horario, la app lo dice.
+- «Me han robado» es una guía fija en `js/app.js` (`vistaRobo`), con sus fuentes. Se abre directamente con `#robo`, y la lista de comisarías con `#comisaria`.

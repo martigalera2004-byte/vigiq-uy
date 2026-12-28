@@ -667,6 +667,8 @@
     if (panel === 'sinred') return vistaSinRed();
     if (panel === 'avisos') return vistaAvisos();
     if (panel === 'atajos') return vistaAtajos();
+    if (panel === 'comisaria') return vistaComisaria();
+    if (panel === 'robo') return vistaRobo();
     if (panel === 'noticias') return vistaNoticias();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
@@ -688,6 +690,9 @@
   $('abrir-menu').onclick = () => {
     const m = $('menu');
     $('menu-cuerpo').replaceChildren(
+      el('h3', {}, 'Si pasa algo'),
+      filaServicio('policia', 'Comisaría más cercana', 'Cómo ir y teléfono', null, abrirComisaria),
+      filaServicio('escudo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
       el('h3', {}, 'Pide tus servicios fiables'), ...servicios(),
       el('h3', {}, 'Otros transportes'),
       filaServicio('bus', 'Buses entre ciudades', 'Montevideo, costa y resto del país', null, () => abrirPanel('largos')),
@@ -753,6 +758,69 @@
   $('sinred').onclick = () => { mensaje = ''; abrirPanel('sinred'); };
   addEventListener('offline', pintarRed);
   addEventListener('online', () => { pintarRed(); if (!fondo) ponerFondo(momento); pedirCambio(); });
+
+  // ---------- si pasa algo: comisaría más cercana y guía de robo ----------
+  let comisarias = null;
+  const tel = (t) => 'tel:+598' + t.replace(/\D/g, '').replace(/^0(?=9)/, ''), verTel = (t) => t.replace(/^(\d{4})(\d{4})$/, '$1 $2');
+  const llamar = (t, texto, clase = 'gordo claro') => el('a', { class: clase, href: t === '911' ? 'tel:911' : tel(t) }, texto);
+  async function pedirComisarias() {
+    try { comisarias ||= await fetch('data/comisarias.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('comisarías ' + r.status); return r.json(); }); } catch (e) { console.warn(e); mensaje = 'No se ha podido cargar la lista de comisarías. En una emergencia, llama al 911.'; }
+    if (panel === 'comisaria') pintar();
+  }
+  function abrirComisaria() {
+    if (guia) { guia = null; soltarPantalla(); }
+    ubicar(); siguiendo = false; // pide la ubicación con el mismo toque
+    abrirPanel('comisaria'); pedirComisarias();
+  }
+  function vistaComisaria() {
+    const cab = cabecera('policia', 'Comisaría más cercana'), sos = el('div', { class: 'par' }, llamar('911', 'Emergencia: llamar al 911', 'gordo'));
+    if (!comisarias) return [cab, sos, el('p', { class: 'bloque' }, 'Cargando la lista…')];
+    const lista = (la, lo) => comisarias.lista.map((c) => ({ c, d: Rutas.metrosEntre([la, lo], [c.lat, c.lon]) })).sort((a, b) => a.d - b.d);
+    let l = posicion && lista(posicion.lat, posicion.lon);
+    const lejos = l && l[0].d > 1e5, aqui = l && !lejos;
+    if (!aqui) { const m = mapa.getCenter(); l = lista(m.lat, m.lng); }
+    const ficha = ({ c, d }, i) => {
+      const z = zonaEn(c.lat, c.lon), n = nivel(z);
+      return el('div', { class: 'bloque comisaria' }, el('h3', {}, c.n),
+        el('p', {}, [c.sin ? 'Dirección: sin datos' : c.d || 'En el mapa', c.sin ? null : `a ${metros(d)}`, c.h ? 'abierta 24 horas' : 'horario: sin datos'].filter(Boolean).join(' · ')),
+        c.sin && el('p', { class: 'menor' }, 'Está en el pueblo, pero no sé en qué calle. Llama antes de ir.'), c.x && el('p', { class: 'menor' }, c.x),
+        !c.sin && n >= 2 && el('p', { class: 'cerca' }, el('i', { n }), `Zona con aviso: ${NOMBRE[n].toLowerCase()}. ${n === 3 ? 'Ve en taxi hasta la puerta.' : momento === 'noche' ? 'De noche, mejor en taxi.' : 'Ve atento.'}`),
+        el('div', { class: 'par' }, !c.sin && boton('Cómo ir', () => irA({ nombre: c.n, lat: c.lat, lon: c.lon, parada: true }), i ? 'gordo claro' : 'gordo'), llamar(c.t, `Llamar al ${verTel(c.t)}`)));
+    };
+    return [cab, sos,
+      el('p', { class: 'bloque' }, aqui ? 'Las más cercanas a donde estás, en línea recta:' : lejos ? 'Ahora no estás cerca de ninguna comisaría de Uruguay. Estas son las del centro del mapa:' : 'Aún no sé dónde estás. Estas son las más cercanas al centro del mapa:'),
+      ...l.slice(0, verTodos ? 8 : 3).map(ficha), !verTodos && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
+      el('p', { class: 'menor bloque' }, `Datos del Ministerio del Interior, consultados el ${fecha(comisarias.consultado)}: `, enlace(comisarias.fuentes.m, 'Montevideo'), ', ', enlace(comisarias.fuentes.d, 'Maldonado'), ', ', enlace(comisarias.fuentes.t, 'Rocha'), '. La situación en el mapa es de OpenStreetMap y Wikidata. Pueden cambiar.')];
+  }
+  function compartirGuia() {
+    const url = location.origin + location.pathname + '#robo';
+    if (navigator.share) navigator.share({ title: 'Me han robado: qué hacer en Uruguay', url }).catch(() => {});
+    else copiar(url, () => { mensaje = 'Enlace copiado.'; pintar(); });
+  }
+  function vistaRobo() {
+    const paso = (t, ...h) => el('li', {}, el('b', {}, t), ...h);
+    return [cabecera('escudo', 'Me han robado', 'Qué hacer, por orden'),
+      el('div', { class: 'par' }, llamar('911', 'Llamar al 911', 'gordo'), boton('Comisaría más cercana', abrirComisaria, 'gordo claro', 'policia')),
+      el('ol', { class: 'bloque pasos-robo' },
+        paso('Ponte a salvo.', el('p', {}, 'No persigas a nadie. Entra en un sitio con gente. Si hay peligro o alguien herido, llama al 911.')),
+        paso('Bloquea el móvil desde otro.', el('p', {}, el('b', {}, 'iPhone: '), 'entra en ', enlace('https://www.icloud.com/find', 'iCloud.com/find'), ', elige el iPhone y toca «Marcar como perdido». No te pide código de verificación.'),
+          el('p', {}, 'No lo quites de Buscar ni dejes tu teléfono en el mensaje. ', enlace('https://support.apple.com/es-es/120837', 'Guía de Apple')),
+          el('p', {}, el('b', {}, 'Android: '), enlace('https://android.com/lock', 'android.com/lock'), ', con tu número de teléfono, si lo tenías activado.')),
+        paso('Llama a tu operador.', el('p', {}, 'Pide que bloqueen la línea y también el móvil, con su número IMEI.')),
+        paso('Bloquea las tarjetas.', el('p', {}, 'Desde la app del banco en otro móvil, o por teléfono.')),
+        paso('Pon la denuncia.', el('p', {}, 'Ve a una comisaría con tu pasaporte, si lo tienes, y pide una copia: el seguro te la puede pedir.'),
+          el('p', {}, 'También hay ', enlace('https://denuncia.minterior.gub.uy/', 'denuncia por internet'), ', pero no sé si acepta pasaportes extranjeros.'),
+          el('p', {}, 'Atención al turista de la policía: ', el('a', { href: 'tel:08008226' }, '0800 8226'), ', según la ', enlace('https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Seguridad-y-otros-aspectos.aspx', 'Embajada de España'), '.')),
+        paso('¿También el pasaporte?', el('p', {}, 'Avisa a tu consulado. El de España tiene un teléfono de urgencias, las 24 horas: ', el('a', { href: tel('094526613') }, '094 526 613'), '. ', enlace('https://www.exteriores.gob.es/Consulados/montevideo/es/Consulado/Paginas/Horario%2C-Localizacion-y-Contacto.aspx', 'Consulado'))),
+        paso('No te fíes de los mensajes.', el('p', {}, 'Apple nunca te escribe para decir que ha encontrado tu móvil. No des códigos ni contraseñas, y no vayas a buscarlo tú.'))),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Déjalo hecho antes de salir'), el('ul', { class: 'pasos-icono' },
+        el('li', {}, 'Comprueba que tienes activados «Buscar mi iPhone» y «Protección en caso de robo».'),
+        el('li', {}, 'Marca *#06# y apunta el IMEI en papel, con los teléfonos de tu operador y de tu banco.'),
+        el('li', {}, 'Comprueba que recuerdas la contraseña de tu cuenta de Apple.'),
+        el('li', {}, 'Envía esta guía a quien viaje contigo. Si te roban el móvil, no la tendrás a mano.'))),
+      el('div', { class: 'par' }, boton('Enviar esta guía', compartirGuia, 'gordo claro')),
+      el('p', { class: 'menor bloque' }, 'Fuentes consultadas el 28 dic 2026.')];
+  }
 
   // ---------- avisos con la app cerrada ----------
   // El móvil da su dirección de avisos y las zonas elegidas al servicio de la carpeta avisos/, que mira las noticias y avisa.
@@ -868,8 +936,10 @@
       el('p', { class: 'menor bloque' }, 'El círculo no sigue la forma exacta del barrio, y a veces el iPhone avisa tarde o no avisa. Es una ayuda: mira el mapa antes de salir.')];
   }
 
-  // Abrir la app desde un aviso: «#noticias» o «#noticia=enlace».
+  // Abrir la app desde un aviso o un enlace: «#noticias», «#noticia=enlace», «#robo» o «#comisaria».
   function irAviso(hash) {
+    const directo = { '#robo': 'robo', '#comisaria': 'comisaria' }[hash];
+    if (directo && !guia) { history.replaceState(null, '', location.pathname + location.search); abrirPanel(directo); if (directo === 'comisaria') pedirComisarias(); return; }
     const m = /#noticia(?:s|=(.+))$/.exec(hash || '');
     if (!m) return;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
