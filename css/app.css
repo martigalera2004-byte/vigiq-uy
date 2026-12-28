@@ -247,7 +247,7 @@ dialog p{margin:12px 0}
 .gota{position:relative;display:inline-grid;place-items:center;flex:none;width:28px;height:28px;color:#fff;--gota:#7a2fd0;--borde:#fff}
 .gota::before{content:"";position:absolute;inset:0;border-radius:50% 50% 50% 4px;rotate:-45deg;background:var(--gota);border:2px solid var(--borde);box-shadow:0 2px 6px #0005}
 .gota .i{position:relative;width:17px;height:17px;stroke-width:2.4}
-.gota[data-k=disparos]{--gota:#17122c}.gota[data-k=queja],.gota[data-k=otro]{--gota:#fff;--borde:#7a2fd0;color:#7a2fd0}
+.gota[data-k=robo] .i{translate:0 -1px}.gota[data-k=disparos]{--gota:#17122c}.gota[data-k=queja],.gota[data-k=otro]{--gota:#fff;--borde:#7a2fd0;color:#7a2fd0}
 .que-es{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px;margin-bottom:5px}.que-es .gota{width:22px;height:22px}.que-es .gota .i{width:13px;height:13px}
 .que-es.grande{font-size:18px}.que-es.grande .gota{width:32px;height:32px}.que-es.grande .gota .i{width:19px;height:19px}
 .colores.avisos{grid-template-columns:repeat(2,minmax(0,1fr))}.colores.avisos button{justify-content:flex-start;padding:4px 10px;text-align:left;line-height:1.15}.otro-filtro{display:block;margin-top:16px}
