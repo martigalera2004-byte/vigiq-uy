@@ -140,7 +140,7 @@
     });
   }
   mapa.on('dragstart', () => { siguiendo = false; });
-  mapa.on('click', (e) => { if (guia) return; panel = null; verTodos = false; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; abrirHoja(); pintar(); });
+  mapa.on('click', (e) => { if (guia) return; if (panel === 'nueva') return ponerPunto(e.latlng.lat, e.latlng.lng); panel = null; verTodos = false; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; abrirHoja(); pintar(); });
   dibujo.addTo(mapa);
 
   const estilo = (z) => {
@@ -153,6 +153,8 @@
     const h = $('hoja').getBoundingClientRect(), ancho = innerWidth >= 800;
     mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [34, document.querySelector('.mandos').getBoundingClientRect().bottom + 4], paddingBottomRight: ancho ? [40, 40] : [34, h.height + 78] });
   }
+  mapa.createPane('yo').style.zIndex = 640; // tu punto azul, siempre por encima de los demás dibujos
+  mapa.getPane('yo').style.pointerEvents = 'none';
   const pin = (lat, lon, c) => L.marker([lat, lon], { icon: L.divIcon({ className: c, iconSize: [36, 36], iconAnchor: c === 'meta' ? [18, 34] : [18, 18] }), interactive: false, keyboard: false });
 
   const marcas = L.layerGroup().addTo(mapa);
@@ -461,7 +463,7 @@
     if (porLargo) { modo = 'pie'; porLargo = false; }
     // Una caminata de más de 40 minutos se abre en el bus, salvo que se haya elegido otra cosa.
     if (viaje?.fallo === 'lejos' && modo === 'pie') modo = 'bus';
-    else if (viaje && !viaje.fallo && modo === 'pie' && !elegidoModo && !guia && minutos(actual().metros) > ANDAR_MAX) { modo = 'bus'; porLargo = true; }
+    else if (viaje && !viaje.fallo && modo === 'pie' && !elegidoModo && !guia && (minutos(actual().metros) > ANDAR_MAX || (destino.casa && momento === 'noche'))) { modo = 'bus'; porLargo = true; }
     calcularBuses();
   }
   function calcularCamino() {
@@ -572,22 +574,25 @@
     const sitio = sitioDe(destino);
     return [
       el('div', { class: 'cartel', n: c },
+        destino.casa && el('p', { class: 'donde' }, momento === 'noche' ? 'Volver a tu estancia, de noche' : 'Volver a tu estancia'),
         el('p', { class: 'donde' }, esZona || !z ? NOMBRE[c] : `${mayus(nombreEn(z, destino.lat, destino.lon))}: ${NOMBRE[c].toLowerCase()}`),
         el('h2', {}, destino.nombre), el('p', { class: 'que' }, recomienda(z)),
         el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar destino', onclick: quitarDestino }, icono('cerrar'))),
       graves(z),
       sitio && tiraFotos(sitio, true),
+      destino.casa && momento === 'noche' && volverEnCoche(),
       ...vistaModos(),
+      destino.casa && nota('Si tocas Uber o Google Maps, reciben la dirección de tu estancia.'),
       sitio && entradas(sitio),
       bloque('Precauciones', precauciones(z, peor)),
       sitio?.d && bloque('Qué es', [el('p', {}, sitio.d + ' ', enlace(sitio.u, sitio.f))]),
       pasos(), z && noticiasDe(z), z && porque(z),
-      modo === 'pie' && viaje && !viaje.fallo && el('div', { class: 'par fija' }, boton('Empezar a caminar', empezar, 'gordo', 'aqui')),
+      modo === 'pie' && viaje && !viaje.fallo && (destino.casa && momento === 'noche' ? el('div', { class: 'par' }, boton('Empezar a caminar', empezar, 'gordo claro', 'aqui')) : el('div', { class: 'par fija' }, boton('Empezar a caminar', empezar, 'gordo', 'aqui'))),
     ];
   }
   function irA(l) {
     modo = quiere || 'pie'; elegidoModo = !!quiere; porLargo = false; quiere = null; panel = null; cual = 0; verTodos = false;
-    destino = { nombre: l.nombre, lat: l.lat, lon: l.lon };
+    destino = { nombre: l.nombre, lat: l.lat, lon: l.lon, casa: !!l.casa };
     ponerTierra(tierraDe(l.lat, l.lon));
     elegido = null; mensaje = ''; guia = null; siguiendo = false;
     if (!l.parada) recordar(l);
@@ -731,11 +736,14 @@
     if (href) return el('a', { class: 'fila', href, ...(href.startsWith('tel:') ? {} : { target: '_blank', rel: 'noopener' }) }, h);
     return onclick ? el('button', { type: 'button', class: 'fila', onclick }, h) : el('div', { class: 'fila apagada' }, h);
   }
-  function servicios() {
+  function uberA() {
     const p = new URLSearchParams({ action: 'setPickup' }), de = origen || posicion;
     if (de && regionDe(de)) { p.set('pickup[latitude]', de.lat); p.set('pickup[longitude]', de.lon); if (origen) p.set('pickup[nickname]', origen.nombre); } else p.set('pickup', 'my_location');
     if (destino) { p.set('dropoff[latitude]', destino.lat); p.set('dropoff[longitude]', destino.lon); p.set('dropoff[nickname]', destino.nombre); }
-    const uber = 'https://m.uber.com/ul/?' + p, conDestino = destino ? `Se abre con el destino puesto: ${destino.nombre}` : 'Abre la app';
+    return 'https://m.uber.com/ul/?' + p;
+  }
+  function servicios() {
+    const uber = uberA(), conDestino = destino ? `Se abre con el destino puesto: ${destino.nombre}` : 'Abre la app';
     if (enMallorca()) return [
       filaServicio('coche', 'Taxi en Palma: 971 401 414', 'Taxis Palma Radio, por teléfono', 'tel:+34971401414'),
       filaServicio('coche', 'Taxis Palma', 'Su app, para pedirlo sin llamar', 'https://apps.apple.com/es/app/taxis-palma/id1225613772'),
@@ -970,6 +978,7 @@
     const primero = !cercanos || cercanos.cat !== cat || delMapa;
     if (panel !== 'locales') { $('menu').close(); elegido = null; }
     panel = 'locales'; mensaje = ''; siguiendo = false; verTodos = false;
+    vigilar(); // para ver tu punto y medir desde ti
     const ref = referencia(delMapa);
     cercanos = { cat, ref, l: null };
     abrirHoja(); pintar();
@@ -980,6 +989,15 @@
       if (primero && !delMapa && cercanos.l.length) encuadrar([ref.p, ...cercanos.l.slice(0, 8).map(({ x }) => [x.lat, x.lon])], 16);
     }).catch((e) => { console.warn(e); mensaje = 'No se ha podido cargar la lista. Comprueba la conexión.'; pintar(); });
   }
+  // Tocar otra vez el botón, o la X: se quita la lista y el mapa vuelve a ti.
+  function cerrarLocales() {
+    const volver = posicion && (cercanos?.ref.yo || elegido?.local) && tierraDe(posicion.lat, posicion.lon) === tierra;
+    panel = null; cercanos = null; elegido = null; mensaje = '';
+    if (volver) { siguiendo = true; encuadrar([[posicion.lat, posicion.lon]], 16); }
+    pintar(); colocarLocales();
+  }
+  // Acerca el mapa a un sitio sin perder de vista tu punto, si está a mano.
+  const verConmigo = (lat, lon) => encuadrar([[lat, lon], ...(posicion && Rutas.metrosEntre([posicion.lat, posicion.lon], [lat, lon]) < 3000 ? [[posicion.lat, posicion.lon]] : [])], 17);
   function colocarLocales() {
     capaLocales.clearLayers(); colocarParadas();
     if (!cercanos?.l || guia || destino || !(panel === 'locales' || elegido?.local)) return;
@@ -997,11 +1015,11 @@
   function abrirLocal(x) { panel = null; mensaje = ''; elegido = { local: x, lat: x.lat, lon: x.lon }; siguiendo = false; abrirHoja(); pintar(); colocarLocales(); }
   function vistaLocales() {
     const [, titulo, ic] = CATS[cercanos.cat], { ref, l } = cercanos, v = l && (verTodos ? l : l.slice(0, 10));
-    const cab = cabecera(ic, titulo, ref.yo ? 'De más cerca a más lejos de ti' : 'De más cerca a más lejos del centro del mapa', () => { panel = null; cercanos = null; pintar(); colocarLocales(); });
+    const cab = cabecera(ic, titulo, ref.yo ? 'De más cerca a más lejos de ti' : 'De más cerca a más lejos del centro del mapa', cerrarLocales);
     const otraZona = el('button', { type: 'button', class: 'gordo claro', id: 'en-esta-zona', hidden: true, onclick: () => verLocales(cercanos.cat, true) }, 'Buscar en esta zona del mapa');
     if (!l) return [cab, el('p', { class: 'bloque' }, 'Buscando…')];
     return [cab, el('div', { class: 'par' }, otraZona),
-      l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = clase(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); encuadrar([[x.lat, x.lon]], 17); } },
+      l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = clase(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); verConmigo(x.lat, x.lon); } },
         el('span', { class: 'ficho', n: n === 'sd' ? 'yo' : n }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${metros(d)}`].filter(Boolean).join(' · ')), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); }) : el('p', { class: 'bloque' }, 'No tengo ninguno aquí.'),
       l.length > v.length && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
       nota('No sé si están abiertos ahora: ábrelos y mira el horario en Google Maps. Datos de ', enlace('https://overturemaps.org', 'Overture Maps'), `, versión del ${fecha(locales[tierra].version)}. Alguno puede haber cerrado.`)];
@@ -1017,8 +1035,130 @@
       nota('Google Maps recibe el nombre del sitio si lo abres. Datos: Overture Maps.')];
   }
   // Chips debajo del buscador, solo en la pantalla principal.
-  $('chips').replaceChildren(el('button', { type: 'button', class: 'pregunta', onclick: () => Chat.abrir() }, icono('chat'), 'Preguntar'), ...CATS.map(([, t, ic], i) => el('button', { type: 'button', onclick: () => verLocales(i) }, icono(ic), t)));
-  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && panel !== 'locales')); [...$('chips').children].slice(1).forEach((b, i) => b.setAttribute('aria-pressed', String(panel === 'locales' && cercanos?.cat === i))); }
+  $('chips').replaceChildren(el('button', { type: 'button', class: 'pregunta', onclick: () => Chat.abrir() }, icono('chat'), 'Preguntar'), ...CATS.map(([, t, ic], i) => el('button', { type: 'button', onclick: () => (esteLocal(i) ? cerrarLocales() : verLocales(i)) }, icono(ic), t)));
+  const esteLocal = (i) => cercanos?.cat === i && (panel === 'locales' || !!elegido?.local);
+  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && panel !== 'locales')); [...$('chips').children].slice(1).forEach((b, i) => b.setAttribute('aria-pressed', String(esteLocal(i)))); }
+
+  // ---------- mi estancia ----------
+  let nueva = null, traer = false; // nueva: {punto, dir, nombre, otro, vieja}
+  const capaEstancias = L.layerGroup().addTo(mapa);
+  let casasPintadas = '';
+  function colocarEstancias() {
+    const p = panel === 'nueva' && nueva?.punto, l = p ? [{ ...p, borrador: true }] : Estancia.oculta ? [] : Estancia.lista.filter((e) => !(destino?.casa && destino.lat === e.lat && destino.lon === e.lon));
+    const ahora = JSON.stringify(l);
+    if (ahora === casasPintadas) return;
+    casasPintadas = ahora; capaEstancias.clearLayers();
+    for (const e of l) {
+      const m = L.marker([e.lat, e.lon], { title: e.nombre || 'Aquí', alt: e.nombre || 'Aquí', interactive: !e.borrador, keyboard: !e.borrador, zIndexOffset: 700, icon: L.divIcon({ className: 'casa-pin', iconSize: [40, 40], html: '<svg class="i" aria-hidden="true"><use href="#i-casa"/></svg>' }) }).addTo(capaEstancias);
+      if (!e.borrador) m.on('click', () => { if (!guia && panel !== 'nueva') abrirEstancia(e); });
+    }
+  }
+  const candado = (t = 'Solo se guarda en este móvil.') => el('p', { class: 'candado' }, icono('candado'), t);
+  const dondeCae = (e) => TIERRAS[tierraDe(e.lat, e.lon)]?.nombre || 'Fuera del mapa';
+  function abrirEstancia(e) { panel = null; mensaje = ''; siguiendo = false; elegido = { estancia: e, lat: e.lat, lon: e.lon }; abrirHoja(); pintar(); }
+  function volverA(e) {
+    if (guia) { guia = null; soltarPantalla(); }
+    origen = null; cuando = null; quiere = null;
+    irA({ nombre: e.nombre, lat: e.lat, lon: e.lon, parada: true, casa: true });
+    if (!posicion) ubicar();
+  }
+  // El botón de la casa: con una sola estancia donde estás, vuelve directamente.
+  $('casa').onclick = () => {
+    const k = dondeEstoy(), aqui = Estancia.lista.filter((e) => tierraDe(e.lat, e.lon) === k);
+    if (!Estancia.lista.length) nuevaEstancia(); else if (aqui.length === 1) volverA(aqui[0]); else abrirPanel('mios');
+  };
+  function nuevaEstancia(vieja) {
+    const enCasa = enMallorca() === (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Madrid');
+    const nombre = vieja?.nombre || (enCasa && !Estancia.lista.some((e) => e.nombre === 'Casa') ? 'Casa' : 'Hotel');
+    nueva = { vieja, nombre, otro: !['Casa', 'Hotel'].includes(nombre), punto: vieja && { lat: vieja.lat, lon: vieja.lon }, dir: vieja?.dir || '' };
+    if (destino) quitarDestino();
+    abrirPanel('nueva');
+    if (vieja) encuadrar([[vieja.lat, vieja.lon]], 17);
+  }
+  function ponerPunto(lat, lon, dir) {
+    if (!tierraDe(lat, lon)) { mensaje = 'Ese punto queda fuera de Uruguay y de Mallorca.'; return pintar(); }
+    const z = zonaEn(lat, lon);
+    nueva.punto = { lat, lon }; nueva.dir = dir || (z ? `Punto en el mapa, ${z.properties.nombre}` : 'Punto en el mapa'); mensaje = '';
+    pintar();
+  }
+  function vistaNueva() {
+    const n = nueva, otra = Object.keys(TIERRAS).find((k) => k !== tierra), cerrar = () => { panel = n.vieja || Estancia.lista.length ? 'mios' : null; nueva = null; mensaje = ''; pintar(); };
+    const llamar = (t, otro) => el('button', { type: 'button', 'aria-pressed': String(otro ? n.otro : !n.otro && n.nombre === t), onclick: () => { n.otro = !!otro; n.nombre = otro ? '' : t; pintar(); if (otro) $('nombre-estancia').focus(); } }, t);
+    return [cabecera('casa', n.vieja ? 'Cambiar la estancia' : 'Mi estancia', 'Para volver siempre con un toque', cerrar),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Dónde está'),
+        el('div', { class: 'punta', style: 'display:block' }, el('button', { type: 'button', id: 'buscar-estancia', style: 'width:100%', onclick: () => abrirBusca('estancia') }, icono('lupa'), el('span', {}, n.dir || 'Buscar calle y número'))),
+        el('p', { class: 'menor', style: 'margin:8px 2px 0' }, n.punto ? 'Mira la casa en el mapa. Si no es ahí, toca el punto bueno.' : `O toca el punto en el mapa. Si no sale tu hotel, pon su calle y número. Ahora buscas en ${pais().nombre}.`),
+        el('div', { class: 'saltos elige', style: 'margin-top:8px' }, posicion && boton('Es donde estoy ahora', () => { ponerPunto(posicion.lat, posicion.lon); encuadrar([[posicion.lat, posicion.lon]], 17); if (posicion.precision > 100) { mensaje = `Tu ubicación puede fallar unos ${metros(posicion.precision)}. Comprueba el punto en el mapa.`; pintar(); } }, ''),
+          !n.punto && boton(`Buscar en ${TIERRAS[otra].nombre}`, () => { ponerTierra(otra); encuadrar(Object.values(pais().vistas)[0]); pintar(); }, ''))),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Cómo la llamas'), el('div', { class: 'saltos elige', role: 'group', 'aria-label': 'Nombre' }, llamar('Casa'), llamar('Hotel'), llamar('Otro nombre', true)),
+        n.otro && el('input', { class: 'caja-texto', id: 'nombre-estancia', type: 'text', maxLength: 40, autocomplete: 'off', placeholder: 'Escribe el nombre', value: n.nombre, 'aria-label': 'Nombre de la estancia', oninput: (e) => { n.nombre = e.target.value; } })),
+      candado(),
+      el('div', { class: 'par fija' }, boton('Guardar', () => {
+        if (!n.punto) { mensaje = 'Falta decir dónde está: busca la calle o toca el mapa.'; $('contenido').scrollTop = 0; return pintar(); }
+        if (!n.nombre.trim()) { mensaje = 'Falta el nombre.'; $('contenido').scrollTop = 0; return pintar(); }
+        const r = Estancia.poner({ ...n.punto, nombre: n.nombre, dir: n.dir }, n.vieja);
+        if (!r) { mensaje = `Puedes guardar hasta ${Estancia.MAX}. Quita alguna antes.`; return pintar(); }
+        nueva = null; abrirPanel('mios');
+        mensaje = r.guardada ? 'Guardada. Para volver, toca la casa en el mapa.' : 'Este navegador no deja guardar datos (¿navegación privada?). Se perderá al cerrar la app.';
+        pintar();
+      }, 'gordo', 'casa'))];
+  }
+  function vistaEstancia() {
+    const e = elegido.estancia, z = zonaEn(e.lat, e.lon);
+    return [cartel(clase(z), z ? `${mayus(nombreEn(z, e.lat, e.lon))}: ${NOMBRE[clase(z)].toLowerCase()}` : 'Sin datos de la zona', e.nombre, recomienda(z), quitarElegido),
+      el('div', { class: 'par' }, boton('Volver aquí', () => volverA(e), 'gordo', 'casa'), boton('Cambiarla', () => nuevaEstancia(e), 'gordo claro'),
+        boton('Quitarla', () => { Estancia.quitar(e); elegido = null; abrirPanel('mios'); mensaje = `«${e.nombre}» ya no está guardada.`; pintar(); }, 'gordo claro rojo')),
+      !Estancia.oculta && e.dir && nota(e.dir), candado()];
+  }
+  function vistaMios() {
+    const l = Estancia.lista;
+    return [cabecera('casa', 'Mi estancia', 'Todo está solo en este móvil', () => { panel = null; traer = false; pintar(); }),
+      l.length ? l.map((e) => el('button', { type: 'button', class: 'fila', onclick: () => { abrirEstancia(e); encuadrar([[e.lat, e.lon]], 16); } }, el('span', { class: 'ficho', n: 'yo' }, icono('casa')), el('span', {}, el('b', {}, e.nombre), el('span', { class: 'menor' }, dondeCae(e))))) : el('p', { class: 'bloque' }, 'Aún no has puesto ninguna. Guarda tu casa o tu hotel para volver con un toque.'),
+      el('div', { class: 'par' }, boton(l.length ? 'Añadir otra' : 'Poner mi estancia', () => nuevaEstancia(), l.length ? 'gordo claro' : 'gordo', 'casa')),
+      l.length > 0 && el('label', { class: 'casilla', style: 'margin-top:10px' }, el('input', { type: 'checkbox', checked: Estancia.oculta, onchange: (e) => { Estancia.ocultar(e.target.checked); pintar(); } }), 'Ocultarla en el mapa, para hacer capturas'),
+      Estancia.oculta && l.length > 0 && el('p', { class: 'menor' }, 'Si pides el camino de vuelta, el mapa sí enseña dónde acaba.'),
+      !instalada && nota('Esto es la web. Si usas la app desde el icono del móvil, ponla allí: el iPhone guarda los datos de cada una por separado.'),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Pasar a otro móvil'),
+        l.length > 0 && el('p', { style: 'margin-top:0' }, 'La app crea un código y lo envías tú. Lleva dentro la dirección: mándalo solo a quien quieras.'),
+        el('div', { class: 'par', style: 'margin-top:6px' }, l.length > 0 && boton('Enviar el código', enviarCodigo, 'gordo claro', 'enviar'),
+          traer ? [el('input', { class: 'caja-texto', id: 'codigo-estancia', type: 'text', autocomplete: 'off', placeholder: 'Pega aquí el código', 'aria-label': 'Código del otro móvil' }), boton('Añadir a este móvil', traerCodigo)]
+            : boton('Tengo un código', () => { traer = true; pintar(); $('codigo-estancia').focus(); }, 'gordo claro'))),
+      el('div', { class: 'par' }, boton('Borrar todos mis datos', () => abrirPanel('borrar'), 'gordo claro rojo'))];
+  }
+  async function enviarCodigo() {
+    const text = `Abre Vigía, menú, «Mi estancia», «Tengo un código» y pega este mensaje entero:\n${Estancia.codigo()}`;
+    try {
+      if (navigator.share) return await navigator.share({ text });
+      await navigator.clipboard.writeText(text); mensaje = 'Código copiado. Pégalo en un mensaje.';
+    } catch (e) { if (e.name === 'AbortError') return; console.warn(e.name); mensaje = 'No se ha podido enviar el código. Prueba otra vez.'; }
+    $('contenido').scrollTop = 0; pintar();
+  }
+  function traerCodigo() {
+    const n = Estancia.traer($('codigo-estancia').value);
+    mensaje = n === null ? 'Ese código no vale. Copia el mensaje entero y pégalo otra vez.' : n ? `Añadida${n > 1 ? 's' : ''}: ${n}. Ya puedes borrar el mensaje.` : 'Ya lo tenías todo en este móvil.';
+    if (n !== null) traer = false;
+    $('contenido').scrollTop = 0; pintar();
+  }
+  const vistaBorrar = () => [cabecera('candado', 'Borrar todos mis datos', 'De este móvil. No se puede deshacer'),
+    el('p', { class: 'bloque' }, 'Se borran tus estancias, tus búsquedas, tus ajustes y los avisos en el móvil. El mapa guardado sin conexión se queda: no dice nada de ti.'),
+    el('div', { class: 'par' }, boton('Sí, borrar todo', borrarTodo, 'gordo claro rojo'), boton('No, dejarlo como está', () => { panel = null; pintar(); }))];
+  async function borrarTodo() {
+    avisa.si = false; Estancia.borrarTodo();
+    try {
+      const s = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+      // Si no hay conexión, el servicio de avisos olvida este móvil al primer aviso que no llegue.
+      if (s) { const e = s.endpoint; await s.unsubscribe(); await Promise.race([servicio({ que: 'borrar', e }), new Promise((ok) => setTimeout(ok, 4000))]); }
+    } catch (e) { console.warn(e); }
+    Estancia.borrarTodo();
+    location.replace(location.pathname);
+  }
+  // De noche, lo primero para volver es que te lleven.
+  function volverEnCoche() {
+    const de = posicion ? [posicion.lat, posicion.lon] : pais().centro, cerca = Rutas.metrosEntre(de, pais().centro) < 12000, fuera = { class: 'gordo claro', target: '_blank', rel: 'noopener' };
+    return el('div', { class: 'par' }, el('a', { ...fuera, class: 'gordo', href: uberA() }, icono('coche'), 'Pedir Uber hasta aquí'),
+      enMallorca() ? (cerca ? el('a', { class: 'gordo claro', href: 'tel:+34971401414' }, icono('coche'), 'Llamar a un taxi de Palma') : el('a', { ...fuera, href: 'https://www.tib.org/es/web/ctm/taxi' }, icono('coche'), 'Teléfonos de taxi de cada pueblo'))
+        : cerca && el('a', { ...fuera, href: 'https://apps.apple.com/uy/app/id1524856142' }, icono('coche'), 'Pedir un taxi (app Taxi 141)'));
+  }
 
   // ---------- paneles del menú ----------
   function abrirPanel(p) {
@@ -1040,6 +1180,9 @@
     if (panel === 'noticias') return vistaNoticias();
     if (panel === 'paradas') return vistaCercanas();
     if (panel === 'locales') return vistaLocales();
+    if (panel === 'mios') return vistaMios();
+    if (panel === 'nueva') return vistaNueva();
+    if (panel === 'borrar') return vistaBorrar();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
         filaServicio('bus', 'Bus de Montevideo a Colonia', 'Para salir en barco desde allí', null, () => horariosA('Montevideo', 'Colonia'))),
@@ -1060,6 +1203,7 @@
     const enTransporte = () => { m.close(); if (destino) { modo = 'bus'; elegidoModo = true; porLargo = false; panel = null; elegido = null; calcularBuses(); abrirHoja(); pintar(); if (viaje) verCamino(); } else { abrirBusca('destino'); quiere = 'bus'; } };
     $('menu-cuerpo').replaceChildren(
       filaServicio('chat', 'Preguntar', 'Cómo llegar, dónde comer, qué ver…', null, () => { m.close(); Chat.abrir(); }),
+      filaServicio('casa', 'Mi estancia', Estancia.lista.length ? 'Volver, cambiarla u ocultarla' : 'Pon tu casa o tu hotel, para volver con un toque', null, () => abrirPanel('mios')),
       el('h3', {}, 'Si pasa algo'),
       filaServicio('policia', 'Comisaría más cercana', 'Cómo ir y teléfono', null, abrirComisaria),
       filaServicio('a-robo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
@@ -1080,7 +1224,8 @@
       filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
       filaServicio('campana', 'Avisos en el móvil', 'Cuando salga una noticia en tus zonas', null, () => abrirPanel('avisos')),
       filaServicio('atajo', 'Aviso al llegar a una zona', 'Con la app cerrada, usando Atajos', null, () => abrirPanel('atajos')),
-      filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')));
+      filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')),
+      filaServicio('cerrar', 'Borrar todos mis datos', 'Lo que la app guarda en este móvil', null, () => abrirPanel('borrar')));
     m.showModal(); m.scrollTop = 0;
   };
   $('cerrar-menu').onclick = () => $('menu').close();
@@ -1421,6 +1566,7 @@
     else if (elegido?.puesto) v = vistaPuesto();
     else if (elegido?.parada) v = vistaParada();
     else if (elegido?.local) v = vistaLocal();
+    else if (elegido?.estancia) v = vistaEstancia();
     else if (elegido) v = vistaZona();
     else if (destino) v = vistaDestino();
     else if (posicion) v = vistaAqui();
@@ -1432,7 +1578,7 @@
     for (const d of c.querySelectorAll('details')) d.open = abiertos.has(d.querySelector('summary').textContent);
     c.scrollTop = alto;
     $('busca-texto').textContent = destino ? destino.nombre : '¿A dónde vas?';
-    dibujar(); pintarChips();
+    dibujar(); pintarChips(); colocarEstancias();
     if (capaLocales.getLayers().length && !(panel === 'locales' || elegido?.local) || destino) capaLocales.clearLayers();
     const ahora = `${!!guia}|${destino?.lat}|${destino?.lon}`;
     if (ahora !== pintado) { pintado = ahora; colocarSitios(); }
@@ -1513,6 +1659,7 @@
     return Rutas.buscar(t, { lugares: suyos, redes: pais().redes, ref, zonas: zonas.filter((z) => z.tierra === tierra).map((z) => ({ nombre: z.properties.nombre, detalle: '', lat: z.centro[0], lon: z.centro[1] })) });
   }
   function elegir(r) {
+    if (eligiendo === 'estancia') { cerrarBusca(); ponerPunto(r.lat, r.lon, [r.nombre, r.detalle].filter(Boolean).join(', ')); encuadrar([[r.lat, r.lon]], 17); return; }
     if (eligiendo.startsWith('largo')) { const k = eligiendo.slice(-1); cerrarBusca(); largo = { ...largo, [k]: r.i, ['nota' + k]: r.nota || '' }; verTodos = false; pintar(); return; }
     const para = eligiendo; cerrarBusca(); para === 'origen' ? salirDe(r) : irA(r); }
   function listar() {
@@ -1538,8 +1685,8 @@
     l.replaceChildren(...(atajo ? [atajo] : []), ...resultados.map((r) => fila(r)), ...((resultados.length || atajo) && !faltan ? [] : [el('p', { class: 'menor', style: 'margin:18px 6px' }, faltan ? 'Cargando el callejero…' : 'No encuentro nada con ese nombre. Prueba solo con la calle, o toca el punto en el mapa.')]));
   }
   function abrirBusca(para) {
-    eligiendo = para; if (!para.startsWith('largo')) panel = null;
-    q.value = ''; q.placeholder = { origen: '¿Desde dónde sales?', 'largo-o': '¿De dónde sale el bus?', 'largo-d': '¿A dónde va el bus?' }[para] || '¿A dónde vas?';
+    eligiendo = para; if (!para.startsWith('largo') && para !== 'estancia') panel = null;
+    q.value = ''; q.placeholder = { estancia: 'Calle y número', origen: '¿Desde dónde sales?', 'largo-o': '¿De dónde sale el bus?', 'largo-d': '¿A dónde va el bus?' }[para] || '¿A dónde vas?';
     $('buscador').hidden = false;
     listar(); q.focus();
     cargarRedes(); cargarLocales().then(() => { if (!$('buscador').hidden && q.value) listar(); }).catch((e) => console.warn(e));
@@ -1707,25 +1854,27 @@
   function llega(p) {
     const primera = !posicion, { latitude: lat, longitude: lon, accuracy: precision } = p.coords;
     posicion = { lat, lon, precision };
-    if (primera) { if (!destino) ponerTierra(tierraDe(lat, lon)); pintarTierra(); }
+    if (primera) { if (!destino && panel !== 'locales' && panel !== 'nueva') ponerTierra(tierraDe(lat, lon)); pintarTierra(); }
     mensaje = '';
     const ll = [lat, lon];
     if (!marca) {
       circulo = L.circle(ll, { radius: precision, color: '#1f6fd6', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(mapa);
-      marca = L.marker(ll, { icon: L.divIcon({ className: 'yo', iconSize: [30, 30], html: '<b></b>' }), interactive: false, keyboard: false, zIndexOffset: 500 }).addTo(mapa);
+      marca = L.marker(ll, { icon: L.divIcon({ className: 'yo', iconSize: [30, 30], html: '<b></b>' }), interactive: false, keyboard: false, pane: 'yo' }).addTo(mapa);
     } else { marca.setLatLng(ll); circulo.setLatLng(ll).setRadius(precision); }
     $('ubicar').classList.remove('busca-gps');
     if (destino && !origen && !guia && (!viaje || viaje.fallo)) { calcular(); pintar(); verCamino(); }
     else if (siguiendo) encuadrar([ll], primera ? 16 : mapa.getZoom());
     if (guia && (!viaje || viaje.fallo)) calcular();
     avanzar(); decirZona();
-    if (guia || (!elegido && !destino)) pintar();
+    if (primera && panel === 'locales' && tierraDe(lat, lon) === tierra) verLocales(cercanos.cat);
+    if (guia || (!elegido && !destino && panel !== 'nueva' && panel !== 'mios')) pintar(); // sin repintar lo que se está escribiendo
   }
   function falla(e) {
     $('ubicar').classList.remove('busca-gps');
     if (e.code === 1) { navigator.geolocation.clearWatch(vigilando); vigilando = null; }
     if (e.code !== 1 && posicion) return; // un corte breve de GPS no borra la última posición
     if (guia && !posicion) { guia = null; soltarPantalla(); }
+    if (panel === 'locales') return; // la lista sirve igual, medida desde el centro del mapa
     mensaje = e.code === 1
       ? 'No tengo permiso para ver tu ubicación. En el iPhone: Ajustes, Privacidad y seguridad, Localización, Sitios web de Safari.'
       : 'No consigo tu ubicación. Sal a un lugar abierto y prueba otra vez.';
@@ -1736,10 +1885,12 @@
     if (!('geolocation' in navigator)) { mensaje = 'Este navegador no permite usar la ubicación.'; return pintar(); }
     elegido = null; panel = null; siguiendo = !destino || !!guia;
     if (posicion) { siguiendo = true; if (!destino) ponerTierra(tierraDe(posicion.lat, posicion.lon)); pintar(); encuadrar([[posicion.lat, posicion.lon]], Math.max(mapa.getZoom(), 16)); }
-    if (vigilando === null) {
-      if (!posicion) $('ubicar').classList.add('busca-gps');
-      vigilando = navigator.geolocation.watchPosition(llega, falla, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
-    }
+    vigilar();
+  }
+  function vigilar() {
+    if (vigilando !== null || !('geolocation' in navigator)) return;
+    if (!posicion) $('ubicar').classList.add('busca-gps');
+    vigilando = navigator.geolocation.watchPosition(llega, falla, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   }
   $('ubicar').onclick = ubicar;
   $('abrir-ayuda').onclick = () => { $('ayuda').showModal(); $('ayuda').scrollTop = 0; };
@@ -1774,7 +1925,8 @@
     const l = buscarSitios(t), r = l[0];
     return r && { nombre: [r.nombre, r.detalle].filter(Boolean).join(', '), corto: r.nombre, lat: r.lat, lon: r.lon, zona: r.tipo === 'zona' ? zonas.find((z) => z.tierra === tierra && z.properties.nombre === r.nombre) : null, otros: [...new Set(l.slice(1, 5).map((x) => [x.nombre, x.detalle].filter(Boolean).join(', ')))] };
   }
-  const noEsta = (t) => ({ error: `No encuentro «${t}» en ${pais().nombre}. No tengo datos.` });
+  // La estancia no se cuenta al chat: se queda en el móvil.
+  const noEsta = (t) => /^(a )?(mi |tu |su )?(estancia|hotel|casa|alojamiento|apartamento)$/.test(Rutas.normal(t)) ? { error: 'La app no comparte con el chat dónde se aloja la persona. Dile que toque el botón de la casa, en el mapa, para volver a su estancia.' } : ({ error: `No encuentro «${t}» en ${pais().nombre}. No tengo datos.` });
   function resumenZona(z) {
     const p = z.properties;
     return {

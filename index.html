@@ -15,10 +15,12 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=2e22701938">
+<link rel="stylesheet" href="css/app.css?v=3a8db823fc">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.500L12 4.500l8 7M6 10v9.500h12V10M10 19.500v-5h4v5"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v8.500H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
   <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -92,6 +94,7 @@
 <section class="hoja" id="hoja" aria-label="Información">
   <div class="flota">
     <a class="sos" href="tel:911" aria-label="Llamar al 911, emergencias en Uruguay">911</a>
+    <button type="button" id="casa" aria-label="Mi estancia"><svg class="i"><use href="#i-casa"/></svg></button>
     <button type="button" id="ubicar" aria-label="Dónde estoy"><svg class="i"><use href="#i-aqui"/></svg></button>
   </div>
   <button type="button" class="asa" id="asa" aria-label="Encoger o ampliar el panel" aria-expanded="true"></button>
@@ -161,6 +164,7 @@
     <li><span class="sitio"><svg class="i" aria-hidden="true"><use href="#i-playa"/></svg></span><span><b>Sitio para visitar.</b> Playas, museos, parques y más.</span></li>
   </ul>
   <p><b>Al caminar.</b> Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
+  <p><b>Mi estancia.</b> Toca el botón de la casa para guardar tu casa o tu hotel, y luego para volver con un toque. De noche te propone primero Uber o taxi. Puedes ocultarla en el mapa para hacer capturas. Solo se guarda en este móvil.</p>
   <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. La pantalla se oscurece poco a poco desde el atardecer hasta que es de noche del todo, y se aclara desde el alba hasta que sale el sol. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
   <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. La estrella muestra u oculta los sitios. Las tres rayas de al lado filtran las zonas por color y los avisos por tipo. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
   <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos; los de borde a rayas están dibujados a mano. En Mallorca solo tienen color los barrios de los que hablan las fuentes: el resto es «sin datos».</p>
@@ -185,7 +189,8 @@
 <script src="js/transporte.js?v=13741abfd7"></script>
 <script src="js/viajes.js?v=9ae6507e67"></script>
 <script src="js/recorrido.js?v=cc3132438e"></script>
+<script src="js/estancia.js?v=fc0ceb3815"></script>
 <script src="js/chat.js?v=dfa01ee104"></script>
-<script src="js/app.js?v=26627f21f4"></script>
+<script src="js/app.js?v=1180c760c0"></script>
 </body>
 </html>
