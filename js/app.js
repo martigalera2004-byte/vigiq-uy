@@ -1069,7 +1069,7 @@
       filaServicio('zona', `Ir a ${TIERRAS[otra].nombre}`, `Ahora ves ${pais().nombre}`, null, () => { m.close(); viajarA(otra); abrirHoja(); }),
       filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
       filaServicio('campana', 'Avisos en el móvil', 'Cuando salga una noticia en tus zonas', null, () => abrirPanel('avisos')),
-      filaServicio('atajo', 'Aviso al llegar a una zona', 'Con la app Atajos del iPhone', null, () => abrirPanel('atajos')),
+      filaServicio('atajo', 'Aviso al llegar a una zona', 'Con la app cerrada, usando Atajos', null, () => abrirPanel('atajos')),
       filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')));
     m.showModal(); m.scrollTop = 0;
   };
@@ -1307,7 +1307,7 @@
       el('div', { class: 'bloque' }, el('h3', {}, 'Cómo se hace'), el('ol', { class: 'pasos-icono' },
         el('li', {}, 'Abre ', el('b', {}, 'Atajos'), ' y toca ', el('b', {}, 'Automatización'), '. Si ya tienes alguna, toca +.'), el('li', {}, 'Elige ', el('b', {}, 'Llegar'), '.'),
         el('li', {}, 'En la ubicación, busca la de la lista de abajo. Mira que caiga en su sitio y arrastra el círculo azul hasta el tamaño que pone.'), el('li', {}, 'Si pone horario, elige ese intervalo de tiempo.'),
-        el('li', {}, 'Elige ', el('b', {}, 'Ejecutar inmediatamente'), ' (o apaga «Solicitar confirmación») y toca Siguiente.'), el('li', {}, 'Añade la acción ', el('b', {}, 'Mostrar notificación'), ', pega el texto y guarda.')),
+        el('li', {}, 'Elige ', el('b', {}, 'Ejecutar inmediatamente'), ' (o apaga «Solicitar confirmación») y toca Siguiente.'), el('li', {}, 'Añade la acción ', el('b', {}, 'Mostrar notificación'), ', y pega el texto.'), el('li', {}, 'Si quieres que vibre, busca también la acción ', el('b', {}, 'Vibrar dispositivo'), ' y añádela. Pruébala con el móvil bloqueado antes de fiarte.')),
         el('p', { class: 'menor' }, 'Los nombres pueden cambiar un poco según tu versión de iOS. ', enlace('https://support.apple.com/es-es/guide/shortcuts/apdfbdbd7123/ios', 'Guía de Apple'))),
       el('div', { class: 'bloque' }, el('h3', {}, posicion ? 'Zonas con aviso, por cercanía' : 'Zonas con aviso, desde ' + pais().deCentro), v.map(ficha), l.length > v.length && boton(`Ver las ${l.length}`, () => { verTodos = true; pintar(); }, 'enlace')),
       el('p', { class: 'menor bloque' }, 'El círculo no sigue la forma exacta del barrio, y a veces el iPhone avisa tarde o no avisa. Es una ayuda: mira el mapa antes de salir.')];
