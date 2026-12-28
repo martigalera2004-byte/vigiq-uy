@@ -292,12 +292,12 @@
   function escena() {
     const d = el('div', { class: 'escena' });
     // Dibujo fijo, sin datos de fuera.
-    d.innerHTML = `<svg viewBox="0 0 360 172" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
+    d.innerHTML = `<svg viewBox="0 0 360 96" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
         <radialGradient id="v-cono" gradientUnits="userSpaceOnUse" cx="280" cy="138" r="122"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></radialGradient>
         <mask id="v-forma"><path d="M280 138L214.2 47.4A112 112 0 0 1 345.8 47.4z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></mask>
         <radialGradient id="v-sombra"><stop offset="0" stop-color="#1a1060" stop-opacity=".45"/><stop offset="1" stop-color="#1a1060" stop-opacity="0"/></radialGradient></defs>
-      <g class="cono"><path d="M170 10h220v140H170z" fill="url(#v-cono)" mask="url(#v-forma)"/></g>
-      <circle cx="280" cy="145" r="24" fill="url(#v-sombra)"/><circle cx="280" cy="138" r="17" fill="#fff"/><circle cx="280" cy="138" r="10.500" class="punto-v"/></svg>`;
+      <g transform="translate(142 -1) scale(.56)"><g class="cono"><path d="M170 10h220v140H170z" fill="url(#v-cono)" mask="url(#v-forma)"/></g>
+      <circle cx="280" cy="145" r="24" fill="url(#v-sombra)"/><circle cx="280" cy="138" r="17" fill="#fff"/><circle cx="280" cy="138" r="10.500" class="punto-v"/></g></svg>`;
     d.append(el('div', {}, el('h2', {}, 'Mira por dónde vas'), el('p', {}, 'Busca un sitio y te digo si conviene rodear algo.')));
     return d;
   }
