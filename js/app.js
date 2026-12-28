@@ -135,7 +135,7 @@
   // Deja libre lo que tapan el buscador y la hoja.
   function encuadrar(puntos, zoom = 17) {
     const h = $('hoja').getBoundingClientRect(), ancho = innerWidth >= 800;
-    mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [34, 118], paddingBottomRight: ancho ? [40, 40] : [34, h.height + 78] });
+    mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [34, document.querySelector('.mandos').getBoundingClientRect().bottom + 4], paddingBottomRight: ancho ? [40, 40] : [34, h.height + 78] });
   }
   const pin = (lat, lon, c) => L.marker([lat, lon], { icon: L.divIcon({ className: c, iconSize: [36, 36], iconAnchor: c === 'meta' ? [18, 34] : [18, 18] }), interactive: false, keyboard: false });
 
@@ -851,7 +851,7 @@
   mapa.createPane('paradas').style.zIndex = 580;
   function colocarParadas() {
     capaParadas.clearLayers();
-    if (!Viajes.datos || !enMallorca() || guia || mapa.getZoom() < 15.5) return;
+    if (!Viajes.datos || !enMallorca() || guia || panel === 'locales' || elegido?.local || mapa.getZoom() < 15.5) return;
     const b = mapa.getBounds().pad(0.1);
     for (const p of Viajes.datos.paradas) {
       if (!p.rutas.length || !b.contains([p.lat, p.lon])) continue;
@@ -909,6 +909,76 @@
       !verTodos && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace')];
   }
 
+  // ---------- restaurantes, súper, farmacias… ----------
+  const CATS = [['comer', 'Restaurantes', 'plato'], ['cafe', 'Cafés', 'cafe'], ['bar', 'Bares', 'copa'], ['super', 'Súper', 'carro'], ['farmacia', 'Farmacias', 'cruz'], ['dinero', 'Bancos y cajeros', 'billete'], ['gasolina', 'Gasolineras', 'gasolina'], ['hospital', 'Hospitales y clínicas', 'hospital']];
+  const locales = {}, pidiendoLocales = {};
+  let cercanos = null; // {cat, ref, l, mas}
+  const capaLocales = L.layerGroup().addTo(mapa);
+  function cargarLocales(k = tierra) {
+    return (pidiendoLocales[k] ||= leer(`data/locales-${k}.json`).then((d) => (locales[k] = { version: d.version, l: d.l.map(([c, n, la, lo, t, tel]) => ({ c, n, lat: la / 1e5, lon: lo / 1e5, tipo: d.tipos[t] || '', tel, k: Rutas.normal(n) })) }))
+      .catch((e) => { delete pidiendoLocales[k]; throw e; }));
+  }
+  // Desde dónde se mide: donde estás, si estás en esta tierra y el mapa te enseña; si no, el centro de lo que se ve.
+  function referencia(delMapa) {
+    const alto = $('hoja').offsetHeight, c = innerWidth >= 800 ? mapa.getCenter() : mapa.containerPointToLatLng([innerWidth / 2, (150 + innerHeight - alto) / 2]);
+    if (!delMapa && posicion && tierraDe(posicion.lat, posicion.lon) === tierra) return { p: [posicion.lat, posicion.lon], yo: true };
+    return { p: [c.lat, c.lng] };
+  }
+  const losMasCerca = (cat, p, max) => locales[tierra].l.filter((x) => x.c === cat).map((x) => ({ x, d: Rutas.metrosEntre(p, [x.lat, x.lon]) })).sort((a, b) => a.d - b.d).slice(0, max);
+  function verLocales(cat, delMapa) {
+    const primero = !cercanos || cercanos.cat !== cat || delMapa;
+    if (panel !== 'locales') { $('menu').close(); elegido = null; }
+    panel = 'locales'; mensaje = ''; siguiendo = false; verTodos = false;
+    const ref = referencia(delMapa);
+    cercanos = { cat, ref, l: null };
+    abrirHoja(); pintar();
+    cargarLocales().then(() => {
+      if (panel !== 'locales' || cercanos?.cat !== cat) return;
+      cercanos.l = losMasCerca(cat, ref.p, 40);
+      pintar(); colocarLocales();
+      if (primero && !delMapa && cercanos.l.length) encuadrar([ref.p, ...cercanos.l.slice(0, 8).map(({ x }) => [x.lat, x.lon])], 16);
+    }).catch((e) => { console.warn(e); mensaje = 'No se ha podido cargar la lista. Comprueba la conexión.'; pintar(); });
+  }
+  function colocarLocales() {
+    capaLocales.clearLayers(); colocarParadas();
+    if (!cercanos?.l || guia || destino || !(panel === 'locales' || elegido?.local)) return;
+    const zoom = mapa.getZoom(), puestos = [];
+    for (const { x } of cercanos.l) {
+      const p = mapa.project([x.lat, x.lon], zoom);
+      if (puestos.some((q) => Math.abs(q.x - p.x) < 26 && Math.abs(q.y - p.y) < 26)) continue;
+      puestos.push(p);
+      L.marker([x.lat, x.lon], { title: x.n, alt: x.n, zIndexOffset: 300, icon: L.divIcon({ className: 'local', iconSize: [36, 36], html: `<svg class="i" aria-hidden="true"><use href="#i-${CATS[x.c][2]}"/></svg>` }) })
+        .on('click', () => abrirLocal(x)).addTo(capaLocales);
+    }
+  }
+  mapa.on('zoomend', colocarLocales);
+  mapa.on('moveend', () => { const b = $('en-esta-zona'); if (b && cercanos) b.hidden = Rutas.metrosEntre(cercanos.ref.p, referencia(true).p) < 350; });
+  function abrirLocal(x) { panel = null; mensaje = ''; elegido = { local: x, lat: x.lat, lon: x.lon }; siguiendo = false; abrirHoja(); pintar(); colocarLocales(); }
+  function vistaLocales() {
+    const [, titulo, ic] = CATS[cercanos.cat], { ref, l } = cercanos, v = l && (verTodos ? l : l.slice(0, 10));
+    const cab = cabecera(ic, titulo, ref.yo ? 'De más cerca a más lejos de ti' : 'De más cerca a más lejos del centro del mapa', () => { panel = null; cercanos = null; pintar(); colocarLocales(); });
+    const otraZona = el('button', { type: 'button', class: 'gordo claro', id: 'en-esta-zona', hidden: true, onclick: () => verLocales(cercanos.cat, true) }, 'Buscar en esta zona del mapa');
+    if (!l) return [cab, el('p', { class: 'bloque' }, 'Buscando…')];
+    return [cab, el('div', { class: 'par' }, otraZona),
+      l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = clase(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); encuadrar([[x.lat, x.lon]], 17); } },
+        el('span', { class: 'ficho', n: n === 'sd' ? 'yo' : n }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${metros(d)}`].filter(Boolean).join(' · ')), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); }) : el('p', { class: 'bloque' }, 'No tengo ninguno aquí.'),
+      l.length > v.length && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
+      nota('No sé si están abiertos ahora: ábrelos y mira el horario en Google Maps. Datos de ', enlace('https://overturemaps.org', 'Overture Maps'), `, versión del ${fecha(locales[tierra].version)}. Alguno puede haber cerrado.`)];
+  }
+  function vistaLocal() {
+    const x = elegido.local, z = zonaEn(x.lat, x.lon), n = clase(z), donde = z ? z.properties.nombre.replace(/ \(.*/, '') : pais().nombre;
+    const volver = () => { elegido = null; if (cercanos) panel = 'locales'; pintar(); colocarLocales(); };
+    return [cartel(n, `${x.tipo || CATS[x.c][1].replace(/s$/, '')} · ${z ? `${z.properties.nombre}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, x.n, recomienda(z), volver),
+      el('div', { class: 'par' }, boton('Ir aquí', () => irA({ nombre: x.n, lat: x.lat, lon: x.lon }), 'gordo', 'lugar')),
+      el('div', { class: 'par' }, el('a', { class: 'gordo claro', href: 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query: `${x.n}, ${donde}` }), target: '_blank', rel: 'noopener' }, 'Horario y opiniones en Google Maps')),
+      x.tel && el('div', { class: 'par' }, el('a', { class: 'gordo claro', href: 'tel:' + (x.tel[0] === '+' ? x.tel : pais().prefijo + x.tel.replace(/^0/, '')) }, 'Llamar')),
+      nivel(z) >= 1 && bloque('Si vas', precauciones(z)), nivel(z) >= 1 && porque(z),
+      nota('Google Maps recibe el nombre del sitio si lo abres. Datos: Overture Maps.')];
+  }
+  // Chips debajo del buscador, solo en la pantalla principal.
+  $('chips').replaceChildren(...CATS.map(([, t, ic], i) => el('button', { type: 'button', onclick: () => verLocales(i) }, icono(ic), t)));
+  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && panel !== 'locales')); [...$('chips').children].forEach((b, i) => b.setAttribute('aria-pressed', String(panel === 'locales' && cercanos?.cat === i))); }
+
   // ---------- paneles del menú ----------
   function abrirPanel(p) {
     $('menu').close();
@@ -928,6 +998,7 @@
     if (panel === 'robo') return vistaRobo();
     if (panel === 'noticias') return vistaNoticias();
     if (panel === 'paradas') return vistaCercanas();
+    if (panel === 'locales') return vistaLocales();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
         filaServicio('bus', 'Bus de Montevideo a Colonia', 'Para salir en barco desde allí', null, () => horariosA('Montevideo', 'Colonia'))),
@@ -1305,18 +1376,20 @@
     else if (elegido?.sitio) v = vistaSitio();
     else if (elegido?.puesto) v = vistaPuesto();
     else if (elegido?.parada) v = vistaParada();
+    else if (elegido?.local) v = vistaLocal();
     else if (elegido) v = vistaZona();
     else if (destino) v = vistaDestino();
     else if (posicion) v = vistaAqui();
     else v = vistaInicio();
-    const partes = [mensaje && el('p', { class: 'cerca' }, el('i', { n: 1 }), el('span', {}, mensaje)), ...v].filter(Boolean);
+    const partes = [mensaje && el('p', { class: 'cerca' }, el('i', { n: 1 }), el('span', {}, mensaje)), ...v].flat(2).filter(Boolean);
     const corrida = c.querySelector('.fotos')?.scrollLeft;
     c.replaceChildren(...partes);
     if (corrida) { const f = c.querySelector('.fotos'); if (f) f.scrollLeft = corrida; }
     for (const d of c.querySelectorAll('details')) d.open = abiertos.has(d.querySelector('summary').textContent);
     c.scrollTop = alto;
     $('busca-texto').textContent = destino ? destino.nombre : '¿A dónde vas?';
-    dibujar();
+    dibujar(); pintarChips();
+    if (capaLocales.getLayers().length && !(panel === 'locales' || elegido?.local) || destino) capaLocales.clearLayers();
     const ahora = `${!!guia}|${destino?.lat}|${destino?.lon}`;
     if (ahora !== pintado) { pintado = ahora; colocarSitios(); }
   }
@@ -1384,6 +1457,8 @@
     const c = mapa.getCenter(), ref = posicion && Rutas.redDe(posicion.lat, posicion.lon) ? [posicion.lat, posicion.lon] : [c.lat, c.lng];
     const suyos = lugares.filter((x) => tierraDe(x[1], x[2]) === tierra);
     if (enMallorca() && Viajes.datos) suyos.push(...nombresParadas());
+    const w = Rutas.normal(t).split(' ')[0];
+    if (locales[tierra] && w.length > 2) suyos.push(...locales[tierra].l.filter((x) => (' ' + x.k).includes(' ' + w)).slice(0, 400).map((x) => [x.n, x.lat, x.lon]));
     return Rutas.buscar(t, { lugares: suyos, redes: pais().redes, ref, zonas: zonas.filter((z) => z.tierra === tierra).map((z) => ({ nombre: z.properties.nombre, detalle: '', lat: z.centro[0], lon: z.centro[1] })) });
   }
   function elegir(r) {
@@ -1405,15 +1480,18 @@
       return;
     }
     resultados = buscarSitios(t);
+    // «farmacia», «restaurantes», «súper»…: la lista de los más cercanos, lo primero.
+    const pal = Rutas.normal(t).replace(/^(un|una|el|la|los|las) /, '').replace(/ (cerca|cercan[oa]s?|aqui).*$/, ''), cat = eligiendo === 'destino' && pal.length > 2 ? CATS.findIndex(([, n]) => n.split(' y ').some((x) => { const y = Rutas.normal(x); return y.startsWith(pal) || pal === y.replace(/e?s$/, ''); }) || (pal.startsWith('supermercado') && n === 'Súper') || (pal === 'comer' && n === 'Restaurantes')) : -1;
+    const atajo = cat >= 0 && el('button', { type: 'button', class: 'fila', onclick: () => { cerrarBusca(); if (destino) quitarDestino(); verLocales(cat); } }, el('span', { class: 'ficho', n: 'yo' }, icono(CATS[cat][2])), el('span', {}, el('b', {}, CATS[cat][1] + ' cerca'), el('span', { class: 'menor' }, 'Ver la lista y el mapa')));
     const faltan = pais().redes.some((r) => !Rutas.redes[r]);
-    l.replaceChildren(...resultados.map((r) => fila(r)), ...(resultados.length && !faltan ? [] : [el('p', { class: 'menor', style: 'margin:18px 6px' }, faltan ? 'Cargando el callejero…' : 'No encuentro nada con ese nombre. Prueba solo con la calle, o toca el punto en el mapa.')]));
+    l.replaceChildren(...(atajo ? [atajo] : []), ...resultados.map((r) => fila(r)), ...((resultados.length || atajo) && !faltan ? [] : [el('p', { class: 'menor', style: 'margin:18px 6px' }, faltan ? 'Cargando el callejero…' : 'No encuentro nada con ese nombre. Prueba solo con la calle, o toca el punto en el mapa.')]));
   }
   function abrirBusca(para) {
     eligiendo = para; if (!para.startsWith('largo')) panel = null;
     q.value = ''; q.placeholder = { origen: '¿Desde dónde sales?', 'largo-o': '¿De dónde sale el bus?', 'largo-d': '¿A dónde va el bus?' }[para] || '¿A dónde vas?';
     $('buscador').hidden = false;
     listar(); q.focus();
-    cargarRedes();
+    cargarRedes(); cargarLocales().then(() => { if (!$('buscador').hidden && q.value) listar(); }).catch((e) => console.warn(e));
   }
   function cerrarBusca() { $('buscador').hidden = true; q.blur(); }
   $('cerrar-busca').addEventListener('click', () => { quiere = null; });

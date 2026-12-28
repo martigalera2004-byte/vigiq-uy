@@ -299,3 +299,14 @@ dialog p{margin:12px 0}
 .parada .i{position:relative;width:15px;height:15px;color:#fff}
 .vehiculo{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:var(--c);color:var(--t);border:2.500px solid #fff;box-shadow:0 2px 8px #0007;font:800 14px Gabarito,sans-serif}
 .vehiculo .i{width:16px;height:16px}.vehiculo.aprox{border-style:dashed}
+
+/* Categorías debajo del buscador */
+.chips{display:flex;gap:7px;width:calc(100% + 28px);margin:0 -14px;padding:0 14px 3px;overflow-x:auto;scrollbar-width:none;scroll-padding:14px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:40px;display:flex;align-items:center;gap:6px;padding:0 13px 0 10px;border-radius:14px;background:var(--papel);box-shadow:0 1px 4px #201a3a2e;font-weight:600;font-size:15px}
+.chips .i{width:19px;height:19px;color:var(--mar)}
+.chips button[aria-pressed=true]{background:var(--mar);color:#fff}.chips button[aria-pressed=true] .i{color:#fff}
+:root[data-momento=noche] .chips .i{color:var(--cielo)}
+.local{display:grid;place-items:center}
+.local::before{content:"";position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 8px;rotate:-45deg;background:#b3236f;border:2px solid #fff;box-shadow:0 2px 6px #0005}
+.local .i{position:relative;width:17px;height:17px;color:#fff}

@@ -15,7 +15,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=c6f81ce52a">
+<link rel="stylesheet" href="css/app.css?v=7f399058ac">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -57,6 +57,15 @@
   <symbol id="i-bici" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.800"/><circle cx="18" cy="16" r="3.800"/><path d="m6 16 3.500-7h6L18 16M9.500 9l3 7h-6.500M15.500 9l-3 7M14 5.500h2l-.5 3.500M8 7h3"/></symbol>
   <symbol id="i-coche" viewBox="0 0 24 24"><path d="M4 17v-4.500l2-5.500a2 2 0 0 1 1.900-1.300h8.200A2 2 0 0 1 18 7l2 5.500V17zM4.500 12h15M6 17v2M18 17v2M7.500 14.600h.1M16.500 14.600h.1"/></symbol>
   <symbol id="i-barco" viewBox="0 0 24 24"><path d="M4 14h16l-2.500 5h-11zM7 14V9h8l3 5M10 9V5.500h2.500V9"/></symbol>
+  <symbol id="i-plato" viewBox="0 0 24 24"><path d="M7 3.500v7M4.500 3.500v4a2.500 2.500 0 0 0 5 0v-4M7 10.500v10M17 20.500v-7h-2.500V8c0-2.500 1-4 2.500-4.500z"/></symbol>
+  <symbol id="i-cafe" viewBox="0 0 24 24"><path d="M5 9h11v5.500a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8.500 3v2.500M12.500 3v2.500"/></symbol>
+  <symbol id="i-copa" viewBox="0 0 24 24"><path d="M5 4.500h14l-7 8zM12 12.500V20M8.500 20h7"/></symbol>
+  <symbol id="i-carro" viewBox="0 0 24 24"><path d="M3 4.500h2.500l2 10.500h10l2-7.500H6.200M9 19.500h.1M16.500 19.500h.1"/></symbol>
+  <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M9.200 4h5.600v5.200H20v5.600h-5.200V20H9.200v-5.200H4V9.200h5.200z"/></symbol>
+  <symbol id="i-billete" viewBox="0 0 24 24"><rect x="3.500" y="6.500" width="17" height="11" rx="2"/><circle cx="12" cy="12" r="2.300"/><path d="M6.800 12h.1M17.200 12h.1"/></symbol>
+  <symbol id="i-gasolina" viewBox="0 0 24 24"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M7.500 9.500h4M14 11.500h1.500a1.500 1.500 0 0 1 1.500 1.500v3a1.500 1.500 0 0 0 3 0V9.500L17 6.500"/></symbol>
+  <symbol id="i-hospital" viewBox="0 0 24 24"><rect x="4.500" y="4.500" width="15" height="15" rx="3"/><path d="M9.500 8.500v7M14.500 8.500v7M9.500 12h5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4.500c4.700 0 8 2.900 8 6.800s-3.300 6.800-8 6.800c-.8 0-1.600-.1-2.300-.2L5.500 20l.8-3.500C4.900 15.200 4 13.400 4 11.300c0-3.900 3.300-6.800 8-6.800zM8.700 11.400h.1M12 11.400h.1M15.300 11.400h.1"/></symbol>
   <symbol id="i-cambio" viewBox="0 0 24 24"><path d="M7.500 4.500v14m0 0-3.500-3.500m3.500 3.500 3.500-3.500M16.500 19.500v-14m0 0L13 9m3.500-3.500L20 9"/></symbol>
   <symbol id="i-hora" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/></symbol>
 </svg>
@@ -68,6 +77,7 @@
     <button type="button" id="abrir-menu" aria-label="Menú: servicios y otros transportes"><svg class="i"><use href="#i-menu"/></svg></button>
     <button type="button" id="abrir-busca"><span id="busca-texto">¿A dónde vas?</span><svg class="i"><use href="#i-lupa"/></svg></button>
   </div>
+  <div class="chips" id="chips" role="group" aria-label="Buscar cerca"></div>
   <div class="mandos">
     <button type="button" id="ver-sitios" aria-pressed="true"><svg class="i"><use href="#i-sitios"/></svg><span>Sitios</span></button>
     <button type="button" id="abrir-filtro" aria-label="Filtrar zonas por color" aria-expanded="false" aria-controls="filtro"><svg class="i"><use href="#i-filtro"/></svg></button>
@@ -168,6 +178,6 @@
 <script src="js/transporte.js?v=13741abfd7"></script>
 <script src="js/viajes.js?v=9ae6507e67"></script>
 <script src="js/recorrido.js?v=f2107fb7a2"></script>
-<script src="js/app.js?v=ee4edbeb0d"></script>
+<script src="js/app.js?v=9035386178"></script>
 </body>
 </html>
