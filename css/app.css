@@ -265,3 +265,37 @@ dialog p{margin:12px 0}
 @media (max-height:620px){.recorrido .ficha{padding:10px 16px 14px}.recorrido h2{font-size:21px}.recorrido p,.recorrido li{font-size:15px}.recorrido p{margin-top:6px}.recorrido-pie{margin-top:11px}.recorrido-pie .gordo{min-height:46px}.recorrido .leyenda{gap:8px;margin-top:9px}}
 .ver-recorrido{margin-top:16px}
 @media (prefers-reduced-motion:reduce){.recorrido .foco{transition:none}}
+
+/* Viajes con transbordos (Mallorca) */
+.viajes{display:grid;gap:9px}
+.viaje{border-radius:18px;background:var(--hundido);overflow:hidden}
+.viaje[aria-current=true]{background:var(--papel);box-shadow:inset 0 0 0 3px var(--mar)}
+.viaje-techo{width:100%;display:grid;gap:7px;padding:12px 14px;text-align:left}
+.viaje-hora{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.viaje-hora b{font-size:18px;font-weight:600}.viaje-hora strong{font-size:20px;font-weight:800;white-space:nowrap}
+.viaje-lineas{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.anda{display:inline-flex;align-items:flex-end;font-size:14px;font-weight:600;color:var(--suave)}.anda .i{width:21px;height:21px}
+.flecha{color:var(--suave);font-weight:700}
+.placa{display:inline-flex;align-items:center;gap:4px;min-width:34px;height:28px;justify-content:center;padding:0 8px;border-radius:9px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:inset 0 0 0 1px #0002}
+.placa .i{width:17px;height:17px}
+.placas{display:flex;flex-wrap:wrap;gap:6px}
+.directo{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;color:#0a7a45}
+:root[data-momento=noche] .directo{color:#7be3a9}
+.directo i{width:9px;height:9px;flex:none;border-radius:50%;background:currentColor;animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.directo i{animation:none}}
+.viaje-pasos{list-style:none;margin:0;padding:4px 14px 12px;display:grid;gap:12px}
+.viaje-pasos li{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:start;border-top:1.5px solid var(--linea);padding-top:11px}
+.viaje-pasos li>.i{justify-self:center;color:var(--suave)}
+.viaje-pasos li>.placa{justify-self:start;max-width:62px}
+.viaje-pasos span>b,.viaje-pasos span>.menor{display:block}
+.viaje-pasos .enlace{display:block;min-height:40px;text-align:left}
+.viaje>.ojo{padding:0 14px 12px}
+.salidas{list-style:none;margin:0;padding:0}
+.salidas li{display:grid;grid-template-columns:minmax(52px,auto) 1fr auto;gap:12px;align-items:center;padding:10px 2px;border-bottom:1.5px solid var(--linea)}
+.salidas b{display:block;font-weight:600;line-height:1.2}.salidas strong{font-size:18px;white-space:nowrap}
+.parada{display:grid;place-items:center}
+.parada::before{content:"";position:absolute;width:24px;height:24px;border-radius:8px;background:#0a7bb9;border:2px solid #fff;box-shadow:0 1px 4px #0005}
+.parada .i{position:relative;width:15px;height:15px;color:#fff}
+.vehiculo{display:flex;align-items:center;justify-content:center;gap:3px;border-radius:12px;background:var(--c);color:var(--t);border:2.500px solid #fff;box-shadow:0 2px 8px #0007;font:800 14px Gabarito,sans-serif}
+.vehiculo .i{width:16px;height:16px}.vehiculo.aprox{border-style:dashed}

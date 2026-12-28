@@ -15,8 +15,8 @@ window.Recorrido = (() => {
     { en: '.busca', t: 'Busca a dónde vas', h: '<p>Te digo cómo es la zona y te dibujo un camino que rodea las zonas malas cuando se puede.</p>' },
     { en: 'ubicar', t: 'Mira dónde estás', h: '<p>Toca la flecha y da permiso. Con la app abierta, el móvil pita si entras en una zona naranja o roja.</p>' },
     { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('sitios', 'Mostrar u ocultar los sitios')}${mando('filtro', 'Elegir colores y tipos de aviso')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('son', 'Quitar o poner los pitidos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
-    { en: 'abrir-menu', t: 'Lo demás está en el menú', h: '<p>La comisaría más cercana, qué hacer si te roban, buses, taxis, avisos en el móvil y cómo usarla sin conexión.</p>' },
-    { en: '.sos', t: 'En peligro, llama al 911', h: '<p>Este botón llama a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
+    { en: 'abrir-menu', t: 'Lo demás está en el menú', h: '<p>La comisaría más cercana, qué hacer si te roban, transporte, taxis, avisos en el móvil y cómo usarla sin conexión.</p>' },
+    { en: '.sos', t: () => `En peligro, llama al ${document.querySelector('.sos').textContent}`, h: '<p>Este botón llama a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
   ];
   const d = $('recorrido'), foco = $('recorrido-foco'), ficha = $('recorrido-ficha');
   let n = 0;
@@ -45,7 +45,7 @@ window.Recorrido = (() => {
   function poner(i) {
     n = i;
     const p = PASOS[n], ultimo = n === PASOS.length - 1;
-    $('recorrido-titulo').textContent = p.t;
+    $('recorrido-titulo').textContent = typeof p.t === 'function' ? p.t() : p.t;
     $('recorrido-texto').innerHTML = p.h;
     $('recorrido-cuenta').textContent = n ? `${n} de ${PASOS.length - 1}` : '';
     $('recorrido-atras').textContent = n ? 'Atrás' : 'Ahora no';

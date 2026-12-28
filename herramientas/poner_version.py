@@ -22,10 +22,15 @@ sw = RAIZ / "sw.js"
 sw_antes = sw.read_text()
 rutas = ["manifest.webmanifest"] + sorted(str(p.relative_to(RAIZ)) for d in ("css", "js", "vendor", "img", "data") for p in (RAIZ / d).rglob("*")
     if p.suffix in (".css", ".js", ".woff2", ".svg", ".png", ".json", ".geojson") and p.name not in ("fuentes.json", "noticias.json"))
+# Lo de Mallorca que pesa se guarda la primera vez que se usa, no al instalar
+luego = {r: huella(r) for r in rutas if re.fullmatch(r"data/(red|transporte|trazos|locales)-\w+\.json", r) and ("mallorca" in r or "locales" in r)}
+rutas = [r for r in rutas if r not in luego]
 lista = {"index.html": huella("index.html", ahora), **{r: huella(r) for r in rutas}}
-version = hashlib.sha256((json.dumps(lista) + re.sub(r"(?m)^const (VERSION|ARCHIVOS) = .*$", "", sw_antes)).encode()).hexdigest()[:10]
+version = hashlib.sha256((json.dumps([lista, luego]) + re.sub(r"(?m)^const (VERSION|ARCHIVOS|LUEGO) = .*$", "", sw_antes)).encode()).hexdigest()[:10]
 sw_ahora = re.sub(r"(?m)^const VERSION = .*$", f"const VERSION = '{version}';", sw_antes)
 sw_ahora = re.sub(r"(?m)^const ARCHIVOS = .*$", lambda _: "const ARCHIVOS = " + json.dumps(lista) + ";", sw_ahora)
+
+sw_ahora = re.sub(r"(?m)^const LUEGO = .*$", lambda _: "const LUEGO = " + json.dumps(luego) + ";", sw_ahora)
 
 if "--comprobar" in sys.argv:
     sys.exit("Falta ejecutar herramientas/poner_version.py" if (ahora, sw_ahora) != (antes, sw_antes) else 0)

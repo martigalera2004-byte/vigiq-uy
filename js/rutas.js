@@ -162,10 +162,12 @@ const Rutas = (() => {
   }
 
   // ---------- búsqueda ----------
-  const ABREV = { av: 'avenida', avda: 'avenida', ave: 'avenida', bvar: 'bulevar', blvr: 'bulevar', bv: 'bulevar', br: 'bulevar', boulevard: 'bulevar', dr: 'doctor', dra: 'doctora', gral: 'general', cno: 'camino', rbla: 'rambla', pte: 'presidente', cnel: 'coronel', ing: 'ingeniero', arq: 'arquitecto', prof: 'profesor', sta: 'santa', pza: 'plaza', pta: 'punta', pque: 'parque', psje: 'pasaje' };
+  const ABREV = { av: 'avenida', avda: 'avenida', ave: 'avenida', bvar: 'bulevar', blvr: 'bulevar', bv: 'bulevar', br: 'bulevar', boulevard: 'bulevar', dr: 'doctor', dra: 'doctora', gral: 'general', cno: 'camino', rbla: 'rambla', pte: 'presidente', cnel: 'coronel', ing: 'ingeniero', arq: 'arquitecto', prof: 'profesor', sta: 'santa', pza: 'plaza', pta: 'punta', pque: 'parque', psje: 'pasaje',
+    // catalán y castellano, para que valga cualquiera de los dos
+    carrer: 'calle', avinguda: 'avenida', placa: 'plaza', passeig: 'paseo', cami: 'camino', passatge: 'pasaje', parc: 'parque', platja: 'playa', port: 'puerto', estacio: 'estacion', aeroport: 'aeropuerto', mercat: 'mercado', museu: 'museo', castell: 'castillo', major: 'mayor', espanya: 'espana', arago: 'aragon', jaume: 'jaime', joan: 'juan', pere: 'pedro', rei: 'rey', sant: 'san', i: 'y' };
   const normal = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const claves = (s) => normal(s).split(' ').map((w) => ABREV[w] || w).filter(Boolean);
-  const RELLENO = new Set(['avenida', 'calle', 'bulevar', 'camino', 'doctor', 'general', 'de', 'del', 'la', 'los', 'las', 'y']);
+  const RELLENO = new Set(['avenida', 'calle', 'bulevar', 'camino', 'doctor', 'general', 'de', 'del', 'la', 'los', 'las', 'y', 'd', 'l', 'en', 'n', 'el', 'els', 'les', 'es', 'sa', 'ses', 's', 'plaza', 'paseo']);
   // Menos puntos es mejor; null si alguna palabra no aparece.
   function puntua(buscadas, nombre) {
     let p = 0;
@@ -198,14 +200,14 @@ const Rutas = (() => {
   }
 
   // ref = punto de referencia [lat, lon] para preferir lo cercano. Devuelve {tipo, nombre, detalle, lat, lon, p}.
-  function buscar(texto, { zonas, lugares, ref }) {
+  function buscar(texto, { zonas, lugares, ref, redes: cuales }) {
     const ks = claves(texto).filter((w, i, a) => a.length === 1 || w !== 'calle'), res = [];
     if (!ks.length) return res;
     const lejos = (la, lo) => (ref ? Math.min(3, metrosEntre(ref, [la, lo]) / 40000) : 0);
     const mete = (r) => res.push({ ...r, p: r.p + lejos(r.lat, r.lon) * (r.tipo === 'zona' ? 0.3 : 1) });
     for (const z of zonas) { const p = puntua(ks, claves(z.nombre)); if (p !== null) mete({ tipo: 'zona', nombre: z.nombre, detalle: z.detalle, lat: z.lat, lon: z.lon, p: p - 3 }); }
     for (const [nombre, lat, lon] of lugares) { const p = puntua(ks, claves(nombre)); if (p !== null) mete({ tipo: 'lugar', nombre, detalle: '', lat, lon, p: p - 1.5 }); }
-    const todas = Object.values(redes);
+    const todas = Object.values(redes).filter((r) => !cuales || cuales.includes(r.region));
     // «Calle y calle»: se prueba cada corte posible, porque hay calles con «y» en el nombre.
     const palabras = claves(texto.replace(/[&/]|\besq(uina)?\b\.?/gi, ' y '));
     palabras.forEach((w, j) => {

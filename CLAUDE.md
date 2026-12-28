@@ -1,0 +1,26 @@
+# Vigía
+
+Web app (HTML, CSS y JavaScript sin compilar) en GitHub Pages, desde la rama `main`. El nombre del repositorio no se cambia: rompería los avisos y el icono de los móviles.
+
+## Privacidad (norma fija)
+
+El repositorio y la web son públicos.
+
+- No escribir nunca, en archivos, ejemplos, pruebas ni commits: dónde se aloja nadie, fechas de viaje, vuelos, nombres de familiares o de la pareja, ni correos.
+- No poner en los commits el enlace a la sesión de Claude.
+- Antes de cada publicación, buscar esos datos en los cambios y avisar si aparece alguno.
+- Lo que guarda cada persona (búsquedas, sitios, estancia) se queda solo en su móvil: ni en el código, ni en la URL, ni en el servicio de avisos.
+
+## Datos
+
+- No inventar nada. Si no hay información de un sitio, pone «sin datos», nunca «segura».
+- Cada noticia lleva fecha y enlace. Cada nivel de zona, sus fuentes.
+- Las denuncias oficiales pueden subir un nivel, nunca bajarlo.
+- Nunca decir «ruta segura».
+- Al describir un barrio, no atribuir los problemas a ningún grupo de personas.
+
+## Antes de publicar
+
+1. `git pull --rebase` (un robot hace commits de noticias cada hora).
+2. `python3 -B herramientas/poner_version.py`
+3. Probar en un móvil simulado, con Uruguay y con Mallorca.

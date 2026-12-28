@@ -7,7 +7,11 @@
   const PASO = 78; // metros por minuto andando (4,7 km/h)
   // Cuánto «alarga» cada metro una zona al buscar el camino que las evita.
   const PESO = { 3: 8, 2: 2.5, 1: 1.15, 0: 1 };
-  const VISTAS = { Montevideo: [[-34.938, -56.225], [-34.865, -56.075]], Maldonado: [[-34.98, -55.31], [-34.82, -54.78]], Rocha: [[-34.68, -54.2], [-34.0, -53.5]] };
+  // Tierra que se está mirando. La primera vez, por el reloj del móvil; luego, la última vista.
+  let tierra = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/Madrid' ? 'mallorca' : 'uruguay';
+  try { if (TIERRAS[localStorage.getItem('tierra')]) tierra = localStorage.getItem('tierra'); } catch { /* navegación privada */ }
+  const pais = () => TIERRAS[tierra], enMallorca = () => tierra === 'mallorca';
+  const tierraDe = (lat, lon) => Object.keys(TIERRAS).find((k) => { const [s, o, n, e] = TIERRAS[k].caja; return lat >= s && lat <= n && lon >= o && lon <= e; });
   const $ = (id) => document.getElementById(id);
 
   let zonas = [], meta = {}, avisos = [], lugares = [], sitios = [], capa, momento = 'dia';
@@ -47,7 +51,7 @@
   const fecha = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const nivel = (z, m = momento) => (z ? z.properties[m] : 0);
   // Clase de color: el verde solo aparece si nada sube el nivel.
-  const clase = (z, m) => (!z ? 'sd' : nivel(z, m) || (z.properties.buena ? 'bien' : 0));
+  const clase = (z, m) => (!z || z.properties.sd ? 'sd' : nivel(z, m) || (z.properties.buena ? 'bien' : 0));
   const metros = (d) => (d >= 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : `${Math.max(10, Math.round(d / 10) * 10)} m`);
   const minutos = (m) => Math.max(1, Math.round(m / PASO));
   const tiempo = (m) => { const t = minutos(m); return t < 60 ? `${t} min` : `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, '0')}`; };
@@ -76,7 +80,7 @@
   const vigentes = () => avisos.filter((a) => a.vigente);
 
   // ---------- mapa ----------
-  const mapa = L.map('mapa', { zoomControl: false, minZoom: 3, zoomSnap: 0.5, worldCopyJump: true }).fitBounds(VISTAS.Montevideo);
+  const mapa = L.map('mapa', { zoomControl: false, minZoom: 3, zoomSnap: 0.5, worldCopyJump: true }).fitBounds(Object.values(pais().vistas)[0]);
   mapa.attributionControl.setPrefix(false);
   const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   let fondo = null;
@@ -120,13 +124,13 @@
     });
   }
   mapa.on('dragstart', () => { siguiendo = false; });
-  mapa.on('click', (e) => { if (guia) return; panel = null; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; abrirHoja(); pintar(); });
+  mapa.on('click', (e) => { if (guia) return; panel = null; verTodos = false; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; abrirHoja(); pintar(); });
   dibujo.addTo(mapa);
 
   const estilo = (z) => {
     const n = clase(z);
-    if (!seVe(z)) return { opacity: 0, fillOpacity: 0 };
-    return { color: COLOR[n], weight: n === 0 ? 1 : 1.6, opacity: 0.85, fillColor: COLOR[n], fillOpacity: { 3: 0.42, 2: 0.36, 1: 0.32, bien: 0.26, 0: 0.07 }[n] };
+    if (n === 'sd' || !seVe(z)) return { opacity: 0, fillOpacity: 0 };
+    return { color: COLOR[n], weight: n === 0 ? 1 : 1.6, opacity: 0.85, dashArray: z.properties.aprox ? '7 6' : null, fillColor: COLOR[n], fillOpacity: { 3: 0.42, 2: 0.36, 1: 0.32, bien: 0.26, 0: 0.07 }[n] };
   };
   // Deja libre lo que tapan el buscador y la hoja.
   function encuadrar(puntos, zoom = 17) {
@@ -164,6 +168,7 @@
   }
 
   // ---------- noticias automáticas (las escribe herramientas/noticias.py cada hora) ----------
+  const tierraZona = new Map(); // nombre de zona → tierra
   let noticias = [], prensa = null, pedidas = 0;
   function ponerNoticias(d) {
     prensa = d;
@@ -190,20 +195,22 @@
       el('p', { class: 'menor' }, 'Recogidas de forma automática. No cambian el color de la zona.'));
   }
   function vistaNoticias() {
-    const v = verTodos ? noticias : noticias.slice(0, 10), h = prensa && new Date(prensa.revisado), horas = h && (Date.now() - h) / 36e5;
+    if (!pais().medios) return [cabecera('noticia', 'Últimas noticias', pais().nombre), nota('Todavía no leo noticias de aquí. Las zonas y los avisos revisados a mano sí están en el mapa.')];
+    const deAqui = noticias.filter((n) => n.zonas.some((x) => tierraZona.get(x) === tierra));
+    const v = verTodos ? deAqui : deAqui.slice(0, 10), h = prensa && new Date(prensa.revisado), horas = h && (Date.now() - h) / 36e5;
     const cuando = h && `${h.toLocaleDateString('es', { day: 'numeric', month: 'short' })} a las ${h.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
     return [cabecera('noticia', 'Últimas noticias', 'Robos y violencia en las zonas del mapa'),
       !prensa ? nota('No se han podido cargar las noticias.') : el('p', { class: 'menor bloque' }, `Revisado el ${cuando}.`, horas > 24 && el('b', {}, ' Hace más de un día: puede faltar algo reciente.'), prensa.fallos.length > 0 && ` No se pudo leer: ${prensa.fallos.join(', ')}.`),
-      prensa && !noticias.length && el('p', { class: 'bloque' }, 'No hay noticias recientes. No significa que no pase nada.'),
+      prensa && !deAqui.length && el('p', { class: 'bloque' }, 'No hay noticias recientes. No significa que no pase nada.'),
       v.length > 0 && el('ul', { class: 'noticias bloque' }, v.map((n) => filaNoticia(n, true))),
-      noticias.length > v.length && boton(`Ver las ${noticias.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
-      el('p', { class: 'menor bloque' }, 'Se leen solas varias veces al día en Montevideo Portal, Telenoche, Subrayado, El Observador, Cadena del Mar y FM Gente. Puede haber errores o faltar noticias. No cambian el color de las zonas.')];
+      deAqui.length > v.length && boton(`Ver las ${deAqui.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
+      el('p', { class: 'menor bloque' }, `Se leen solas varias veces al día en ${pais().medios}. Puede haber errores o faltar noticias. No cambian el color de las zonas.`)];
   }
 
   // ---------- qué recomendar ----------
   function recomienda(z, m = momento) {
     const n = nivel(z, m), noche = m === 'noche';
-    if (!z) return 'No tengo información de aquí. No significa que sea segura.';
+    if (!z || z.properties.sd) return 'No tengo información de aquí. No significa que sea segura.';
     if (n === 3) return 'Rodéala. Si tienes que ir, taxi o bus hasta la puerta.';
     if (n === 2) return noche ? 'De noche, mejor en taxi que a pie.' : 'Puedes ir, con mucha precaución.';
     if (n === 1) return noche ? 'Puedes ir, atento y por calles con gente.' : 'Puedes ir, pero atento.';
@@ -211,7 +218,7 @@
     return 'Nadie la señala, ni para bien ni para mal. Ve atento.';
   }
   function precauciones(z, n = nivel(z)) {
-    const p = z ? z.properties : {}, noche = momento === 'noche', l = [], costa = p.region && p.region !== 'montevideo';
+    const p = z ? z.properties : {}, noche = momento === 'noche', l = [], costa = p.costa || p.region === 'maldonado' || p.region === 'rocha';
     if (n >= 2 || p.tirones) l.push('Lleva el móvil guardado. Para mirar el mapa, entra en un comercio.');
     else l.push('No camines mirando el móvil.');
     if (n >= 1 && !costa) l.push('Bolso cruzado y hacia la pared, no hacia la calle.');
@@ -225,15 +232,17 @@
   function porque(z) {
     const p = z.properties, ul = el('ul', { class: 'razones' });
     for (const f of p.fuentes) ul.append(el('li', {}, el('b', {}, f.quien + ': '), f.dice + ' ', enlace(f.url, f.consulta ? `Ver (consultado el ${fecha(f.fecha)})` : `Ver (${fecha(f.fecha)})`)));
+    if (p.sd) return el('p', { class: 'menor bloque solo-abierta' }, 'No he encontrado ninguna fuente fiable que hable de este sitio, ni para bien ni para mal.');
     if (!p.fuentes.length) ul.append(el('li', {}, el('b', {}, 'Opinión local: '), 'todavía no hay ninguna fuente revisada.'));
-    if (p.region === 'montevideo') {
+    if (p.region === 'mallorca') ul.append(el('li', {}, el('b', {}, 'Denuncias: '), 'no he encontrado cifras oficiales por barrio, solo de toda la isla. Por eso aquí cuentan la prensa y los vecinos.'));
+    else if (p.region === 'montevideo') {
       ul.append(el('li', {}, el('b', {}, 'Denuncias: '), `${p.rapinas} robos con violencia (${meta.periodo}). Por superficie, es el n.º ${p.puesto_rapinas} de 62 barrios.`));
       ul.append(el('li', {}, el('b', {}, 'A quien va a pie: '), `${p.a_pie} tirones y atracos, n.º ${p.puesto_a_pie} de 62 por superficie.` + (p.pct_noche === null ? '' : ` El ${p.pct_noche} % fue entre las 20:00 y las 6:00.`)));
     } else if (p.comisaria) {
       const c = p.comisaria;
       ul.append(el('li', {}, el('b', {}, 'Denuncias: '), `la comisaría de ${c.sede} registró ${c.hurtos} hurtos y ${c.rapinas} robos con violencia (${meta.periodo}). Cubre una zona más grande que esta, así que no cambia el nivel.`));
     } else ul.append(el('li', {}, el('b', {}, 'Denuncias: '), 'sin cifra propia para este lugar.'));
-    return el('details', { class: 'solo-abierta' }, el('summary', {}, '¿Por qué?'), ul, p.nota && el('p', { class: 'menor' }, p.nota));
+    return el('details', { class: 'solo-abierta' }, el('summary', {}, '¿Por qué?'), ul, p.nota && el('p', { class: 'menor' }, p.nota), p.aprox && el('p', { class: 'menor' }, 'El borde es aproximado: lo he dibujado yo a partir de las calles que nombran las fuentes.'));
   }
 
   // ---------- carteles ----------
@@ -366,9 +375,31 @@
   function vistaInicio() {
     return [escena(),
       el('div', { class: 'par' }, boton('Ver dónde estoy', ubicar, 'gordo', 'aqui')),
-      el('div', { class: 'saltos solo-abierta' }, Object.keys(VISTAS).map((v) => boton(v, () => encuadrar(VISTAS[v]), ''))),
+      el('div', { class: 'saltos solo-abierta' }, Object.entries(pais().vistas).map(([v, c]) => boton(v, () => encuadrar(c), '')), Object.keys(TIERRAS).filter((k) => k !== tierra).map((k) => boton('Ver ' + TIERRAS[k].nombre, () => viajarA(k), ''))),
     ];
   }
+
+  // Cambia de tierra: teléfono de emergencias, callejero, reloj y textos.
+  function ponerTierra(k) {
+    if (!k || k === tierra) return;
+    tierra = k;
+    try { localStorage.setItem('tierra', k); } catch { /* navegación privada */ }
+    sol = ''; // sin el aviso de «ha atardecido»
+    pintarTierra(); cargarRedes(); mirarSol();
+    if (enMallorca()) pedirViajes();
+    if (!destino && !guia) pintar();
+  }
+  function viajarA(k) { panel = null; elegido = null; siguiendo = false; if (destino) quitarDestino(); ponerTierra(k); pintar(); encuadrar(Object.values(pais().vistas)[0]); }
+  // El botón de emergencias mira dónde estás de verdad, no qué mapa ves.
+  const dondeEstoy = () => (posicion && tierraDe(posicion.lat, posicion.lon)) || tierra;
+  const sos = () => TIERRAS[dondeEstoy()].sos;
+  function pintarTierra() {
+    const b = document.querySelector('.sos'), n = sos();
+    b.textContent = n; b.href = 'tel:' + n; b.setAttribute('aria-label', `Llamar al ${n}, emergencias en ${TIERRAS[dondeEstoy()].nombre}`);
+    document.title = 'Vigía · ' + pais().nombre;
+    document.body.dataset.tierra = tierra;
+  }
+  mapa.on('moveend', () => { if (guia || mapa.getZoom() < 7.5) return; const c = mapa.getCenter(); ponerTierra(tierraDe(c.lat, c.lng)); });
 
   function alrededor() {
     const { lat, lon } = posicion, actual = zonaEn(lat, lon), base = nivel(actual);
@@ -402,8 +433,10 @@
     viaje = null;
     const de = origen || (posicion && { nombre: 'Mi ubicación', lat: posicion.lat, lon: posicion.lon });
     if (!destino || !de) return;
+    const ta = tierraDe(de.lat, de.lon), tb = tierraDe(destino.lat, destino.lon);
+    if (tb && ta !== tb) { viaje = { de, fallo: 'fuera' }; return; }
     const red = Rutas.redDe(de.lat, de.lon), otra = Rutas.redDe(destino.lat, destino.lon);
-    if (!red) { viaje = { de, fallo: Object.keys(Rutas.redes).length < Rutas.REGIONES.length ? 'cargando' : 'fuera' }; return; }
+    if (!red) { viaje = { de, fallo: pais().redes.some((r) => !Rutas.redes[r]) ? 'cargando' : 'fuera' }; return; }
     if (red !== otra) { viaje = { de, fallo: 'lejos' }; return; }
     if (Rutas.metrosEntre([de.lat, de.lon], [destino.lat, destino.lon]) > 15000) { viaje = { de, fallo: 'lejos' }; return; }
     const zs = nivelDe(red), puntosAviso = vigentes().filter((a) => a.tipo === 'queja');
@@ -435,6 +468,7 @@
 
   function dibujar() {
     dibujo.clearLayers();
+    if (elegido?.parada && enParada?.p === elegido.parada) for (const x of salidasDe(enParada.p, enParada.l).slice(0, 12)) if (x.vivo?.gps) marcaVehiculo(x.vivo.gps, x.linea).addTo(dibujo);
     if (elegido && !elegido.aviso) pin(elegido.lat, elegido.lon, 'meta').addTo(dibujo);
     if (!destino || panel) return;
     pin(destino.lat, destino.lon, 'meta').addTo(dibujo);
@@ -457,11 +491,12 @@
     const frases = [t.length ? 'cruza ' + lista(t) : '', b.length ? 'bordea ' + lista(b) : '', ...a].filter(Boolean).join('; ');
     return frases ? frases[0].toUpperCase() + frases.slice(1) : 'No cruza zonas naranjas ni rojas';
   };
+  const sinDatos = (c) => 1 - zonas.reduce((s, z) => s + (clase(z) === 'sd' ? 0 : (c.zonas.get(z.properties.nombre) || 0) + (c.bordes.get(z.properties.nombre) || 0)), 0) / Math.max(1, c.metros);
   function vistaCamino() {
     if (!viaje) return [el('div', { class: 'bloque' }, el('h3', {}, '¿Desde dónde sales?'), el('div', { class: 'par' },
       boton('Desde donde estoy', ubicar, 'gordo', 'aqui'), boton('Elegir otro punto', () => abrirBusca('origen'), 'gordo claro', 'lupa')))];
     if (viaje.fallo) {
-      const t = { cargando: 'Preparando el callejero…', fuera: 'Estás fuera de las zonas que cubre la app. Elige desde dónde saldrías.', lejos: 'Está demasiado lejos para ir andando. Mira el bus o el taxi.', sin: 'No encuentro un camino a pie hasta ahí.' }[viaje.fallo];
+      const t = { cargando: 'Preparando el callejero…', fuera: `La salida está fuera de lo que cubre la app en ${pais().nombre}. Elige desde dónde saldrías.`, lejos: 'Está demasiado lejos para ir andando. Mira el bus o el taxi.', sin: 'No encuentro un camino a pie hasta ahí.' }[viaje.fallo];
       return [el('p', { class: 'cerca bloque' }, el('i'), el('span', {}, t)), viaje.fallo === 'fuera' && boton('Elegir salida', () => abrirBusca('origen'), 'gordo', 'lupa')];
     }
     const { corto, libre, distintos } = viaje, c = actual(), extra = libre.metros - corto.metros;
@@ -486,6 +521,7 @@
     return [
       el('div', { class: 'bloque' }, el('h3', {}, titulo), texto && el('p', { style: 'margin:-4px 0 10px' }, texto),
         el('div', { class: 'caminos', role: 'radiogroup', 'aria-label': 'Caminos' }, distintos ? [op('libre', 'Evita zonas'), op('corto', 'Más corto')] : op('corto', 'Camino más corto'))),
+      sinDatos(c) > 0.5 && el('p', { class: 'menor bloque' }, 'Más de la mitad del camino pasa por zonas de las que no tengo datos.'),
       c.metros > 5000 && el('p', { class: 'menor bloque' }, 'Es una caminata larga. Mira también el bus.'),
       el('div', { class: 'par' }, boton('Empezar a caminar', empezar, 'gordo', 'aqui')),
       momento === 'dia' && el('p', { class: 'bloque solo-abierta' }, el('b', {}, 'Si vuelves de noche: '), peorNoche.length ? `${lista(peorNoche)} sube de nivel. Mejor taxi.` : c.malas.length ? 'por este camino, mejor taxi.' : 'el nivel de estas zonas no cambia.'),
@@ -516,6 +552,7 @@
   function irA(l) {
     modo = quiere || 'pie'; quiere = null; panel = null; cual = 0; verTodos = false;
     destino = { nombre: l.nombre, lat: l.lat, lon: l.lon };
+    ponerTierra(tierraDe(l.lat, l.lon));
     elegido = null; mensaje = ''; guia = null; siguiendo = false;
     if (!l.parada) recordar(l);
     abrirHoja();
@@ -526,14 +563,14 @@
     if (l) recordar(l);
     calcular(); pintar(); verCamino();
   }
-  const verCamino = () => modo === 'bus' && buses?.tipo === 'urbano' && buses.lista.length ? encuadrar([[viaje.de.lat, viaje.de.lon], [destino.lat, destino.lon], ...buses.lista[cual].paradas.map((p) => [p.lat, p.lon])]) : encuadrar(viaje && !viaje.fallo ? [...actual().linea, ...(viaje.distintos ? viaje.corto.linea : [])] : [[destino.lat, destino.lon]], viaje && !viaje.fallo ? 17 : 15);
+  const verCamino = () => modo === 'bus' && buses?.tipo === 'viajes' && buses.lista.length ? encuadrar([[viaje.de.lat, viaje.de.lon], [destino.lat, destino.lon], ...buses.lista[cual].tramos.flatMap((t) => t.paradas.map((p) => [p.lat, p.lon]))]) : modo === 'bus' && buses?.tipo === 'urbano' && buses.lista.length ? encuadrar([[viaje.de.lat, viaje.de.lon], [destino.lat, destino.lon], ...buses.lista[cual].paradas.map((p) => [p.lat, p.lon])]) : encuadrar(viaje && !viaje.fallo ? [...actual().linea, ...(viaje.distintos ? viaje.corto.linea : [])] : [[destino.lat, destino.lon]], viaje && !viaje.fallo ? 17 : 15);
   function quitarDestino() { destino = origen = viaje = guia = buses = cuando = null; modo = 'pie'; soltarPantalla(); pintar(); }
   const recordar = (l) => { if (l.nombre !== 'Punto en el mapa') guardado.poner([{ tipo: l.tipo || 'lugar', nombre: l.nombre, lat: l.lat, lon: l.lon }, ...guardado.leer().filter((x) => x.nombre !== l.nombre)].slice(0, 6)); };
 
   // ---------- otras formas de ir ----------
   const TAXIS = { url: 'https://www.elobservador.com.uy/nacional/junta-departamental-prohibio-que-los-taxis-continuen-trabajando-las-aplicaciones-uber-y-cabify-n6065295', fecha: '2026-11-26' };
   const regionDe = (p) => Rutas.redDe(p.lat, p.lon)?.region;
-  const salidaBus = () => cuando || Transporte.ahora();
+  const salidaBus = () => cuando || (enMallorca() ? Viajes : Transporte).ahora();
   // Carga los horarios la primera vez que hacen falta.
   function pedirBuses(n) {
     if (Transporte.datos[n]) return true;
@@ -541,14 +578,21 @@
       .catch((e) => { console.error(e); mensaje = 'No se han podido cargar los horarios. Comprueba la conexión.'; pintar(); });
     return false;
   }
+  // Una parada en zona con aviso solo gana si ahorra bastante tiempo.
+  const castigo = (la, lo) => ({ 3: 8, 2: momento === 'noche' ? 6 : 2 }[nivel(zonaEn(la, lo))] || 0);
   function calcularBuses() {
     buses = null; cual = 0;
     if (!destino || !viaje || viaje.fallo === 'fuera' || viaje.fallo === 'cargando') return;
+    if (enMallorca()) {
+      if (!pedirViajes()) return;
+      const { fecha: f, min: m } = salidaBus();
+      buses = { tipo: 'viajes', min: m, fecha: f, lista: Viajes.buscar({ de: [viaje.de.lat, viaje.de.lon], a: [destino.lat, destino.lon], fecha: f, min: m, castigo }) };
+      verVivo();
+      return;
+    }
     const { de } = viaje, ra = regionDe(de), rb = regionDe(destino), { fecha, min } = salidaBus();
     if (ra === 'montevideo' && rb === 'montevideo') {
       if (!pedirBuses('montevideo')) return;
-      // Una parada en zona con aviso solo gana si ahorra bastante tiempo.
-      const castigo = (la, lo) => ({ 3: 8, 2: momento === 'noche' ? 6 : 2 }[nivel(zonaEn(la, lo))] || 0);
       buses = { tipo: 'urbano', min, lista: Transporte.directos({ de: [de.lat, de.lon], a: [destino.lat, destino.lon], fecha, min, castigo }) };
       return;
     }
@@ -562,6 +606,7 @@
     return (x.pies ||= [tramoPie(viaje.de, x.sube), tramoPie(x.baja, destino)]);
   }
   function dibujarBus() {
+    if (buses?.tipo === 'viajes') return dibujarViaje();
     if (buses?.tipo !== 'urbano' || !buses.lista.length || !viaje) return;
     const x = buses.lista[cual], l = x.paradas.map((p) => [p.lat, p.lon]);
     for (const p of piernas(x)) { L.polyline(p.linea, { color: '#fff', weight: 9, interactive: false }).addTo(dibujo); L.polyline(p.linea, { color: '#1f6fd6', weight: 5, dashArray: '1 9', interactive: false }).addTo(dibujo); }
@@ -619,6 +664,7 @@
   function vistaBus() {
     if (viaje.fallo === 'fuera') return vistaCamino();
     if (!buses) return [el('p', { class: 'bloque' }, 'Cargando los horarios…')];
+    if (buses.tipo === 'viajes') return vistaViajes();
     if (buses.tipo === 'local') return [el('p', { class: 'bloque' }, 'No tengo horarios de los buses locales de aquí.'), el('div', { class: 'par' }, maps('transit'))];
     if (buses.tipo === 'largo') {
       const { o, d } = buses, lejos = (x) => x.d > 3000 && nota(`Este sitio no tiene horario propio. La parada con horario más cercana es ${x.nombre}, a ${metros(x.d)}. Pregunta a la empresa si para más cerca.`);
@@ -637,7 +683,7 @@
     return [el('div', { class: 'bloque' }, el('h3', {}, `Unos ${duracion(Math.max(1, actual().metros / 233))}, ${metros(actual().metros)}`), el('p', {}, 'Es el mismo camino que a pie, a 14 km/h. No sé si las calles tienen carril bici ni en qué sentido van.')),
       el('div', { class: 'par' }, maps('bicycling')), notaBici()];
   }
-  const notaBici = () => nota('Montevideo retiró sus bicis públicas y no me consta que haya otras. Tendrías que alquilar una. ', enlace('https://www.elobservador.com.uy/nacional/que-paso-los-monopatines-y-bicicletas-publicas-montevideo-el-problema-la-ultima-milla-y-que-fracasaron-n5954103', 'El Observador, 2 ago 2024'));
+  const notaBici = () => enMallorca() ? nota('En Palma hay bicis públicas, BiciPalma, con su propia app. Desde 2025 también las pueden usar turistas. ', enlace('https://apps.apple.com/es/app/bicipalma/id1627728861', 'Ver la app'), ' · ', enlace('https://www.mallorcamagazin.com/nachrichten/lokales/2025/01/16/132149/verwaltungsrat-von-bicipalma-gibt-fahrradverleihsystem-fur-touristen-auf-mallorca-frei.html', 'Mallorca Magazin, 16 ene 2025')) : nota('Montevideo retiró sus bicis públicas y no me consta que haya otras. Tendrías que alquilar una. ', enlace('https://www.elobservador.com.uy/nacional/que-paso-los-monopatines-y-bicicletas-publicas-montevideo-el-problema-la-ultima-milla-y-que-fracasaron-n5954103', 'El Observador, 2 ago 2024'));
 
   function filaServicio(ic, titulo, sub, href, onclick) {
     const h = [el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('span', {}, el('b', {}, titulo), el('span', { class: 'menor' }, sub))];
@@ -648,8 +694,16 @@
     const p = new URLSearchParams({ action: 'setPickup' }), de = origen || posicion;
     if (de && regionDe(de)) { p.set('pickup[latitude]', de.lat); p.set('pickup[longitude]', de.lon); if (origen) p.set('pickup[nickname]', origen.nombre); } else p.set('pickup', 'my_location');
     if (destino) { p.set('dropoff[latitude]', destino.lat); p.set('dropoff[longitude]', destino.lon); p.set('dropoff[nickname]', destino.nombre); }
+    const uber = 'https://m.uber.com/ul/?' + p, conDestino = destino ? `Se abre con el destino puesto: ${destino.nombre}` : 'Abre la app';
+    if (enMallorca()) return [
+      filaServicio('coche', 'Taxi en Palma: 971 401 414', 'Taxis Palma Radio, por teléfono', 'tel:+34971401414'),
+      filaServicio('coche', 'Taxis Palma', 'Su app, para pedirlo sin llamar', 'https://apps.apple.com/es/app/taxis-palma/id1225613772'),
+      filaServicio('coche', 'Taxi en otros pueblos', 'Teléfonos de cada municipio, en la web del TIB', 'https://www.tib.org/es/web/ctm/taxi'),
+      filaServicio('coche', 'Uber', conDestino, uber),
+      el('p', { class: 'menor servicio-nota' }, 'Uber lleva desde 2023 en Mallorca, pero no sé si hay coches en toda la isla: míralo en la app. ', enlace('https://www.mallorcamagazin.com/service/urlaub-und-freizeit-auf-mallorca/taxi-und-fahrdienste/2025/08/06/140557/taxifahren-palma-mallorca-rufen-sie-schnell-und-einfach-ein-taxi.html', 'Mallorca Magazin, 6 ago 2025')),
+    ];
     return [
-      filaServicio('coche', 'Uber', destino ? `Se abre con el destino puesto: ${destino.nombre}` : 'Abre la app', 'https://m.uber.com/ul/?' + p),
+      filaServicio('coche', 'Uber', conDestino, uber),
       filaServicio('coche', 'Cabify', 'Se abre en el App Store. El destino lo pones tú', 'https://apps.apple.com/app/id476087442'),
       filaServicio('coche', 'Taxi 141', 'App de la Radio Taxi 141, de Montevideo', 'https://apps.apple.com/uy/app/id1524856142'),
       filaServicio('coche', 'Voy en Taxi', 'Otra app de taxis de Uruguay', 'https://apps.apple.com/uy/app/id939470696'),
@@ -658,17 +712,202 @@
   }
   function vistaModos() {
     if (!viaje) return vistaCamino();
-    const ok = !viaje.fallo, b = buses?.tipo === 'urbano' && buses.lista[0];
-    const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', 'Bus', b ? duracion(b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Coche', '']];
+    const ok = !viaje.fallo, b = (buses?.tipo === 'urbano' || buses?.tipo === 'viajes') && buses.lista[0];
+    const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', pais().bus, b ? duracion(b.dura ?? b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Coche', '']];
     return [
-      el('div', { class: 'modos', role: 'group', 'aria-label': 'Cómo ir' }, op.map(([k, n, t]) => el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': `${n} ${t}`, onclick: () => { modo = k; if (k === 'bus' && !buses) calcularBuses(); pintar(); verCamino(); } }, icono(k), el('span', {}, t || n)))),
+      el('div', { class: 'modos', role: 'group', 'aria-label': 'Cómo ir' }, op.map(([k, n, t]) => el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': `${n} ${t}`, onclick: () => { modo = k; if (k === 'bus') buses ? verVivo() : calcularBuses(); pintar(); verCamino(); } }, icono(k), el('span', {}, t || n)))),
       el('p', { class: 'salida' }, el('span', {}, 'Desde: ', el('b', {}, viaje.de.nombre)), boton('Cambiar', () => abrirBusca('origen'), '')),
       ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios()), el('div', { class: 'par' }, maps('driving'))]),
     ];
   }
 
   // Al volver a la app con la hora en «ahora», los buses se recalculan.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && buses && !cuando && !guia) { calcularBuses(); pintar(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && buses && !cuando && !guia) { const era = cual; calcularBuses(); if (buses?.lista?.length > era) cual = era; pintar(); } });
+
+  // ---------- Mallorca: bus, tren y metro con transbordos y tiempo real ----------
+  const TIPO_VIAJE = ['Bus', 'Tren', 'Metro', 'A demanda'], ICONO_VIAJE = ['bus', 'tren', 'metro', 'bus'];
+  function pedirViajes() {
+    if (Viajes.datos) return true;
+    Viajes.cargar().then(() => { colocarParadas(); if (destino) calcularBuses(); if (panel || destino || elegido?.parada) pintar(); if (modo === 'bus' && destino && viaje && !panel) verCamino(); })
+      .catch((e) => { console.error(e); if (modo === 'bus' && destino) { mensaje = 'No se han podido cargar los horarios. Comprueba la conexión.'; pintar(); } });
+    return false;
+  }
+  const horaDe = (m, f) => Transporte.hora(m) + (f && m >= 1440 ? ' (mañana)' : '');
+  const placa = (l) => el('span', { class: 'placa', style: `background:${l.color};color:${l.letra}` }, l.tipo > 0 && icono(ICONO_VIAJE[l.tipo]), l.n);
+  const paradaDe = (n) => n.replace(/ \((bus|tren i metro)\)$/, '').replace(/ Estació$/, '');
+  const paraIr = (p) => ({ nombre: paradaDe(p.nombre), lat: p.lat, lon: p.lon, parada: true });
+
+  // Tiempo real: se pide solo la parada donde empiezas (y los transbordos de la opción elegida), cada 25 segundos y con la app a la vista.
+  let relojVivo = null;
+  function verVivo() {
+    clearTimeout(relojVivo);
+    const b = buses;
+    if (b?.tipo !== 'viajes' || cuando || !navigator.onLine) return;
+    const hoy = Viajes.ahora(), pide = new Map();
+    b.lista.forEach((o, i) => o.tramos.forEach((t, k) => { if ((!k || i === cual) && t.linea.tipo !== 1 && t.linea.tipo !== 2 && t.sale < hoy.min + 75) pide.set(t.sube.i, t.sube); }));
+    if (modo === 'bus' && !document.hidden && !guia && !panel) Promise.allSettled([...pide.values()].slice(0, 6).map((p) => Viajes.vivo(p).then((l) => {
+      for (const o of b.lista) for (const t of o.tramos) if (t.sube.i === p.i) t.vivo = Viajes.casar(l, t);
+    }))).then((r) => {
+      if (b !== buses || modo !== 'bus' || panel || guia || !destino) return;
+      b.sinVivo = r.length > 0 && r.every((x) => x.status === 'rejected');
+      if (r.length) pintar();
+    });
+    relojVivo = setTimeout(() => {
+      // Si ya se ha pasado la hora de salir, se calcula otra vez.
+      if (!cuando && destino && modo === 'bus' && !guia && !document.hidden && Viajes.ahora().min - b.min >= 3 && b === buses) { const era = b.lista[cual]?.tramos.map((t) => t.linea.n).join(); calcularBuses(); const i = buses?.lista?.findIndex((o) => o.tramos.map((t) => t.linea.n).join() === era); cual = i > 0 ? i : 0; pintar(); } else verVivo();
+    }, 25000);
+  }
+  // «en directo» solo si la empresa localiza el vehículo; si no, es el horario.
+  function estadoVivo(t) {
+    const v = t.vivo;
+    if (!v?.real) return null;
+    const faltan = Math.round(v.h - Viajes.ahora().min), dif = Math.round(v.h - t.sale);
+    return el('span', { class: 'directo' }, el('i'), faltan <= 0 ? 'Llegando' : faltan < 60 ? `En ${faltan} min` : `A las ${horaDe(v.h)}`, ' · en directo', dif >= 2 ? ` · ${dif} min tarde` : dif <= -2 ? ` · ${-dif} min antes` : '');
+  }
+  const puntoVehiculo = (t) => t.vivo?.gps ? { p: t.vivo.gps } : t.vivo?.metros ? { p: Viajes.atras(t.ruta, t.i, t.vivo.metros), aprox: true } : null;
+
+  function dibujarViaje() {
+    if (!buses.lista.length || !viaje) return;
+    const o = buses.lista[cual], pies = piesDe(o);
+    for (const p of pies) if (p) { L.polyline(p.linea, { color: '#fff', weight: 9, interactive: false }).addTo(dibujo); L.polyline(p.linea, { color: '#1f6fd6', weight: 5, dashArray: '1 9', interactive: false }).addTo(dibujo); }
+    for (const t of o.tramos) {
+      const l = Viajes.trazo(t.ruta, t.i, t.j);
+      L.polyline(l, { color: '#fff', weight: 11, interactive: false }).addTo(dibujo);
+      L.polyline(l, { color: t.linea.color, weight: 6.5, interactive: false }).addTo(dibujo);
+      t.paradas.forEach((p, i, a) => { const punta = !i || i === a.length - 1; L.circleMarker([p.lat, p.lon], { radius: punta ? 7 : 2.5, color: t.linea.color, weight: punta ? 4 : 0, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(dibujo); });
+      const v = puntoVehiculo(t);
+      if (v?.p) marcaVehiculo(v.p, t.linea, v.aprox).addTo(dibujo);
+    }
+  }
+  function marcaVehiculo(p, l, aprox) {
+    const m = L.marker(p, { zIndexOffset: 400, title: `${TIPO_VIAJE[l.tipo]} ${l.n}${aprox ? ', posición aproximada' : ''}`, icon: L.divIcon({ className: 'vehiculo' + (aprox ? ' aprox' : ''), iconSize: [58, 30], html: '<svg class="i" aria-hidden="true"><use href="#i-bus"/></svg><b></b>' }), interactive: false, keyboard: false });
+    m.on('add', () => { const e = m.getElement(); e.style.setProperty('--c', l.color); e.style.setProperty('--t', l.letra); e.querySelector('b').textContent = l.n; });
+    return m;
+  }
+  // Tramos a pie: hasta la primera parada, entre paradas y desde la última.
+  function piesDe(o) {
+    if (o.pies) return o.pies;
+    const pts = [viaje.de, ...o.tramos.flatMap((t) => [t.sube, t.baja]), destino], l = [];
+    for (let i = 0; i < pts.length; i += 2) l.push(Rutas.metrosEntre([pts[i].lat, pts[i].lon], [pts[i + 1].lat, pts[i + 1].lon]) < 15 ? null : viaje.red ? tramoPie(pts[i], pts[i + 1]) : tramoPieLejos(pts[i], pts[i + 1]));
+    return (o.pies = l);
+  }
+  function tramoPieLejos(a, b) { // el destino está lejos y no se ha calculado el camino a pie, pero el callejero sí sirve
+    const red = Rutas.redDe(a.lat, a.lon);
+    if (!red) return { linea: [[a.lat, a.lon], [b.lat, b.lon]], zonas: new Map(), metros: 0 };
+    const zs = nivelDe(red);
+    return Rutas.camino(red, [a.lat, a.lon], [b.lat, b.lon], (i) => { const z = red.t[red.off[i] + 3]; return z < 0 ? 1 : PESO[nivel(zs[z])]; }) || { linea: [[a.lat, a.lon], [b.lat, b.lon]], zonas: new Map(), metros: 0 };
+  }
+
+  function filaViaje(o, i) {
+    const si = i === cual, seq = [], pie = (m) => Math.round(m) > 0 && el('span', { class: 'anda' }, icono('pie'), String(Math.round(m)));
+    seq.push(pie(o.wa)); o.tramos.forEach((t, k) => { seq.push(placa(t.linea)); if (k < o.tramos.length - 1) seq.push(pie(t.despues)); }); seq.push(pie(o.wb));
+    const p = o.tramos[0], n = Viajes.cada(p), ojo = [];
+    for (const [k, q] of [['Esperas', p.sube], ...o.tramos.slice(1).map((t) => ['Cambias', t.sube]), ['Te deja', o.tramos[o.tramos.length - 1].baja]]) { const z = zonaEn(q.lat, q.lon), v = nivel(z); if (v >= 2) ojo.push([v, `${k} en ${z.properties.nombre}: ${NOMBRE[v].toLowerCase()}.`]); }
+    // Con el retraso de ahora, ¿da tiempo al transbordo?
+    o.tramos.forEach((t, k) => { const s = o.tramos[k + 1]; if (s && t.vivo?.real && t.llega + Math.max(0, t.vivo.h - t.sale) + t.despues > (s.vivo?.real ? s.vivo.h : s.sale)) ojo.push([1, `Con el retraso de ahora puedes perder el ${s.linea.n}.`]); });
+    return el('div', { class: 'viaje', 'aria-current': String(si) },
+      el('button', { type: 'button', class: 'viaje-techo', 'aria-expanded': String(si), onclick: () => { cual = i; verVivo(); pintar(); verCamino(); } },
+        el('span', { class: 'viaje-hora' }, el('b', {}, `${horaDe(o.sale, true)} – ${horaDe(o.llega)}`), el('strong', {}, duracion(o.dura))),
+        el('span', { class: 'viaje-lineas' }, seq.filter(Boolean).flatMap((x, k) => (k ? [el('span', { class: 'flecha', 'aria-hidden': 'true' }, '›'), x] : [x]))),
+        el('span', { class: 'menor' }, `${n ? `Cada ${n} min` : `Sale a las ${horaDe(p.sale, true)}`} desde ${paradaDe(p.sube.nombre)}`),
+        estadoVivo(p), !si && ojo.map(([v, t]) => el('span', { class: 'ojo' }, el('i', { n: v }), t))),
+      si && el('ol', { class: 'viaje-pasos' }, pasosViaje(o)),
+      si && ojo.map(([v, t]) => el('p', { class: 'ojo' }, el('i', { n: v }), t)));
+  }
+  function pasosViaje(o) {
+    const l = [], pies = piesDe(o), anda = (m, k, hasta) => { if (Math.round(m) > 0) l.push(el('li', { class: 'paso-pie' }, icono('pie'), el('span', {}, `Andas ${Math.round(m)} min${hasta ? ` hasta ${hasta}` : ''}.`, cruce(pies[k])))); };
+    const cruce = (p) => { const x = p ? [...p.zonas].filter(([n, d]) => d > 40 && nivel(zonas.find((z) => z.properties.nombre === n)) >= 2).map(([n]) => n) : []; return x.length ? el('span', { class: 'ojo' }, el('i', { n: 2 }), `Cruzas ${lista(x)}.`) : null; };
+    anda(o.wa, 0, 'la parada');
+    o.tramos.forEach((t, k) => {
+      const v = puntoVehiculo(t), n = t.paradas.length - 1;
+      l.push(el('li', {}, placa(t.linea), el('span', {},
+        el('b', {}, `${horaDe(t.sale, true)} ${paradaDe(t.sube.nombre)}`),
+        el('span', { class: 'menor' }, `${TIPO_VIAJE[t.linea.tipo]} dirección ${t.destino} · ${n} ${n === 1 ? 'parada' : 'paradas'}, ${duracion(t.llega - t.sale)}`),
+        t.linea.tipo === 3 && el('span', { class: 'ojo' }, el('i', { n: 1 }), 'A demanda: hay que reservarlo antes en el TIB.'),
+        estadoVivo(t) || (!cuando && el('span', { class: 'menor' }, t.linea.tipo === 1 || t.linea.tipo === 2 ? 'Según el horario: tren y metro no dan tiempo real.' : 'Según el horario.')),
+        v?.p && boton(v.aprox ? 'Ver por dónde va (aproximado)' : 'Ver el bus en el mapa', () => { ponerHoja(false); encuadrar([v.p, [t.sube.lat, t.sube.lon]], 16); }, 'enlace'),
+        el('b', {}, `${horaDe(t.llega, true)} ${paradaDe(t.baja.nombre)}`),
+        t.luego.length > 0 && el('span', { class: 'menor' }, `Siguientes: ${t.luego.map((h) => horaDe(h)).join(', ')}`))));
+      if (k < o.tramos.length - 1) anda(t.despues, k + 1, paradaDe(o.tramos[k + 1].sube.nombre));
+    });
+    anda(o.wb, o.tramos.length, 'tu destino');
+    return l;
+  }
+  const notaHorario = (ops) => {
+    const D = Viajes.datos, f = salidaBus().fecha, copia = ops.filter((op) => Viajes.copiado(f, op)).map((op) => ['TIB', 'EMT de Palma'][op]);
+    return nota(`Horarios oficiales de ${lista(ops.map((o) => ['TIB (bus, tren y metro de la isla)', 'EMT (bus de Palma)'][o]))}, descargados el ${fecha(D.revisado)}.`, copia.length > 0 && el('b', {}, ` ${lista(copia)} aún no ha publicado los de ese día: uso los del mismo día de la última semana que tengo.`), Viajes.festivo(f) && ' Es festivo: confírmalo.');
+  };
+  function vistaViajes() {
+    const l = buses.lista, ops = [...new Set(l.flatMap((o) => o.tramos.map((t) => t.linea.op)))].sort();
+    return [el('div', { class: 'bloque' }, el('h3', {}, l.length ? 'Bus, tren y metro' : 'No encuentro transporte para ese viaje'), elegirHora(),
+      l.length ? el('div', { class: 'viajes', role: 'group', 'aria-label': 'Opciones' }, l.map(filaViaje)) : el('p', {}, 'Puede que esté muy cerca, o que no haya paradas a menos de media hora andando. Prueba a pie, en taxi o a otra hora.')),
+      buses.sinVivo && nota('Ahora no me llega el tiempo real. Las horas son las del horario.'),
+      el('div', { class: 'par' }, l.length > 0 && boton('Llévame a la parada', () => irA(paraIr(l[cual].tramos[0].sube)), 'gordo', 'pie'), maps('transit')),
+      l.length > 0 && notaHorario(ops)];
+  }
+
+  // ---------- paradas en el mapa y próximas salidas ----------
+  const capaParadas = L.layerGroup().addTo(mapa);
+  mapa.createPane('paradas').style.zIndex = 580;
+  function colocarParadas() {
+    capaParadas.clearLayers();
+    if (!Viajes.datos || !enMallorca() || guia || mapa.getZoom() < 15.5) return;
+    const b = mapa.getBounds().pad(0.1);
+    for (const p of Viajes.datos.paradas) {
+      if (!p.rutas.length || !b.contains([p.lat, p.lon])) continue;
+      if (!p.marca) {
+        const tipo = Math.max(...p.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo)));
+        p.marca = L.marker([p.lat, p.lon], { pane: 'paradas', title: 'Parada: ' + p.nombre, alt: 'Parada: ' + p.nombre, icon: L.divIcon({ className: 'parada', iconSize: [34, 34], html: `<svg class="i" aria-hidden="true"><use href="#i-${ICONO_VIAJE[tipo]}"/></svg>` }) })
+          .on('click', () => { if (!guia) abrirParada(p); });
+      }
+      capaParadas.addLayer(p.marca);
+    }
+  }
+  mapa.on('moveend', colocarParadas);
+  let enParada = null; // {p, l, t, falla}
+  function abrirParada(p) { panel = null; mensaje = ''; elegido = { parada: p, lat: p.lat, lon: p.lon }; siguiendo = false; enParada = null; abrirHoja(); pintar(); pedirParada(); }
+  function pedirParada() {
+    const p = elegido?.parada;
+    if (!p || document.hidden) return;
+    const sigue = () => setTimeout(() => { if (elegido?.parada === p) pedirParada(); }, 25000);
+    Viajes.vivo(p).then((l) => { enParada = { p, l }; }).catch((e) => { console.warn(e); enParada = { p, l: [], falla: true }; }).finally(() => { if (elegido?.parada === p) { pintar(); sigue(); } });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { pedirParada(); verVivo(); } });
+  // Junta el horario con lo que llega en directo.
+  function salidasDe(p, vivas) {
+    const { fecha: f, min } = Viajes.ahora(), l = Viajes.proximas(p, f, min - 25, 40), usado = new Set(), porLinea = new Map();
+    for (const v of vivas) {
+      const linea = Viajes.datos.lineas.find((x) => x.op === p.op && Viajes.misma(x.n, v.linea)) || { n: v.linea, color: '#625d78', letra: '#fff', tipo: 0 };
+      const c = l.map((x, i) => ({ x, i, d: Math.abs(x.h - (v.prevista ?? v.h)) })).filter((y) => !usado.has(y.i) && y.x.linea === linea).sort((a, b) => a.d - b.d)[0];
+      if (c && c.d <= (v.prevista !== undefined ? 6 : 25)) { usado.add(c.i); Object.assign(c.x, { vivo: v, h: v.h }); } else l.push({ linea, destino: v.destino, h: v.h, vivo: v });
+      porLinea.set(linea, Math.max(porLinea.get(linea) || 0, v.h));
+    }
+    return l.filter((x) => x.h >= min - 0.5 && (x.vivo || !(x.h < (porLinea.get(x.linea) || 0)))).sort((a, b) => a.h - b.h);
+  }
+  const filaSalida = (x) => { const m = Math.round(x.h - Viajes.ahora().min); return el('li', {}, placa(x.linea), el('span', {}, el('b', {}, x.destino), el('span', { class: x.vivo?.real ? 'directo' : 'menor' }, x.vivo?.real && el('i'), x.vivo?.real ? 'En directo' : x.linea.tipo === 3 ? 'A demanda: hay que reservar' : 'Según el horario')), el('strong', {}, m <= 0 ? 'Llegando' : m < 60 ? `${m} min` : horaDe(x.h))); };
+  function vistaParada() {
+    const p = elegido.parada, z = zonaEn(p.lat, p.lon), v = enParada?.p === p ? enParada : null, l = salidasDe(p, v?.l || []).slice(0, verTodos ? 20 : 8);
+    const lineas = [...new Set(p.rutas.map(([r]) => r.linea))], gps = l.filter((x) => x.vivo?.gps);
+    return [cabecera(ICONO_VIAJE[lineas[0]?.tipo || 0], paradaDe(p.nombre), `Parada ${p.op ? 'de la EMT' : 'del TIB'} n.º ${p.codigo}`, quitarElegido),
+      el('div', { class: 'placas bloque' }, lineas.map(placa)),
+      nivel(z) >= 2 && el('p', { class: 'cerca' }, el('i', { n: nivel(z) }), el('span', {}, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}. ${recomienda(z)}`)),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Próximas salidas'), l.length ? el('ul', { class: 'salidas' }, l.map(filaSalida)) : el('p', {}, 'No hay salidas en las próximas horas.'),
+        !verTodos && l.length === 8 && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace')),
+      gps.length > 0 && el('div', { class: 'par' }, boton('Ver los buses en el mapa', () => { ponerHoja(false); encuadrar([[p.lat, p.lon], ...gps.map((x) => x.vivo.gps)], 16); }, 'gordo claro', 'bus')),
+      el('div', { class: 'par' }, boton('Ir a esta parada', () => irA(paraIr(p)), 'gordo', 'lugar')),
+      !v ? nota('Pidiendo el tiempo real…') : v.falla && nota('Ahora no me llega el tiempo real. Las horas son las del horario.'),
+      notaHorario([p.op])];
+  }
+  function vistaCercanas() {
+    const cab = cabecera('hora', 'Próximas salidas cerca');
+    if (!Viajes.datos) return [cab, el('p', { class: 'bloque' }, 'Cargando los horarios…')];
+    const aqui = posicion && tierraDe(posicion.lat, posicion.lon) === 'mallorca', c = mapa.getCenter(), de = aqui ? [posicion.lat, posicion.lon] : [c.lat, c.lng], { fecha: f, min } = Viajes.ahora();
+    const l = Viajes.datos.paradas.filter((p) => p.rutas.length).map((p) => ({ p, d: Rutas.metrosEntre(de, [p.lat, p.lon]) })).sort((a, b) => a.d - b.d).slice(0, verTodos ? 12 : 6);
+    return [cab, el('p', { class: 'bloque' }, aqui ? 'Las paradas más cercanas a ti. Toca una para ver el tiempo real:' : 'Aún no sé dónde estás. Estas son las del centro del mapa:'),
+      ...l.map(({ p, d }) => el('button', { type: 'button', class: 'fila', onclick: () => { abrirParada(p); encuadrar([[p.lat, p.lon]], 17); } }, el('span', { class: 'ficho', n: 'yo' }, icono(ICONO_VIAJE[p.rutas[0][0].linea.tipo])),
+        el('span', {}, el('b', {}, paradaDe(p.nombre)), el('span', { class: 'menor' }, `A ${metros(d)} · ${Viajes.proximas(p, f, min, 3).map((x) => `${x.linea.n} ${horaDe(x.h)}`).join(', ') || 'sin salidas pronto'}`)))),
+      !verTodos && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace')];
+  }
 
   // ---------- paneles del menú ----------
   function abrirPanel(p) {
@@ -688,6 +927,7 @@
     if (panel === 'comisaria') return vistaComisaria();
     if (panel === 'robo') return vistaRobo();
     if (panel === 'noticias') return vistaNoticias();
+    if (panel === 'paradas') return vistaCercanas();
     if (panel === 'barco') return [cabecera('barco', 'Barco', 'A Buenos Aires, desde Montevideo o Colonia'),
       el('div', { class: 'bloque' }, filaServicio('barco', 'Buquebus', 'Horarios y billetes en su web', 'https://www.buquebus.com/'), filaServicio('barco', 'Colonia Express', 'Horarios y billetes en su web', 'https://www.coloniaexpress.com/'),
         filaServicio('bus', 'Bus de Montevideo a Colonia', 'Para salir en barco desde allí', null, () => horariosA('Montevideo', 'Colonia'))),
@@ -704,18 +944,26 @@
       ...filasLargas(largo.o, largo.d, largo.fecha), notaLargos()];
   }
   $('abrir-menu').onclick = () => {
-    const m = $('menu');
+    const m = $('menu'), otra = Object.keys(TIERRAS).find((k) => k !== tierra);
+    const enTransporte = () => { m.close(); if (destino) { modo = 'bus'; panel = null; elegido = null; calcularBuses(); abrirHoja(); pintar(); if (viaje) verCamino(); } else { abrirBusca('destino'); quiere = 'bus'; } };
     $('menu-cuerpo').replaceChildren(
       el('h3', {}, 'Si pasa algo'),
       filaServicio('policia', 'Comisaría más cercana', 'Cómo ir y teléfono', null, abrirComisaria),
       filaServicio('a-robo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
       el('h3', {}, 'Pide tus servicios fiables'), ...servicios(),
       el('h3', {}, 'Otros transportes'),
-      filaServicio('bus', 'Buses entre ciudades', 'Montevideo, costa y resto del país', null, () => abrirPanel('largos')),
-      filaServicio('bus', 'Bus por Montevideo', 'Directos, con parada y hora', null, () => { m.close(); if (destino) { modo = 'bus'; panel = null; elegido = null; calcularBuses(); abrirHoja(); pintar(); if (viaje) verCamino(); } else { abrirBusca('destino'); quiere = 'bus'; } }),
-      filaServicio('barco', 'Barco', 'A Buenos Aires', null, () => abrirPanel('barco')),
+      ...(enMallorca() ? [
+        filaServicio('bus', 'Bus, tren y metro', 'Cómo ir, con horarios y transbordos', null, enTransporte),
+        filaServicio('hora', 'Próximas salidas cerca', 'Paradas a tu alrededor, en directo', null, () => { ubicar(); siguiendo = false; abrirPanel('paradas'); }),
+        filaServicio('tren', 'Tren de Sóller', 'El turístico. En invierno suele parar: mira su web', 'https://trendesoller.com/'),
+      ] : [
+        filaServicio('bus', 'Buses entre ciudades', 'Montevideo, costa y resto del país', null, () => abrirPanel('largos')),
+        filaServicio('bus', 'Bus por Montevideo', 'Directos, con parada y hora', null, enTransporte),
+        filaServicio('barco', 'Barco', 'A Buenos Aires', null, () => abrirPanel('barco')),
+      ]),
       filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici')),
       el('h3', {}, 'La app'),
+      filaServicio('zona', `Ir a ${TIERRAS[otra].nombre}`, `Ahora ves ${pais().nombre}`, null, () => { m.close(); viajarA(otra); abrirHoja(); }),
       filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
       filaServicio('campana', 'Avisos en el móvil', 'Cuando salga una noticia en tus zonas', null, () => abrirPanel('avisos')),
       filaServicio('atajo', 'Aviso al llegar a una zona', 'Con la app Atajos del iPhone', null, () => abrirPanel('atajos')),
@@ -776,10 +1024,10 @@
 
   // ---------- si pasa algo: comisaría más cercana y guía de robo ----------
   let comisarias = null;
-  const tel = (t) => 'tel:+598' + t.replace(/\D/g, '').replace(/^0(?=9)/, ''), verTel = (t) => t.replace(/^(\d{4})(\d{4})$/, '$1 $2');
-  const llamar = (t, texto, clase = 'gordo claro') => el('a', { class: clase, href: t === '911' ? 'tel:911' : tel(t) }, texto);
+  const tel = (t, pre = '+598') => `tel:${pre}` + t.replace(/\D/g, '').replace(/^0(?=9)/, ''), verTel = (t) => t.replace(/^(\d{4})(\d{4})$/, '$1 $2').replace(/^(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3');
+  const llamar = (t, texto, clase = 'gordo claro', pre) => el('a', { class: clase, href: t.length < 4 ? 'tel:' + t : tel(t, pre) }, texto);
   async function pedirComisarias(callado) {
-    try { comisarias ||= await fetch('data/comisarias.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('comisarías ' + r.status); return r.json(); }); } catch (e) { console.warn(e); if (!callado) mensaje = 'No se ha podido cargar la lista de comisarías. En una emergencia, llama al 911.'; }
+    try { comisarias ||= await fetch('data/comisarias.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('comisarías ' + r.status); return r.json(); }); } catch (e) { console.warn(e); if (!callado) mensaje = 'No se ha podido cargar la lista de comisarías. En una emergencia, llama al ' + sos() + '.'; }
     if (panel === 'comisaria') pintar();
     colocarSitios();
   }
@@ -790,50 +1038,51 @@
   }
   function datosComisaria(c, d, i) {
     const n = nivel(zonaEn(c.lat, c.lon));
-    return [el('p', {}, [c.sin ? 'Dirección: sin datos' : c.d || 'En el mapa', c.sin || d == null ? null : `a ${metros(d)}`, c.h ? 'abierta 24 horas' : 'horario: sin datos'].filter(Boolean).join(' · ')),
+    return [el('p', {}, [c.sin ? 'Dirección: sin datos' : c.d || 'En el mapa', c.sin || d == null ? null : `a ${metros(d)}`, c.h === 1 ? 'abierta 24 horas' : c.h ? 'denuncias: ' + c.h : 'horario: sin datos'].filter(Boolean).join(' · ')),
       c.sin && el('p', { class: 'menor' }, 'Está en el pueblo, pero no sé en qué calle. Llama antes de ir.'), c.x && el('p', { class: 'menor' }, c.x),
       !c.sin && n >= 2 && el('p', { class: 'cerca' }, el('i', { n }), `Zona con aviso: ${NOMBRE[n].toLowerCase()}. ${n === 3 ? 'Ve en taxi hasta la puerta.' : momento === 'noche' ? 'De noche, mejor en taxi.' : 'Ve atento.'}`),
-      el('div', { class: 'par' }, !c.sin && boton('Cómo ir', () => irA({ nombre: c.n, lat: c.lat, lon: c.lon, parada: true }), i ? 'gordo claro' : 'gordo'), llamar(c.t, `Llamar al ${verTel(c.t)}`))];
+      el('div', { class: 'par' }, !c.sin && boton('Cómo ir', () => irA({ nombre: c.n, lat: c.lat, lon: c.lon, parada: true }), i ? 'gordo claro' : 'gordo'), llamar(c.t, `Llamar al ${verTel(c.t)}`, 'gordo claro', c.r === 'mallorca' ? '+34' : '+598'))];
   }
   // Al tocar una comisaría en el mapa.
   function vistaPuesto() {
     const c = elegido.puesto;
     return [cabecera('policia', c.n, 'Comisaría de policía', quitarElegido), el('div', { class: 'bloque comisaria' }, datosComisaria(c)),
-      el('p', { class: 'menor bloque' }, 'Teléfono y dirección: ', enlace(comisarias.fuentes[c.f], 'Ministerio del Interior'), `, consultado el ${fecha(comisarias.consultado)}. Situación: OpenStreetMap y Wikidata. Pueden cambiar.`)];
+      el('p', { class: 'menor bloque' }, 'Teléfono y dirección: ', enlace(comisarias.fuentes[c.f], c.r === 'mallorca' ? 'Policía Nacional' : 'Ministerio del Interior'), `, consultado el ${fecha(comisarias.consultado)}. ${c.r === 'mallorca' ? '' : 'Situación: OpenStreetMap y Wikidata. '}Pueden cambiar.`)];
   }
   function vistaComisaria() {
-    const cab = cabecera('policia', 'Comisaría más cercana'), sos = el('div', { class: 'par' }, llamar('911', 'Emergencia: llamar al 911', 'gordo'));
-    if (!comisarias) return [cab, sos, el('p', { class: 'bloque' }, 'Cargando la lista…')];
-    const lista = (la, lo) => comisarias.lista.map((c) => ({ c, d: Rutas.metrosEntre([la, lo], [c.lat, c.lon]) })).sort((a, b) => a.d - b.d);
+    const cab = cabecera('policia', 'Comisaría más cercana'), emergencia = el('div', { class: 'par' }, llamar(sos(), `Emergencia: llamar al ${sos()}`, 'gordo'));
+    if (!comisarias) return [cab, emergencia, el('p', { class: 'bloque' }, 'Cargando la lista…')];
+    const lista = (la, lo) => comisarias.lista.filter((c) => (c.r === 'mallorca') === enMallorca()).map((c) => ({ c, d: Rutas.metrosEntre([la, lo], [c.lat, c.lon]) })).sort((a, b) => a.d - b.d);
     let l = posicion && lista(posicion.lat, posicion.lon);
     const lejos = l && l[0].d > 1e5, aqui = l && !lejos;
     if (!aqui) { const m = mapa.getCenter(); l = lista(m.lat, m.lng); }
     const ficha = ({ c, d }, i) => el('div', { class: 'bloque comisaria' }, el('h3', {}, c.n), datosComisaria(c, d, i));
-    return [cab, sos,
-      el('p', { class: 'bloque' }, aqui ? 'Las más cercanas a donde estás, en línea recta:' : lejos ? 'Ahora no estás cerca de ninguna comisaría de Uruguay. Estas son las del centro del mapa:' : 'Aún no sé dónde estás. Estas son las más cercanas al centro del mapa:'),
+    return [cab, emergencia, enMallorca() && el('p', { class: 'bloque' }, 'En los pueblos suele atender la Guardia Civil: ', el('a', { href: 'tel:062' }, '062'), '. Policía Nacional: ', el('a', { href: 'tel:091' }, '091'), '.'),
+      el('p', { class: 'bloque' }, aqui ? 'Las más cercanas a donde estás, en línea recta:' : lejos ? `Ahora no estás cerca de ninguna comisaría de ${pais().nombre}. Estas son las del centro del mapa:` : 'Aún no sé dónde estás. Estas son las más cercanas al centro del mapa:'),
       ...l.slice(0, verTodos ? 8 : 3).map(ficha), !verTodos && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
-      el('p', { class: 'menor bloque' }, `Datos del Ministerio del Interior, consultados el ${fecha(comisarias.consultado)}: `, enlace(comisarias.fuentes.m, 'Montevideo'), ', ', enlace(comisarias.fuentes.d, 'Maldonado'), ', ', enlace(comisarias.fuentes.t, 'Rocha'), '. La situación en el mapa es de OpenStreetMap y Wikidata. Pueden cambiar.')];
+      enMallorca() ? el('p', { class: 'menor bloque' }, 'Datos de la ', enlace(comisarias.fuentes.es, 'Policía Nacional'), `, consultados el ${fecha(comisarias.consultado)}. No están los cuarteles de la Guardia Civil ni la Policía Local.`) : el('p', { class: 'menor bloque' }, `Datos del Ministerio del Interior, consultados el ${fecha(comisarias.consultado)}: `, enlace(comisarias.fuentes.m, 'Montevideo'), ', ', enlace(comisarias.fuentes.d, 'Maldonado'), ', ', enlace(comisarias.fuentes.t, 'Rocha'), '. La situación en el mapa es de OpenStreetMap y Wikidata. Pueden cambiar.')];
   }
   function compartirGuia() {
     const url = location.origin + location.pathname + '#robo';
-    if (navigator.share) navigator.share({ title: 'Me han robado: qué hacer en Uruguay', url }).catch(() => {});
+    if (navigator.share) navigator.share({ title: 'Me han robado: qué hacer en ' + pais().nombre, url }).catch(() => {});
     else copiar(url, () => { mensaje = 'Enlace copiado.'; pintar(); });
   }
   function vistaRobo() {
     const paso = (t, ...h) => el('li', {}, el('b', {}, t), ...h);
     return [cabecera('a-robo', 'Me han robado', 'Qué hacer, por orden'),
-      el('div', { class: 'par' }, llamar('911', 'Llamar al 911', 'gordo'), boton('Comisaría más cercana', abrirComisaria, 'gordo claro', 'policia')),
+      el('div', { class: 'par' }, llamar(sos(), `Llamar al ${sos()}`, 'gordo'), boton('Comisaría más cercana', abrirComisaria, 'gordo claro', 'policia')),
       el('ol', { class: 'bloque pasos-robo' },
-        paso('Ponte a salvo.', el('p', {}, 'No persigas a nadie. Entra en un sitio con gente. Si hay peligro o alguien herido, llama al 911.')),
+        paso('Ponte a salvo.', el('p', {}, `No persigas a nadie. Entra en un sitio con gente. Si hay peligro o alguien herido, llama al ${sos()}.`)),
         paso('Bloquea el móvil desde otro.', el('p', {}, el('b', {}, 'iPhone: '), 'entra en ', enlace('https://www.icloud.com/find', 'iCloud.com/find'), ', elige el iPhone y toca «Marcar como perdido». No te pide código de verificación.'),
           el('p', {}, 'No lo quites de Buscar ni dejes tu teléfono en el mensaje. ', enlace('https://support.apple.com/es-es/120837', 'Guía de Apple')),
           el('p', {}, el('b', {}, 'Android: '), enlace('https://android.com/lock', 'android.com/lock'), ', con tu número de teléfono, si lo tenías activado.')),
         paso('Llama a tu operador.', el('p', {}, 'Pide que bloqueen la línea y también el móvil, con su número IMEI.')),
         paso('Bloquea las tarjetas.', el('p', {}, 'Desde la app del banco en otro móvil, o por teléfono.')),
-        paso('Pon la denuncia.', el('p', {}, 'Ve a una comisaría con tu pasaporte, si lo tienes, y pide una copia: el seguro te la puede pedir.'),
+        enMallorca() ? paso('Pon la denuncia.', el('p', {}, 'Ve a una comisaría con tu DNI o pasaporte, si lo tienes, y pide una copia: el seguro te la puede pedir. En los pueblos, a la Guardia Civil.'),
+          el('p', {}, 'Si no hubo violencia, algunas se pueden empezar por internet: ', enlace('https://www.policia.es/_es/denuncias.php', 'Policía Nacional'), '.')) : paso('Pon la denuncia.', el('p', {}, 'Ve a una comisaría con tu pasaporte, si lo tienes, y pide una copia: el seguro te la puede pedir.'),
           el('p', {}, 'También hay ', enlace('https://denuncia.minterior.gub.uy/', 'denuncia por internet'), ', pero no sé si acepta pasaportes extranjeros.'),
           el('p', {}, 'Atención al turista de la policía: ', el('a', { href: 'tel:08008226' }, '0800 8226'), ', según la ', enlace('https://www.exteriores.gob.es/Embajadas/montevideo/es/ViajarA/Paginas/Seguridad-y-otros-aspectos.aspx', 'Embajada de España'), '.')),
-        paso('¿También el pasaporte?', el('p', {}, 'Avisa a tu consulado. El de España tiene un teléfono de urgencias, las 24 horas: ', el('a', { href: tel('094526613') }, '094 526 613'), '. ', enlace('https://www.exteriores.gob.es/Consulados/montevideo/es/Consulado/Paginas/Horario%2C-Localizacion-y-Contacto.aspx', 'Consulado'))),
+        enMallorca() ? paso('¿También el DNI?', el('p', {}, 'Dilo en la denuncia. Para renovarlo, pide cita en ', enlace('https://www.citapreviadnie.es', 'citapreviadnie.es'), '.')) : paso('¿También el pasaporte?', el('p', {}, 'Avisa a tu consulado. El de España tiene un teléfono de urgencias, las 24 horas: ', el('a', { href: tel('094526613') }, '094 526 613'), '. ', enlace('https://www.exteriores.gob.es/Consulados/montevideo/es/Consulado/Paginas/Horario%2C-Localizacion-y-Contacto.aspx', 'Consulado'))),
         paso('No te fíes de los mensajes.', el('p', {}, 'Apple nunca te escribe para decir que ha encontrado tu móvil. No des códigos ni contraseñas, y no vayas a buscarlo tú.'))),
       el('div', { class: 'bloque' }, el('h3', {}, 'Déjalo hecho antes de salir'), el('ul', { class: 'pasos-icono' },
         el('li', {}, 'Comprueba que tienes activados «Buscar mi iPhone» y «Protección en caso de robo».'),
@@ -936,10 +1185,10 @@
     const m2 = anillos(z.geometry).reduce((s, p) => s + Math.abs(p[0].reduce((a, [x, y], i, r) => { const [u, v] = r[(i + 1) % r.length]; return a + x * v - u * y; }, 0) / 2) * 110950 * 111320 * Math.cos(z.centro[0] * Math.PI / 180), 0);
     return Math.max(100, Math.round(Math.sqrt(m2 / Math.PI) / 100) * 100);
   };
-  const DEPARTAMENTO = { montevideo: 'Montevideo, Uruguay', maldonado: 'Maldonado, Uruguay', rocha: 'Rocha, Uruguay' };
+  const DEPARTAMENTO = Object.assign({}, ...Object.values(TIERRAS).map((t) => t.donde));
   function vistaAtajos() {
-    const peor = (z) => Math.max(z.properties.dia, z.properties.noche), de = posicion ? [posicion.lat, posicion.lon] : [-34.9058, -56.1913];
-    const l = zonas.filter((z) => peor(z) >= 2).map((z) => ({ z, d: Rutas.metrosEntre(de, z.centro) })).sort((a, b) => a.d - b.d), v = verTodos ? l : l.slice(0, 8);
+    const peor = (z) => Math.max(z.properties.dia, z.properties.noche), de = posicion && tierraDe(posicion.lat, posicion.lon) === tierra ? [posicion.lat, posicion.lon] : pais().centro;
+    const l = zonas.filter((z) => z.tierra === tierra && peor(z) >= 2).map((z) => ({ z, d: Rutas.metrosEntre(de, z.centro) })).sort((a, b) => a.d - b.d), v = verTodos ? l : l.slice(0, 8);
     const ficha = ({ z }) => {
       const n = z.properties.nombre, soloNoche = z.properties.dia < 2, corto = n.split(', ')[0].replace(/ \(.*/, ''), texto = `${corto}: ${NOMBRE[peor(z)].toLowerCase()}${soloNoche ? ' de noche' : ''}. ${recomienda(z, soloNoche ? 'noche' : z.properties.noche >= z.properties.dia ? 'noche' : 'dia')}`;
       return el('details', { class: 'zona-atajo' }, el('summary', {}, el('span', {}, el('i', { n: peor(z) }), n, soloNoche && el('span', { class: 'menor' }, ' · de noche'))),
@@ -954,7 +1203,7 @@
         el('li', {}, 'En la ubicación, busca la de la lista de abajo. Mira que caiga en su sitio y arrastra el círculo azul hasta el tamaño que pone.'), el('li', {}, 'Si pone horario, elige ese intervalo de tiempo.'),
         el('li', {}, 'Elige ', el('b', {}, 'Ejecutar inmediatamente'), ' (o apaga «Solicitar confirmación») y toca Siguiente.'), el('li', {}, 'Añade la acción ', el('b', {}, 'Mostrar notificación'), ', pega el texto y guarda.')),
         el('p', { class: 'menor' }, 'Los nombres pueden cambiar un poco según tu versión de iOS. ', enlace('https://support.apple.com/es-es/guide/shortcuts/apdfbdbd7123/ios', 'Guía de Apple'))),
-      el('div', { class: 'bloque' }, el('h3', {}, posicion ? 'Zonas con aviso, por cercanía' : 'Zonas con aviso, desde el centro de Montevideo'), v.map(ficha), l.length > v.length && boton(`Ver las ${l.length}`, () => { verTodos = true; pintar(); }, 'enlace')),
+      el('div', { class: 'bloque' }, el('h3', {}, posicion ? 'Zonas con aviso, por cercanía' : 'Zonas con aviso, desde ' + pais().deCentro), v.map(ficha), l.length > v.length && boton(`Ver las ${l.length}`, () => { verTodos = true; pintar(); }, 'enlace')),
       el('p', { class: 'menor bloque' }, 'El círculo no sigue la forma exacta del barrio, y a veces el iPhone avisa tarde o no avisa. Es una ayuda: mira el mapa antes de salir.')];
   }
 
@@ -1055,6 +1304,7 @@
     else if (elegido?.aviso) v = vistaAviso();
     else if (elegido?.sitio) v = vistaSitio();
     else if (elegido?.puesto) v = vistaPuesto();
+    else if (elegido?.parada) v = vistaParada();
     else if (elegido) v = vistaZona();
     else if (destino) v = vistaDestino();
     else if (posicion) v = vistaAqui();
@@ -1082,7 +1332,7 @@
   new ResizeObserver(() => document.documentElement.style.setProperty('--hoja', hoja.offsetHeight + 'px')).observe(hoja);
 
   // ---------- buscador ----------
-  const q = $('q'), sugeridos = ['Terminal Tres Cruces (buses y shopping)', 'Mercado del Puerto', 'Punta Carretas Shopping'];
+  const q = $('q'), sugeridos = { includes: (n) => pais().sugeridos.includes(n) };
   let espera, resultados = [];
   function fila(r, accion) {
     const z = r.yo ? null : zonaEn(r.lat, r.lon), n = r.yo ? 'yo' : clase(z);
@@ -1118,9 +1368,23 @@
     resultados = [...justo, ...resultados, ...otros.filter((r) => !justo.includes(r))];
     l.replaceChildren(...(resultados.length ? resultados.map(filaParada) : [el('p', { class: 'menor', style: 'margin:18px 6px' }, 'No encuentro nada parecido. Prueba con el pueblo más cercano.')]));
   }
+  // Estaciones y paradas por su nombre, una vez cada una.
+  let paradasNombre = null;
+  function nombresParadas() {
+    if (paradasNombre) return paradasNombre;
+    const v = new Map();
+    for (const p of Viajes.datos.paradas) {
+      if (!p.rutas.length) continue;
+      const tipo = Math.max(...p.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo))), n = paradaDe(p.nombre).replace(/ \d$/, ''), k = tipo ? `Estació ${n.replace(/^Estació /, '')} (${tipo === 2 && !p.rutas.some(([r]) => r.linea.tipo === 1) ? 'metro' : p.rutas.some(([r]) => r.linea.tipo === 2) ? 'tren y metro' : 'tren'})` : `Parada ${n}`;
+      if (!v.has(k)) v.set(k, [k, p.lat, p.lon]);
+    }
+    return (paradasNombre = [...v.values()]);
+  }
   function buscarSitios(t) {
     const c = mapa.getCenter(), ref = posicion && Rutas.redDe(posicion.lat, posicion.lon) ? [posicion.lat, posicion.lon] : [c.lat, c.lng];
-    return Rutas.buscar(t, { lugares, ref, zonas: zonas.map((z) => ({ nombre: z.properties.nombre, detalle: '', lat: z.centro[0], lon: z.centro[1] })) });
+    const suyos = lugares.filter((x) => tierraDe(x[1], x[2]) === tierra);
+    if (enMallorca() && Viajes.datos) suyos.push(...nombresParadas());
+    return Rutas.buscar(t, { lugares: suyos, redes: pais().redes, ref, zonas: zonas.filter((z) => z.tierra === tierra).map((z) => ({ nombre: z.properties.nombre, detalle: '', lat: z.centro[0], lon: z.centro[1] })) });
   }
   function elegir(r) {
     if (eligiendo.startsWith('largo')) { const k = eligiendo.slice(-1); cerrarBusca(); largo = { ...largo, [k]: r.i, ['nota' + k]: r.nota || '' }; verTodos = false; pintar(); return; }
@@ -1136,12 +1400,12 @@
         rec.length && el('h3', {}, 'Recientes', boton('Borrar', () => { guardado.poner([]); listar(); }, 'enlace')),
         ...rec.map((r) => fila({ ...r, icono: 'reciente' })),
         el('h3', {}, 'Sitios'), ...lugares.filter((x) => sugeridos.includes(x[0])).map(([nombre, lat, lon]) => fila({ tipo: 'lugar', nombre, lat, lon })),
-        el('p', { class: 'menor', style: 'margin:18px 6px' }, 'Escribe una calle con número, una esquina («18 de Julio y Ejido»), un barrio, un pueblo o un lugar.'),
+        el('p', { class: 'menor', style: 'margin:18px 6px' }, 'Escribe una calle con número, una esquina («' + pais().ejemplo + '»), un barrio, un pueblo o un lugar.'),
       ].filter(Boolean));
       return;
     }
     resultados = buscarSitios(t);
-    const faltan = Object.keys(Rutas.redes).length < Rutas.REGIONES.length;
+    const faltan = pais().redes.some((r) => !Rutas.redes[r]);
     l.replaceChildren(...resultados.map((r) => fila(r)), ...(resultados.length && !faltan ? [] : [el('p', { class: 'menor', style: 'margin:18px 6px' }, faltan ? 'Cargando el callejero…' : 'No encuentro nada con ese nombre. Prueba solo con la calle, o toca el punto en el mapa.')]));
   }
   function abrirBusca(para) {
@@ -1161,7 +1425,7 @@
   $('caja').onsubmit = (e) => { e.preventDefault(); clearTimeout(espera); listar(); if (q.value.trim().length > 1 && resultados.length) elegir(resultados[0]); };
 
   function cargarRedes() {
-    for (const r of Rutas.REGIONES) {
+    for (const r of pais().redes) {
       if (Rutas.redes[r]) continue;
       Rutas.cargar(r).then(() => {
         if (!$('buscador').hidden) listar();
@@ -1185,14 +1449,14 @@
     if (posicion) { avanzar(); alertar(); }
     pintar();
   }
-  // Noche es desde que se pone el sol hasta que sale, calculado para donde estás (o Montevideo, si estás fuera de Uruguay).
-  const alSol = () => { const { lat, lon } = posicion || {}; return lat < -30 && lat > -35.2 && lon < -53 && lon > -58.6 ? [lat, lon] : [-34.9, -56.17]; };
+  // Noche es desde que se pone el sol hasta que sale, calculado para donde estás (o para la ciudad que miras, si estás lejos).
+  const alSol = () => (posicion && tierraDe(posicion.lat, posicion.lon) === tierra ? [posicion.lat, posicion.lon] : pais().centro);
   const segunHora = (t = Date.now()) => (Sol.arriba(t, ...alSol()) ? 'dia' : 'noche');
-  const cambioSol = () => new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Montevideo' }).format(Sol.cambio(Date.now(), ...alSol()));
+  const cambioSol = () => new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', timeZone: pais().tz }).format(Sol.cambio(Date.now(), ...alSol()));
   let sol = '';
   $('momento').onclick = () => {
     const m = momento === 'dia' ? 'noche' : 'dia';
-    mensaje = `${m === 'noche' ? 'Modo noche: ves los avisos de noche.' : 'Modo día: ves los avisos de día.'} Cambia solo a las ${cambioSol()}, cuando ${segunHora() === 'dia' ? 'se pone' : 'sale'} el sol en Uruguay.`;
+    mensaje = `${m === 'noche' ? 'Modo noche: ves los avisos de noche.' : 'Modo día: ves los avisos de día.'} Cambia solo a las ${cambioSol()}, cuando ${segunHora() === 'dia' ? 'se pone' : 'sale'} el sol en ${pais().nombre}.`;
     ponerMomento(m);
   };
   // Al ponerse o salir el sol cambia solo, aunque antes lo hubieras cambiado a mano.
@@ -1321,6 +1585,7 @@
   function llega(p) {
     const primera = !posicion, { latitude: lat, longitude: lon, accuracy: precision, heading, speed } = p.coords;
     posicion = { lat, lon, precision };
+    if (primera) { if (!destino) ponerTierra(tierraDe(lat, lon)); pintarTierra(); }
     mensaje = '';
     const ll = [lat, lon];
     if (!marca) {
@@ -1354,7 +1619,7 @@
     mensaje = '';
     if (!('geolocation' in navigator)) { mensaje = 'Este navegador no permite usar la ubicación.'; return pintar(); }
     elegido = null; panel = null; siguiendo = !destino || !!guia;
-    if (posicion) { siguiendo = true; pintar(); encuadrar([[posicion.lat, posicion.lon]], Math.max(mapa.getZoom(), 16)); }
+    if (posicion) { siguiendo = true; if (!destino) ponerTierra(tierraDe(posicion.lat, posicion.lon)); pintar(); encuadrar([[posicion.lat, posicion.lon]], Math.max(mapa.getZoom(), 16)); }
     if (vigilando === null) {
       if (!posicion) $('ubicar').classList.add('busca-gps');
       vigilando = navigator.geolocation.watchPosition(llega, falla, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
@@ -1372,27 +1637,30 @@
   const leer = (u) => fetch(u, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
   const prensaLista = leer('data/noticias.json').catch((e) => { console.warn(e); return null; });
   pedidas = Date.now();
-  Promise.all([leer('data/zonas.geojson'), leer('data/avisos.json'), leer('data/lugares.json'), leer('data/sitios.json').catch((e) => { console.error(e); return { sitios: [] }; }), leer('data/enlaces.json').catch((e) => { console.error(e); return enlaces; }), prensaLista]).then(([g, a, l, s, web, np]) => {
+  Promise.all([leer('data/zonas.geojson'), leer('data/zonas-mallorca.geojson'), leer('data/avisos.json'), leer('data/lugares.json'), leer('data/sitios.json').catch((e) => { console.error(e); return { sitios: [] }; }), leer('data/enlaces.json').catch((e) => { console.error(e); return enlaces; }), prensaLista]).then(([g, gm, a, l, s, web, np]) => {
     enlaces = web;
-    zonas = g.features; meta = g; avisos = a.avisos; lugares = l.lugares; sitios = s.sitios;
+    g.features.push(...gm.features); zonas = g.features; meta = g; avisos = a.avisos; lugares = l.lugares; sitios = s.sitios;
+    lugares.push(...(gm.lugares || []));
     if (np) ponerNoticias(np);
     const yaEsta = new Set(lugares.map((x) => Rutas.normal(x[0])));
     for (const x of sitios) if (!yaEsta.has(Rutas.normal(x.n))) lugares.push([x.n, x.lat, x.lon]);
     for (const z of zonas) {
+      z.tierra = z.properties.region === 'mallorca' ? 'mallorca' : 'uruguay'; tierraZona.set(z.properties.nombre, z.tierra);
       const p = anillos(z.geometry).map((x) => x[0]).reduce((m, r) => (r.length > m.length ? r : m)), todos = anillos(z.geometry).flat(2);
       const xs = todos.map((c) => c[0]), ys = todos.map((c) => c[1]);
       z.caja = [Math.min(...ys), Math.min(...xs), Math.max(...ys), Math.max(...xs)];
-      z.centro = centro(p);
+      z.centro = z.properties.centro || centro(p);
     }
     momento = sol = segunHora();
     for (const x of sitios) x.zona = zonaEn(x.lat, x.lon);
     capa = L.geoJSON(g, { style: estilo, interactive: false }).addTo(mapa);
     pintarAvisos(); pedirComisarias(true);
     ponerMomento(momento);
-    if (!posicion && !destino) encuadrar(VISTAS.Montevideo);
+    if (!posicion && !destino) encuadrar(Object.values(pais().vistas)[0]);
     cargarRedes();
+    if (enMallorca()) pedirViajes();
     pedirCambio();
-    pintarRed();
+    pintarRed(); pintarTierra();
     // La primera vez, el recorrido; no si se abre desde un aviso o un enlace a algo concreto.
     if (!Recorrido.visto() && !location.hash) Recorrido.empezar();
     irAviso(location.hash);
