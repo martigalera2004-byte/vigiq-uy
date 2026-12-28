@@ -11,7 +11,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 Z = 14
 sale = {}
-for region in ("montevideo", "maldonado", "rocha"):
+for region in ("montevideo", "maldonado", "rocha", "mallorca"):
     d = json.loads((RAIZ / f"data/red-{region}.json").read_text())
     a, b = d["o"]
     v = set()

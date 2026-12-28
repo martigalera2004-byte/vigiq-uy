@@ -15,7 +15,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=7f399058ac">
+<link rel="stylesheet" href="css/app.css?v=e04bced11d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -66,6 +66,7 @@
   <symbol id="i-gasolina" viewBox="0 0 24 24"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M7.500 9.500h4M14 11.500h1.500a1.500 1.500 0 0 1 1.500 1.500v3a1.500 1.500 0 0 0 3 0V9.500L17 6.500"/></symbol>
   <symbol id="i-hospital" viewBox="0 0 24 24"><rect x="4.500" y="4.500" width="15" height="15" rx="3"/><path d="M9.500 8.500v7M14.500 8.500v7M9.500 12h5"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 4.500c4.700 0 8 2.900 8 6.800s-3.300 6.800-8 6.800c-.8 0-1.600-.1-2.300-.2L5.500 20l.8-3.500C4.900 15.200 4 13.400 4 11.300c0-3.900 3.300-6.800 8-6.800zM8.700 11.400h.1M12 11.400h.1M15.300 11.400h.1"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 19.500v-15M5.500 11 12 4.500l6.500 6.500"/></symbol>
   <symbol id="i-cambio" viewBox="0 0 24 24"><path d="M7.500 4.500v14m0 0-3.500-3.500m3.500 3.500 3.500-3.500M16.500 19.500v-14m0 0L13 9m3.500-3.500L20 9"/></symbol>
   <symbol id="i-hora" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.300l3.500 2"/></symbol>
 </svg>
@@ -113,6 +114,13 @@
   <div class="menu-techo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="img/icono.svg?v=5"/></svg><h2 tabindex="-1" autofocus>Vigía</h2>
     <button type="button" id="cerrar-menu" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
   <div id="menu-cuerpo"></div>
+</dialog>
+
+<dialog id="chat" class="chat" aria-labelledby="chat-titulo">
+  <div class="chat-techo"><h2 id="chat-titulo" tabindex="-1" autofocus>Preguntar</h2><button type="button" id="cerrar-chat" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
+  <div class="chat-log" id="chat-log" role="log" aria-live="polite" tabindex="0"></div>
+  <div class="chat-ideas" id="chat-ideas" role="group" aria-label="Ideas" hidden></div>
+  <form class="chat-forma" id="chat-forma"><input id="chat-campo" type="text" maxlength="500" enterkeyhint="send" autocomplete="off" placeholder="Escribe tu pregunta" aria-label="Tu pregunta"><button type="submit" aria-label="Enviar"><svg class="i"><use href="#i-enviar"/></svg></button></form>
 </dialog>
 
 <dialog id="visor" class="visor" aria-labelledby="visor-titulo">
@@ -178,6 +186,7 @@
 <script src="js/transporte.js?v=13741abfd7"></script>
 <script src="js/viajes.js?v=9ae6507e67"></script>
 <script src="js/recorrido.js?v=f2107fb7a2"></script>
-<script src="js/app.js?v=a57aa34abf"></script>
+<script src="js/chat.js?v=dfa01ee104"></script>
+<script src="js/app.js?v=9cac0f8c59"></script>
 </body>
 </html>

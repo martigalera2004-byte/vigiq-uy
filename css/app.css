@@ -310,3 +310,28 @@ dialog p{margin:12px 0}
 .local{display:grid;place-items:center}
 .local::before{content:"";position:absolute;width:30px;height:30px;border-radius:50% 50% 50% 8px;rotate:-45deg;background:#b3236f;border:2px solid #fff;box-shadow:0 2px 6px #0005}
 .local .i{position:relative;width:17px;height:17px;color:#fff}
+
+/* Preguntar a Claude */
+.chips .pregunta{background:var(--tinta);color:var(--papel)}.chips .pregunta .i,:root[data-momento=noche] .chips .pregunta .i{color:inherit}
+.chat{position:fixed;inset:0 0 auto;margin:0 auto;width:min(560px,100vw);max-width:none;height:100dvh;max-height:none;border-radius:0;padding:0;background:var(--papel);color:var(--tinta)}
+.chat[open]{display:flex;flex-direction:column}
+.chat-techo{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 8px 6px 18px}
+.chat-techo h2{font-size:22px;font-weight:800}.chat-techo h2:focus{outline:0}
+.chat-techo button{width:48px;height:48px;display:grid;place-items:center}
+.chat-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.dicho{max-width:92%;overflow-wrap:anywhere;display:grid;gap:8px}
+.dicho p{margin:0}.dicho p.menor{margin-top:2px}
+.dicho ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.dicho a:not(.dicho-botones a){color:var(--enlace)}
+.yo-digo{align-self:flex-end;max-width:84%;padding:10px 15px;border-radius:20px 20px 6px 20px;background:var(--mar);color:#fff}
+.espera{color:var(--suave);animation:late 1.4s ease-in-out infinite}
+@keyframes late{50%{opacity:.45}}
+.dicho-botones{display:flex;flex-wrap:wrap;gap:8px}
+.dicho-botones>*{min-height:44px;display:flex;align-items:center;padding:6px 15px;border-radius:15px;background:var(--hundido);color:var(--tinta);font-weight:600;text-decoration:none;text-align:left}
+.chat-ideas{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 10px}
+.chat-ideas button{min-height:44px;padding:6px 15px;border-radius:15px;box-shadow:inset 0 0 0 2px var(--linea);font-weight:600;text-align:left}
+.chat-forma{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.chat-forma input{flex:1;height:50px;padding:0 18px;border:0;border-radius:18px;background:var(--hundido)}
+.chat-forma button{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:18px;background:var(--accion);color:var(--sobre)}
+.ocupado .chat-forma button{opacity:.4}
+@media (prefers-reduced-motion:reduce){.espera{animation:none}}

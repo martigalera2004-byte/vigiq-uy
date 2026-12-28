@@ -24,3 +24,7 @@ El repositorio y la web son públicos.
 1. `git pull --rebase` (un robot hace commits de noticias cada hora).
 2. `python3 -B herramientas/poner_version.py`
 3. Probar en un móvil simulado, con Uruguay y con Mallorca.
+
+## Netlify
+
+Plan gratis: 300 créditos al mes, y cada publicación gasta 15. Publicar allí solo cuando cambie `avisos/`, y juntar los cambios en una sola vez.

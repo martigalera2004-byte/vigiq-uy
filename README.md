@@ -82,3 +82,11 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 - «Comisaría más cercana» usa `data/comisarias.json`, que crea `herramientas/construir_comisarias.py` con las listas del Ministerio del Interior. Si falta la dirección o el horario, la app lo dice.
 - «Me han robado» es una guía fija en `js/app.js` (`vistaRobo`), con sus fuentes. Se abre directamente con `#robo`, y la lista de comisarías con `#comisaria`.
 - Las comisarías salen también en el mapa (se ocultan en el filtro). Las marcadas con `sin` no se dibujan, porque no se sabe dónde están.
+
+## Preguntar (chat con Claude)
+
+- `js/chat.js` pinta el chat; `avisos/netlify/functions/chat.mjs` pasa la conversación a Claude Haiku con la IA que incluye Netlify. No hay ninguna clave en el código.
+- El modelo no contesta de memoria sobre zonas, rutas, horarios, locales, noticias ni comisarías: se lo pide a la app (`herramientas` en `js/app.js`), que responde con sus datos y sin coordenadas.
+- Las normas del chat están en `avisos/lib/guion.mjs`.
+- **Tope de gasto** en `avisos/lib/gasto.mjs`: 0,05 $ al día y 0,40 $ cada 31 días (unos 72 de los 300 créditos mensuales del plan gratis de Netlify). Si se gastaran los 300, Netlify pararía también los avisos.
+- No se guarda ni se registra lo que se pregunta. En el móvil, la conversación se pierde al cerrar la app.
