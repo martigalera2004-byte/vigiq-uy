@@ -59,7 +59,7 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 ## Noticias automáticas
 
 - `.github/workflows/noticias.yml` ejecuta `herramientas/noticias.py` cada hora en GitHub y publica `data/noticias.json` si hay novedades.
-- Lee las listas que publican siete medios para programas (sitemap de noticias o RSS). Son reglas fijas, sin inteligencia artificial. Guarda solo titular, medio, fecha y enlace.
+- Lee las listas que publican seis medios para programas (sitemap de noticias o RSS). Son reglas fijas, sin inteligencia artificial. Guarda solo titular, medio, fecha y enlace.
 - Pone un punto en el mapa si la noticia nombra un cruce que existe en el callejero y cuadra con el barrio. Si solo nombra una zona, sale en la ficha de la zona. Ante la duda, no publica. No cambia el color de las zonas.
 - Una queja caduca a los 90 días y un suceso a los 30. Los avisos revisados a mano siguen en `data/avisos.json` y tienen preferencia.
 - `herramientas/calles_numeradas.json`: números de las calles de la península de Punta del Este (OpenStreetMap).

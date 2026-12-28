@@ -181,7 +181,7 @@
       prensa && !noticias.length && el('p', { class: 'bloque' }, 'No hay noticias recientes. No significa que no pase nada.'),
       v.length > 0 && el('ul', { class: 'noticias bloque' }, v.map((n) => filaNoticia(n, true))),
       noticias.length > v.length && boton(`Ver las ${noticias.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
-      el('p', { class: 'menor bloque' }, 'Se leen solas varias veces al día en Montevideo Portal, Telenoche, Subrayado, El Observador, Teledoce, Cadena del Mar y FM Gente. Puede haber errores o faltar noticias. No cambian el color de las zonas.')];
+      el('p', { class: 'menor bloque' }, 'Se leen solas varias veces al día en Montevideo Portal, Telenoche, Subrayado, El Observador, Cadena del Mar y FM Gente. Puede haber errores o faltar noticias. No cambian el color de las zonas.')];
   }
 
   // ---------- qué recomendar ----------

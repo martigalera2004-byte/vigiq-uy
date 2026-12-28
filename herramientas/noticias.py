@@ -26,7 +26,6 @@ MEDIOS = [
     ("El Observador", "https://www.elobservador.com.uy/sitemap-news.xml"),
     ("Montevideo Portal", "https://www.montevideo.com.uy/anxml.aspx?58"),
     ("Montevideo Portal", "https://www.montevideo.com.uy/anxml.aspx?59"),
-    ("Teledoce", "https://www.teledoce.com/feed"),
     ("Cadena del Mar", "https://cadenadelmar.uy/estaticas/xml/sitemap-news.xml"),
     ("FM Gente", "https://www.fmgente.com.uy/sitemap-news.xml"),
 ]
