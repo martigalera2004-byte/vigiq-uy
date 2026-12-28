@@ -1,4 +1,4 @@
-"""Lee las noticias de medios uruguayos y escribe data/noticias.json. Lo ejecuta GitHub cada hora (.github/workflows/noticias.yml).
+"""Lee las noticias de medios de Uruguay y de Mallorca y escribe data/noticias.json. Lo ejecuta GitHub cada hora (.github/workflows/noticias.yml).
 
 Uso:  python3 herramientas/noticias.py
 Solo usa la biblioteca estándar de Python. No usa inteligencia artificial: son reglas fijas y, ante la duda, no publica.
@@ -7,12 +7,15 @@ Qué guarda de cada noticia: titular original, medio, fecha y enlace. Nunca escr
   - Con cruce de calles que existe en data/red-*.json y cuadra con el barrio  → punto en el mapa.
   - Si solo nombra un barrio o una localidad del mapa                         → lista de noticias de esa zona, sin punto.
   - Si no se sabe dónde fue, es de otro departamento, de política o del juzgado → no se guarda.
-Las noticias no cambian el color de las zonas.
+Las noticias no cambian el color de las zonas. Las reglas de Mallorca están en noticias_mallorca.py.
 """
 import gzip, html, json, math, re, sys, time, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import noticias_mallorca as mallorca
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "data/noticias.json"
@@ -30,6 +33,7 @@ MEDIOS = [
     ("FM Gente", "https://www.fmgente.com.uy/sitemap-news.xml"),
 ]
 DIAS_ATRAS = 3      # noticias más viejas que esto ya no se miran
+DIAS_MALLORCA = 7   # su lista guarda unos 5 días
 MAX_PAGINAS = 60    # por ejecución
 
 # ---------- qué noticias interesan ----------
@@ -226,8 +230,8 @@ def limpio(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", s or ""))))).strip()
 
 
-def dia(s):
-    """Fecha en Uruguay (AAAA-MM-DD) o None."""
+def dia(s, tz=UY):
+    """Fecha local (AAAA-MM-DD) o None."""
     s = (s or "").strip()
     try:
         d = datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -236,7 +240,7 @@ def dia(s):
             d = datetime.strptime(s, "%a, %d %b %Y %H:%M:%S %z")
         except ValueError:
             return None
-    return (d.astimezone(UY) if d.tzinfo else d).date().isoformat()
+    return (d.astimezone(tz) if d.tzinfo else d).date().isoformat()
 
 
 def listado(xml):
@@ -264,6 +268,15 @@ def articulo(h):
         if m:
             c = " ".join(re.findall(r"<p[^>]*>(.*?)</p>", m[1][:40000], re.S)) or m[1][:6000]
     return limpio(t), dia(f), limpio(c)
+
+
+def listado_atom(xml):
+    """[(enlace, titular, fecha, resumen)] de una lista Atom (Última Hora)."""
+    sale = []
+    for x in re.findall(r"<entry>.*?</entry>", xml, re.S):
+        g = lambda t: limpio((re.search(rf"<{t}[^>]*>(.*?)</{t}>", x, re.S) or ["", ""])[1])
+        sale.append((g("id"), g("title"), dia(g("published") or g("updated"), ZoneInfo("Europe/Madrid")), re.sub(r"\s*Seguir leyendo.*", "", g("content") or g("summary"))))
+    return sale
 
 
 # ---------- decidir ----------
@@ -399,8 +412,28 @@ def main():
             n = len(lista)
             anadir(lista, {"titular": titulo, "medio": medio, "url": final if final.startswith("https://") else url, **d})
             nuevas += len(lista) - n
+    sitios = mallorca.Sitios(dentro)
+    for medio, url_lista in mallorca.MEDIOS:
+        try:
+            l = listado_atom(bajar(url_lista)[0])
+            if not l:
+                raise ValueError("lista vacía")
+        except Exception as e:
+            print("No se pudo leer", medio, repr(e)[:120])
+            fallos.append(medio)
+            continue
+        for url, titulo, f, resumen in l:
+            if not f or not url.startswith("https://") or url in vistos or (hoy - datetime.fromisoformat(f).date()).days > DIAS_MALLORCA:
+                continue
+            vistos[url] = f
+            d, motivo = mallorca.decidir(sitios, titulo, f, resumen)
+            print(f"{f} [{motivo}] {medio}: {titulo[:90]}" + (f" → {d['zonas']}" if d else ""))
+            if d:
+                n = len(lista)
+                anadir(lista, {"titular": titulo, "medio": medio, "url": url, **d})
+                nuevas += len(lista) - n
     lista = sorted((n for n in lista if (hoy - datetime.fromisoformat(n["fecha"]).date()).days <= CADUCA[n["tipo"]]), key=lambda n: n["fecha"], reverse=True)
-    vistos = {u: f for u, f in vistos.items() if (hoy - datetime.fromisoformat(f).date()).days <= DIAS_ATRAS + 1}
+    vistos = {u: f for u, f in vistos.items() if (hoy - datetime.fromisoformat(f).date()).days <= DIAS_MALLORCA + 1}
     d = {"revisado": ahora.isoformat(timespec="minutes"), "fallos": sorted(set(fallos)), "noticias": lista, "vistos": vistos}
     # Sin novedades, la hora de revisión se apunta como mucho cada 6 horas, para no publicar la web sin motivo.
     igual = json.dumps(lista) == json.dumps(json.loads(SALIDA.read_text())["noticias"]) if SALIDA.exists() else False

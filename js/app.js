@@ -149,7 +149,7 @@
     const t = (a.titular || a.motivo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const tiros = /\b(balea|balacer|balazo|tirote|disparo|dispararon|a tiros|un tiro|de bala\b)/.test(t), muerte = /\b(asesin|homicid|femicid|mataron|mato a|muert[oea]|murio)/.test(t);
     const arma = /\bapunal/.test(t), robo = /\b(robo|robos|robar|robaron|robada|robado|roban|hurt|rapin|asalt|arrebat|copamiento|motochorro|ladron|se llevaron|se llevo)/.test(t);
-    const l = [a.tipo === 'queja' && 'Queja de vecinos', tiros && 'Disparos', muerte && 'Muerte violenta', arma && 'Ataque con cuchillo', robo && (a.tipo === 'queja' ? 'Robos' : 'Robo')].filter(Boolean);
+    const l = [a.tipo === 'queja' && 'Queja de vecinos', tiros && 'Disparos', muerte && 'Muerte violenta', arma && 'Ataque con cuchillo', !arma && !tiros && !muerte && a.tipo !== 'queja' && /\b(corta el cuello|cuter|navaj|cuchill|machete|golpea|punetazo|botellazo|paliza|agred|reyerta)/.test(t) && 'Agresión o amenaza', robo && (a.tipo === 'queja' ? 'Robos' : 'Robo')].filter(Boolean);
     a.k = tiros || muerte || arma ? 'disparos' : a.tipo === 'queja' ? 'queja' : robo ? 'robo' : 'otro';
     a.que = l.join(' · ') || 'Otro suceso';
     return a;
@@ -196,15 +196,15 @@
   }
   function vistaNoticias() {
     if (!pais().medios) return [cabecera('noticia', 'Últimas noticias', pais().nombre), nota('Todavía no leo noticias de aquí. Las zonas y los avisos revisados a mano sí están en el mapa.')];
-    const deAqui = noticias.filter((n) => n.zonas.some((x) => tierraZona.get(x) === tierra));
+    const fallos = (prensa?.fallos || []).filter((f) => pais().medios.includes(f)), deAqui = noticias.filter((n) => n.r === tierra || n.zonas.some((x) => tierraZona.get(x) === tierra));
     const v = verTodos ? deAqui : deAqui.slice(0, 10), h = prensa && new Date(prensa.revisado), horas = h && (Date.now() - h) / 36e5;
     const cuando = h && `${h.toLocaleDateString('es', { day: 'numeric', month: 'short' })} a las ${h.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
     return [cabecera('noticia', 'Últimas noticias', 'Robos y violencia en las zonas del mapa'),
-      !prensa ? nota('No se han podido cargar las noticias.') : el('p', { class: 'menor bloque' }, `Revisado el ${cuando}.`, horas > 24 && el('b', {}, ' Hace más de un día: puede faltar algo reciente.'), prensa.fallos.length > 0 && ` No se pudo leer: ${prensa.fallos.join(', ')}.`),
+      !prensa ? nota('No se han podido cargar las noticias.') : el('p', { class: 'menor bloque' }, `Revisado el ${cuando}.`, horas > 24 && el('b', {}, ' Hace más de un día: puede faltar algo reciente.'), fallos.length > 0 && ` No se pudo leer: ${fallos.join(', ')}.`),
       prensa && !deAqui.length && el('p', { class: 'bloque' }, 'No hay noticias recientes. No significa que no pase nada.'),
       v.length > 0 && el('ul', { class: 'noticias bloque' }, v.map((n) => filaNoticia(n, true))),
       deAqui.length > v.length && boton(`Ver las ${deAqui.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
-      el('p', { class: 'menor bloque' }, `Se leen solas varias veces al día en ${pais().medios}. Puede haber errores o faltar noticias. No cambian el color de las zonas.`)];
+      el('p', { class: 'menor bloque' }, `Se leen solas varias veces al día en ${pais().medios}. ${enMallorca() ? 'Es un solo medio, así que faltarán. ' : ''}Puede haber errores o faltar noticias. No cambian el color de las zonas.`)];
   }
 
   // ---------- qué recomendar ----------
@@ -1167,8 +1167,8 @@
   // ---------- avisos con la app cerrada ----------
   // El móvil da su dirección de avisos y las zonas elegidas al servicio de la carpeta avisos/, que mira las noticias y avisa.
   const SERVICIO = 'https://vigia-avisos.netlify.app/movil';
-  const REGIONES = { montevideo: 'Montevideo', maldonado: 'Maldonado', rocha: 'Rocha' };
-  let avisa = { z: Object.keys(REGIONES).map((r) => '@' + r), si: false, falta: false }, suscrito = null, ocupado = '', zonasAbiertas = false, esperaZonas = null;
+  const REGIONES = { montevideo: 'Montevideo', maldonado: 'Maldonado', rocha: 'Rocha', mallorca: 'Mallorca' };
+  let avisa = { z: ['@montevideo', '@maldonado', '@rocha', '@mallorca'], si: false, falta: false }, suscrito = null, ocupado = '', zonasAbiertas = false, esperaZonas = null;
   try { const a = JSON.parse(localStorage.getItem('avisos')); if (a && !a.k && Array.isArray(a.z)) avisa = { ...avisa, ...a }; } catch { /* navegación privada */ }
   const guardarAvisa = () => { try { localStorage.setItem('avisos', JSON.stringify(avisa)); } catch { /* navegación privada */ } };
   const puedeAvisar = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
@@ -1242,9 +1242,9 @@
     return [cab,
       el('p', { class: 'bloque' }, hecho ? 'Activados. Te avisa cuando la prensa publica un robo o un suceso en tus zonas.' : 'Te llega un aviso cuando la prensa publica un robo o un suceso en las zonas que elijas.'),
       el('div', { class: 'par' }, hecho ? b('Probar aviso', probarAviso, 'probar', 'gordo claro') : b('Activar avisos', activarAvisos, 'activar')),
-      el('div', { class: 'bloque' }, el('h3', {}, 'Tus zonas'), Object.entries(REGIONES).map(([r, t]) => casilla('@' + r, r === 'montevideo' ? 'Todo Montevideo' : `Toda la costa de ${t}`)),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Tus zonas'), Object.entries(REGIONES).map(([r, t]) => casilla('@' + r, r === 'montevideo' ? 'Todo Montevideo' : r === 'mallorca' ? 'Toda Mallorca' : `Toda la costa de ${t}`)),
         el('details', { open: zonasAbiertas, ontoggle: (e) => { zonasAbiertas = e.target.open; } }, el('summary', {}, 'Elegir barrios y pueblos'),
-          Object.entries(REGIONES).map(([r, t]) => [el('h3', {}, t), zonas.filter((z) => z.properties.region === r).map((z) => z.properties.nombre).sort((x, y) => x.localeCompare(y, 'es')).map((n) => casilla(n, n, '@' + r))])),
+          Object.entries(REGIONES).map(([r, t]) => [el('h3', {}, t), zonas.filter((z) => z.properties.region === r && z.properties.nombre !== 'Palma (otras zonas)').map((z) => z.properties.nombre).sort((x, y) => x.localeCompare(y, 'es')).map((n) => casilla(n, n, '@' + r))])),
         !avisa.z.length ? el('p', { class: 'menor' }, 'Elige al menos una zona.') : hecho && el('p', { class: 'menor' }, avisa.falta ? 'Guardando… Sin conexión se guarda la próxima vez que abras la app.' : 'Zonas guardadas.')),
       el('p', { class: 'menor bloque' }, 'No son avisos en directo: una noticia puede tardar horas en salir, y muchas no salen nunca. El aviso no sabe dónde estás.'),
       hecho && el('button', { type: 'button', class: 'enlace', disabled: !!ocupado, onclick: apagarAvisos }, 'Apagar los avisos')];

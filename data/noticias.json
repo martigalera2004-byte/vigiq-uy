@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-28T10:55-03:00",
+ "revisado": "2026-12-28T12:45-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -20,6 +20,17 @@
    "fecha": "2026-12-28",
    "zonas": [
     "Piedras Blancas"
+   ]
+  },
+  {
+   "titular": "Cae una banda itinerante por robos valorados en más de 2,5 millones de euros en Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778029/cae-banda-itinerante-por-robos-valorados-mas-millones-euros-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
    ]
   },
   {
@@ -99,6 +110,17 @@
    "fecha": "2026-12-27",
    "zonas": [
     "Colón Centro y Noroeste"
+   ]
+  },
+  {
+   "titular": "Un hombre agrede a otro y le amenaza con un cuchillo tras robarle el móvil en una fiesta en Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777465/hombre-agrede-otro-amenaza-cuchillo-tras-robarle-movil-fiesta-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-27",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
    ]
   },
   {
@@ -184,6 +206,17 @@
    ]
   },
   {
+   "titular": "Un hombre corta el cuello a otro con un vaso de cristal en una discoteca de Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/25/2776849/hombre-corta-cuello-otro-vaso-cristal-discoteca-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-25",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
+   ]
+  },
+  {
    "titular": "Circulaban en una camioneta robada, chocaron y fueron detenidos tras intentar fugar en Carrasco",
    "medio": "Subrayado",
    "url": "https://www.subrayado.com.uy/circulaban-una-camioneta-robada-chocaron-y-fueron-detenidos-intentar-fugar-carrasco-n1026818",
@@ -227,6 +260,39 @@
    ]
   },
   {
+   "titular": "Un hombre amenaza con un cúter a una mujer que se negó a darle tabaco en un bar de sa Pobla",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776509/hombre-amenaza-cuter-mujer-nego-darle-tabaco-bar-pobla.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-24",
+   "r": "mallorca",
+   "zonas": [
+    "sa Pobla"
+   ]
+  },
+  {
+   "titular": "Un policía fuera de servicio intercepta a un hombre que robó un remolque para perros y unas deportivas en s’Arenal",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776503/policia-fuera-servicio-intercepta-hombre-robo-remolque-para-perros-unas-deportivas-arenal.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-24",
+   "r": "mallorca",
+   "zonas": [
+    "Platja de Palma y s'Arenal"
+   ]
+  },
+  {
+   "titular": "Deja inconsciente de un puñetazo a un joven en Palma que le recriminó que difundiera imágenes suyas sin su consentimiento",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776463/deja-inconsciente-punetazo-joven-palma-recrimino-difundiera-imagenes-suyas-consentimiento.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-24",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
+   ]
+  },
+  {
    "titular": "Capturaron a dos delincuentes que asaltaron un almacén en Villa Farré y amenazaron a la dueña y a su hijo",
    "medio": "Telenoche",
    "url": "https://www.telenoche.com.uy/nacionales/capturaron-dos-delincuentes-que-asaltaron-un-almacen-villa-farre-y-amenazaron-la-duena-y-su-hijo-n5408987",
@@ -234,6 +300,28 @@
    "fecha": "2026-12-23",
    "zonas": [
     "Piedras Blancas"
+   ]
+  },
+  {
+   "titular": "Una mujer golpea a otra con un vaso de cristal en la cara en Manacor",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775873/mujer-golpea-otra-vaso-cristal-cara-manacor.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-23",
+   "r": "mallorca",
+   "zonas": [
+    "Manacor"
+   ]
+  },
+  {
+   "titular": "Nueve detenidos por robos en coches aparcados en Palma en menos de tres días",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775835/nueve-detenidos-por-robos-coches-aparcados-palma-menos-tres-dias.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-23",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
    ]
   },
   {
@@ -574,6 +662,46 @@
   "https://www.montevideo.com.uy/auc.aspx?986890": "2026-12-27",
   "https://www.telenoche.com.uy/sociedad/asesinaron-varios-disparos-un-hombre-47-anos-el-barrio-marconi-n5409123": "2026-12-28",
   "https://www.subrayado.com.uy/un-hombre-47-anos-fue-asesinado-tiros-placido-ellauri-n1027028": "2026-12-28",
-  "https://www.montevideo.com.uy/auc.aspx?986931": "2026-12-28"
+  "https://www.montevideo.com.uy/auc.aspx?986931": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778255/septuagenario-ebrio-agresivo-hiere-agente-cala-comtessa-intentaba-detenerle-por-violentar-dos-mujeres.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778241/conductor-carne-atraviesa-forma-temeraria-parque-infantil-llucmajor-acaba-detenido.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778203/joven-destroza-seis-coches-aparcados-indioteria-una-vara-metalica.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778029/cae-banda-itinerante-por-robos-valorados-mas-millones-euros-palma.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2756873/relato-negro-web-para-lunes-1.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2777847/conductor-queda-dormido-volante-estrella-contra-farola-manacor.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2777683/condenado-hombre-palma-por-agresion-sexual-hija-menor-edad-expareja-repetir-anos-despues.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777671/incendio-calcina-varios-contenedores-provoca-danos-cuatro-coches-estacionados-palma.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777465/hombre-agrede-otro-amenaza-cuchillo-tras-robarle-movil-fiesta-palma.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777457/tres-detenidos-palma-por-rayar-coche-mujer-por-deuda-200-euros-paga.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777447/detenido-por-intentar-robar-carne-pulpo-super-palma-tenia-prohibido-entrar-por-orden-judicial.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777433/herido-joven-precipitarse-desde-altura-tres-metros-torrente-palma.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2777427/atropello-mortal-autopista-del-aeropuerto-provoca-accidente-multiple.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/27/2776813/fiscalia-pide-anos-carcel-dos-hombres-por-vender-drogas-caseta-espana-son-banya.html": "2026-12-27",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/26/2777223/bomberos-sofocan-incendio-coche-autopista-inca.html": "2026-12-26",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/26/2777167/nino-cuatro-anos-muere-tras-ahogarse-piscina-dia-navidad-sant-llorenc-des-cardassar.html": "2026-12-26",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/26/2777159/carne-patatas-asadas-sopa-mantecados-este-menu-navidad-presos-carcel-palma.html": "2026-12-26",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/26/2777147/dos-hombres-hacen-simpa-bar-palma-aseguran-iba-pagar-amigo.html": "2026-12-26",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/26/2777141/tres-detenidos-por-dar-paliza-hombre-para-robarle-seis-kilos-medio-drogas-palma.html": "2026-12-26",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/26/2777081/herido-ciclista-tras-invadir-carril-contrario-carretera-llucmajor-chocar-contra-autobus-emt.html": "2026-12-26",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/25/2776969/cae-parte-cubierta-del-balcon-hotel-ruinas-sant-agusti.html": "2026-12-25",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/25/2776853/nochebuena-mallorca-peleas-emergencias-medicas-accidentes-agresiones-fisicas.html": "2026-12-25",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/25/2776849/hombre-corta-cuello-otro-vaso-cristal-discoteca-palma.html": "2026-12-25",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/25/2776841/dos-detenidos-palma-drogas-ropa-interior-cuchillo-camuflado-peine.html": "2026-12-25",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776689/conductor-choca-contra-autobus-del-tib-manacor-triplica-tasa-maxima-alcohol.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776509/hombre-amenaza-cuter-mujer-nego-darle-tabaco-bar-pobla.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776503/policia-fuera-servicio-intercepta-hombre-robo-remolque-para-perros-unas-deportivas-arenal.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776463/deja-inconsciente-punetazo-joven-palma-recrimino-difundiera-imagenes-suyas-consentimiento.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776419/bomberos-sofocan-incendio-interior-camion-basura-planta-residuos-manacor.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776181/juez-mantiene-prision-cinco-detenidos-por-after-ilegal-son-sardina.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2775353/sido-arrepiento-noche-padre-pablo-degollo-hombre-durante-discusion.html": "2026-12-24",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775935/pasajero-agresivo-agrede-lesiona-dos-vigilantes-seguridad-del-aeropuerto-palma.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2776097/salvan-vida-jugador-padel-sufrio-parada-cardiaca-academia-rafa-nadal-manacor.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775933/despiden-utiliza-tarjeta-empresa-durante-meses-para-poner-gasolina-por-valor-45000-euros.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775937/policias-locales-fuera-servicio-interceptan-conductor-palma-quintuplico-tasa-maxima-alcohol.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775873/mujer-golpea-otra-vaso-cristal-cara-manacor.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775835/nueve-detenidos-por-robos-coches-aparcados-palma-menos-tres-dias.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775301/piden-casi-anos-carcel-tres-acusados-usar-club-cannabico-santa-ponca-como-tapadera-para-vender-droga.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775593/misterioso-caso-bernat-albanil-lloret-acaba-secuestro-sospechosos.html": "2026-12-23",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775433/juzgan-abogada-llamo-prevaricador-juez-durante-guardia-palma.html": "2026-12-23"
  }
 }

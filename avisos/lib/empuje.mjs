@@ -45,7 +45,7 @@ export async function enviar(c, mensaje, pedir = fetch) {
 
 /** Los avisos que tocan a un móvil: uno por noticia, o uno que las junta si son más de tres. */
 export function mensajes(nuevas, zonasElegidas, region) {
-  const mias = nuevas.filter((n) => n.zonas.some((z) => zonasElegidas.includes(z) || zonasElegidas.includes('@' + region[z])));
+  const mias = nuevas.filter((n) => n.zonas.some((z) => zonasElegidas.includes(z) || zonasElegidas.includes('@' + (n.r || region[z]))));
   if (mias.length > 3) return [{ t: `${mias.length} noticias nuevas en tus zonas`, b: [...new Set(mias.flatMap((n) => n.zonas))].slice(0, 6).join(', '), u: './#noticias' }];
   return mias.map((n) => ({ t: n.lugar ? `${n.zonas[0]}: ${n.lugar}` : n.zonas[0], b: `«${n.titular.slice(0, 200)}» ${n.medio}`, u: './#noticia=' + encodeURIComponent(n.url) }));
 }
