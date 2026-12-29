@@ -3,7 +3,7 @@
 // Los datos de las pruebas son inventados: nada de aquí es de nadie.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium, devices } = require('playwright');
-const RAIZ = path.resolve(__dirname, '../..'), A_LA_VEZ = 3, TOPE = 90000;
+const RAIZ = path.resolve(__dirname, '../..'), A_LA_VEZ = Math.max(2, Math.min(4, require('os').cpus().length)), TOPE = 90000;
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.geojson': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const LUGAR = {
   uruguay: { tz: 'America/Montevideo', sos: '911', centro: [-34.9059, -56.1913], salida: [-34.8935, -56.1045], destino: 'Teatro Solís', zona: 'Ciudad Vieja' },
@@ -37,7 +37,7 @@ function instante(tz, hora) {
     await c.route((u) => u.hostname !== 'localhost', (r) => { p.fuera.push(r.request().url() + ' ' + (r.request().postData() || '')); return /open\.er-api\.com/.test(r.request().url()) ? r.fulfill({ json: { rates: { USD: 0.025, EUR: 0.021, UYU: 1 }, time_last_update_unix: t / 1000, time_next_update_unix: t / 1000 + 86400 } }) : r.abort(); });
     if (o.ruta) await o.ruta(p, c);
     if (!o.sinReloj) { await p.clock.install({ time: t }); await p.clock.resume(); } // con reloj inventado, el navegador no cuenta qué ha descargado
-    await p.addInitScript(([k2, g]) => { if (sessionStorage.getItem('prueba')) return; sessionStorage.setItem('prueba', '1'); localStorage.setItem('tierra', k2); localStorage.setItem('recorrido', 'visto'); for (const [a, b] of Object.entries(g)) localStorage.setItem(a, typeof b === 'string' ? b : JSON.stringify(b)); }, [k, o.guarda || {}]);
+    await p.addInitScript(([k2, g]) => { if (sessionStorage.getItem('prueba')) return; sessionStorage.setItem('prueba', '1'); localStorage.setItem('tierra', k2); localStorage.setItem('recorrido', '2'); for (const [a, b] of Object.entries(g)) localStorage.setItem(a, typeof b === 'string' ? b : JSON.stringify(b)); }, [k, o.guarda || {}]);
     await p.goto(url + (o.hash || ''));
     if (!o.sinEsperar) await p.waitForSelector('#contenido .gordo, .cabecera');
     p.texto = () => p.evaluate(() => document.getElementById('contenido').innerText.replace(/\s+/g, ' '));

@@ -35,8 +35,8 @@ Promise.all([Promise.all(Object.values(TIERRAS).map((t) => leer(t.zonas))), leer
   if (pais().transbordos) pedirViajes();
   pedirCambio();
   pintarRed(); pintarTierra();
-  // La primera vez, el recorrido; no si se abre desde un aviso o un enlace a algo concreto.
-  if (!Recorrido.visto() && !location.hash) Recorrido.empezar();
+  // La guía del principio; no si se abre desde un aviso o un enlace a algo concreto.
+  if (!location.hash) Recorrido.alAbrir();
   irAviso(location.hash); pintarCapas();
   if (avisa.si) mirarAvisos();
 }).catch((e) => {

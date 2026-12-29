@@ -20,7 +20,7 @@ const vistaMueves = () => [cabecera('pie', 'Cómo te mueves', 'Una o varias'),
 // ---------- pestañas ----------
 // La pestaña encendida sale de la pantalla que se ve: no hay que acordarse de cambiarla.
 const PESTANAS = { mapa: null, explorar: 'explorar', viaje: 'miviaje', mas: 'mas' };
-const DE_PESTANA = { explorar: ['explorar', 'locales', 'eventos', 'apunte'], viaje: ['miviaje', 'marcar', 'parada-viaje', 'compartir', 'viajes', 'recibido', 'largos', 'paradas', 'mios', 'nueva'], mas: ['mas', 'destino', 'noticias', 'avisos', 'atajos', 'divisas', 'sinred', 'taxis', 'ajustes', 'borrar'] };
+const DE_PESTANA = { explorar: ['explorar', 'locales', 'eventos', 'apunte'], viaje: ['miviaje', 'marcar', 'parada-viaje', 'compartir', 'viajes', 'recibido', 'largos', 'paradas', 'mios', 'nueva'], mas: ['mas', 'destino', 'noticias', 'avisos', 'atajos', 'divisas', 'sinred', 'taxis', 'ajustes', 'borrar', 'listo'] };
 const deHacer = () => (hacer.vista === 'viaje' || hacer.anadir !== null ? 'viaje' : 'explorar');
 function pestana() {
   const p = panel || (elegido?.vuelve ?? (elegido?.local && cercanos ? 'locales' : null));
@@ -30,7 +30,7 @@ function pestana() {
   return Object.keys(DE_PESTANA).find((k) => DE_PESTANA[k].includes(p)) || 'mapa';
 }
 // Las que no necesitan el mapa ocupan la pantalla entera.
-const PAGINAS = new Set(['explorar', 'miviaje', 'mas', 'destino', 'noticias', 'avisos', 'atajos', 'divisas', 'sinred', 'taxis', 'ajustes', 'mueves', 'borrar', 'eventos', 'compartir', 'viajes', 'largos', 'mios', 'robo']);
+const PAGINAS = new Set(['explorar', 'miviaje', 'mas', 'destino', 'noticias', 'avisos', 'atajos', 'divisas', 'sinred', 'taxis', 'ajustes', 'mueves', 'borrar', 'eventos', 'compartir', 'viajes', 'largos', 'mios', 'robo', 'listo']);
 const esPagina = () => !guia && (PAGINAS.has(panel) || (panel === 'hacer' && hacer.vista === 'guardados'));
 function pintarPestanas() {
   const cual = pestana();
@@ -44,7 +44,17 @@ function irAPestana(k) {
   abrirHoja(); pintar(); cont.scrollTop = 0;
   if (k === 'mapa' && posicion && !destino && tierraDe(posicion.lat, posicion.lon) === tierra) encuadrar([[posicion.lat, posicion.lon]], Math.max(mapa.getZoom(), 15));
 }
-for (const b of $('pestanas').children) b.onclick = () => irAPestana(b.dataset.pestana);
+for (const b of $('pestanas').children) b.onclick = () => { aconsejar(b.dataset.pestana); irAPestana(b.dataset.pestana); };
+// Un consejo de una línea la primera vez que se entra en «Explorar» y en «Mi viaje». Al volver otra vez, ya no sale.
+const CONSEJOS = { explorar: 'Toca uno y sale lo más cercano.', viaje: 'Empieza por «Mi ruta».' };
+let consejo = null;
+function aconsejar(k) {
+  consejo = null;
+  if (!CONSEJOS[k]) return;
+  try { const l = JSON.parse(localStorage.getItem('consejos')) || []; if (l.includes(k)) return; localStorage.setItem('consejos', JSON.stringify([...l, k])); } catch { return; /* navegación privada */ }
+  consejo = k;
+}
+const elConsejo = (k) => consejo === k && el('p', { class: 'consejo' }, CONSEJOS[k]);
 // De dónde se abrió cada pantalla, para volver ahí. Sin nada apuntado, se vuelve al mapa.
 const padres = new Map();
 function apuntarPadre(p, de) {
@@ -69,7 +79,7 @@ const CORTO = { 5: 'Cajeros', 7: 'Hospitales', 8: 'Cambio' };
 function vistaExplorar() {
   const cuadro = (ic, t, f, x = {}) => el('button', { type: 'button', onclick: f, ...x }, icono(ic), el('span', {}, t)), cat = (i) => cuadro(CATS[i][2], CORTO[i] || CATS[i][1], () => verLocales(i), { 'aria-label': `${CATS[i][1]} cerca` });
   const coche = mueves.includes('coche'), delante = [...(coche ? [6] : []), 0, 1, 2, 3, 4, 5, 8], detras = coche ? [7] : [6, 7], g = Plan.guardados.length, hoy = hoyEn(tierra), ev = pais().eventos && eventos.filter((e) => e.hasta >= hoy);
-  return [titular('Explorar'),
+  return [titular('Explorar'), elConsejo('explorar'),
     el('div', { class: 'rejilla' }, cuadro('sitios', 'Qué hacer', () => abrirHacer('cerca')), delante.map(cat), masSitios ? detras.map(cat) : cuadro('mas', 'Ver más', () => { masSitios = true; pintar(); })),
     tarjeta(linea('ok', 'Guardados', () => abrirHacer('guardados'), null, g ? String(g) : null),
       ev && linea('hora', 'Eventos', () => abrirPanel('eventos'), ev.length ? `El próximo, ${cuandoEs(ev[0])}` : 'Ninguno apuntado')),
@@ -83,7 +93,7 @@ function vistaEventos() {
 // ---------- Mi viaje ----------
 function vistaMiViaje() {
   const v = Plan.viaje, n = v?.puntos.length || 0, hay = todasEstancias().length, bus = pais().transbordos;
-  return [titular('Mi viaje'),
+  return [titular('Mi viaje'), elConsejo('viaje'),
     tarjeta(linea('viaje', 'Mi ruta', () => abrirHacer('viaje'), n ? `${n === 1 ? '1 punto' : n + ' puntos'} · ${conDias(Plan.cuantos(v))}` : 'Añade los sitios a los que vas'),
       linea('casa', 'Mi estancia', () => abrirPanel('mios'), hay ? 'Verla o cambiarla' : 'Tu casa o tu hotel'),
       bus ? linea('hora', 'Próximas salidas cerca', () => { ubicar(); siguiendo = false; abrirPanel('paradas', 'miviaje'); }, 'Bus, tren y metro') : linea('bus', 'Buses entre ciudades', () => abrirPanel('largos'), 'Con el horario oficial')),
@@ -97,7 +107,15 @@ function vistaMiViaje() {
 const vistaMas = () => [titular('Más'),
   tarjeta(linea('zona', 'Destino', () => abrirPanel('destino'), null, pais().nombre)),
   tarjeta(linea('noticia', 'Noticias', () => abrirPanel('noticias')), linea('campana', 'Avisos en el móvil', () => abrirPanel('avisos'), null, avisa.si ? 'Activados' : null), linea('divisas', 'Divisas', abrirDivisas), linea('coche', 'Taxis y bici', () => abrirPanel('taxis')), linea('bajar', 'Usar sin conexión', () => abrirPanel('sinred'))),
-  tarjeta(linea('filtro', 'Ajustes', () => abrirPanel('ajustes')), linea('candado', 'Privacidad', () => abrirAcerca('privacidad')), linea('info', 'Ayuda', abrirAyuda))];
+  tarjeta(linea('filtro', 'Ajustes', () => abrirPanel('ajustes')), linea('candado', 'Privacidad', () => abrirAcerca('privacidad')), linea('info', 'Ayuda', abrirAyuda), linea('cambio', 'Repetir la guía', () => Recorrido.empezar()))];
+// Al acabar la guía: 4 cosas opcionales. Cada permiso se pide solo al tocar su línea.
+function abrirListo() { padres.clear(); abrirPanel('listo', null); mirarGuardado(); }
+const vistaListo = () => [cabecera('ok', 'Déjalo listo', 'Opcional, cuando quieras'),
+  tarjeta(linea('pie', 'Cómo te mueves', () => abrirPanel('mueves'), textoMedios()),
+    linea('aqui', 'Activar mi ubicación', () => { mensaje = ''; pedirBrujula(); vigilar(); pintar(); }, 'Para saber cómo es la zona donde estás', posicion ? 'Activada' : vigilando !== null ? 'Buscando…' : null),
+    linea('casa', 'Poner mi estancia', () => (todasEstancias().length ? abrirPanel('mios') : nuevaEstancia()), 'Para volver con un toque', todasEstancias().length ? 'Puesta' : null),
+    linea('bajar', 'Guardar el mapa', () => abrirPanel('sinred'), 'Para usarlo sin conexión', Object.keys(guardadas).length ? 'Guardado' : null)),
+  el('div', { class: 'par' }, boton('Ir al mapa', () => irAPestana('mapa'), 'gordo', 'lugar'))];
 const vistaDestinos = () => [cabecera('zona', 'Destino', 'Moneda, emergencias, transporte y mapa'),
   tarjeta(Object.entries(TIERRAS).map(([k, t]) => el('button', { type: 'button', class: 'linea-lista', 'aria-pressed': String(k === tierra), onclick: () => { padres.clear(); viajarA(k); abrirHoja(); } }, icono('zona'), el('span', {}, el('b', {}, t.nombre), el('span', { class: 'menor' }, `Emergencias ${t.sos} · ${moneda(t.moneda) || t.moneda}`)), k === tierra && icono('ok')))),
   nota('Cambia solo si mueves el mapa al otro sitio o si activas la ubicación allí.')];

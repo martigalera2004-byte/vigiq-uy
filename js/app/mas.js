@@ -35,6 +35,7 @@ function vistaPanel() {
   if (panel === 'mueves') return vistaMueves();
   if (panel === 'mas') return vistaMas();
   if (panel === 'destino') return vistaDestinos();
+  if (panel === 'listo') return vistaListo();
   if (panel === 'taxis') return vistaTaxis();
   if (panel === 'ajustes') return vistaAjustes();
   if (panel === 'noticias') return vistaNoticias();
@@ -69,7 +70,7 @@ let guardadas = {}, bajando = null, appLista = false;
 async function mirarGuardado() {
   guardadas = await Mapa.estado();
   appLista = 'serviceWorker' in navigator && !!(await navigator.serviceWorker.getRegistration())?.active;
-  if (panel === 'sinred') pintar();
+  if (panel === 'sinred' || panel === 'listo') pintar();
 }
 async function guardarMapa(z) {
   if (!navigator.onLine) { mensaje = 'Para guardar el mapa necesitas conexión.'; pintar(); return; }

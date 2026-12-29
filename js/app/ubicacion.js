@@ -88,8 +88,3 @@ function abrirAcerca(cual) { // «cual»: el apartado que sale abierto
   if (cual) $(cual).scrollIntoView({ block: 'start' });
 }
 $('abrir-acerca').onclick = () => abrirAcerca();
-$('ver-recorrido').onclick = () => {
-  $('ayuda').close(); cerrarCapas();
-  panel = null; mensaje = ''; ponerHoja(true); pintar();
-  Recorrido.empezar();
-};

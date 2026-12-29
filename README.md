@@ -87,9 +87,9 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 - El servicio no se publica solo al subir cambios aquí: hay que publicarlo desde la carpeta `avisos/`.
 - «Aviso al llegar a una zona» solo explica cómo preparar la app Atajos del iPhone; la web no puede vigilar la ubicación estando cerrada.
 
-## Recorrido
+## Guía del principio
 
-`js/recorrido.js` enseña la app la primera vez (guarda `recorrido` en el móvil) y se repite desde «Más», «Ayuda». Si se añade o se quita un botón importante, hay que revisar sus pasos.
+`js/recorrido.js` enseña la app la primera vez, en 6 pasos, y se repite desde «Más». Al acabar abre «Déjalo listo», con 4 cosas opcionales (`js/app/pestanas.js`). En el móvil se guarda en `recorrido` qué versión se ha visto: al rehacer la guía se sube `VERSION` y se reescribe `NUEVO`, que es lo que ve una sola vez quien ya vio la anterior. Si se añade o se quita un botón importante, hay que revisar los pasos.
 
 ## Si pasa algo
 

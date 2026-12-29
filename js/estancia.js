@@ -2,7 +2,7 @@
 const Estancia = (() => {
   const MAX = 12, MARCA = 'VIGIA2.';
   // Todo lo que la app guarda de una persona. El mapa sin conexión va aparte: no dice nada de nadie y tarda en bajarse.
-  const SUYO = ['estancias', 'recientes', 'avisos', 'tierra', 'sitios', 'policia', 'cambio', 'recorrido', 'emt', 'plan', 'iconos', 'monedas', 'mueves'];
+  const SUYO = ['estancias', 'recientes', 'avisos', 'tierra', 'sitios', 'policia', 'cambio', 'recorrido', 'emt', 'plan', 'iconos', 'monedas', 'mueves', 'consejos'];
   const texto = (t, n) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, n) : '');
   // Lo que viene de fuera (otro móvil) se revisa entero antes de guardarlo.
   const limpia = (x) => {
