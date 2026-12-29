@@ -18,7 +18,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=5ff21c93cf">
+<link rel="stylesheet" href="css/app.css?v=1e5f960fcf">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -111,7 +111,7 @@
 
 <section class="hoja" id="hoja" aria-label="Información">
   <div class="flota">
-    <a class="sos" href="tel:911" aria-label="Llamar al 911, emergencias en Uruguay">911</a>
+    <a class="sos" href="#sos" aria-label="Números de emergencias">SOS</a>
     <button type="button" id="casa" aria-label="Mi estancia"><svg class="i"><use href="#i-casa"/></svg></button>
     <button type="button" id="ubicar" aria-label="Dónde estoy"><svg class="i"><use href="#i-aqui"/></svg></button>
   </div>
@@ -213,9 +213,10 @@
     <p>Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú.</p>
   </details>
   <details><summary>Privacidad</summary>
-    <p>Tu posición, tus búsquedas, tus caminos, tu estancia y tus viajes se quedan en el móvil. Un viaje solo sale si tú lo compartes: ves antes el mensaje, y las fechas solo van si las marcas.</p>
+    <p>Tu posición exacta, tus búsquedas, tus caminos, tu estancia y tus viajes se quedan en el móvil. Un viaje solo sale si tú lo compartes: ves antes el mensaje, y las fechas solo van si las marcas.</p>
     <p>El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
-    <p>En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras, no dónde estás.</p>
+    <p>En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras o cuál te toca coger, no dónde estás.</p>
+    <p>Si preguntas a Claude, se envía a Netlify y a Anthropic lo que escribes y lo que la app consulta para contestarte. Con la ubicación activada, eso incluye la zona donde estás y los sitios, calles y paradas que tienes cerca, con las distancias redondeadas a 500 metros. No van tu punto exacto ni tu estancia.</p>
     <p>Si activas los avisos en el móvil, las zonas elegidas y la dirección de avisos de tu móvil se guardan en un servicio privado en Netlify, sin tu nombre ni tu ubicación, y el aviso llega a través de Apple o Google. Al apagarlos se borran.</p>
   </details>
   <details><summary>Si algo no va</summary>
@@ -240,7 +241,7 @@
 <script src="js/rutas.js?v=7a47d31596"></script>
 <script src="js/transporte.js?v=b4c8b550d8"></script>
 <script src="js/viajes.js?v=be10216a3c"></script>
-<script src="js/recorrido.js?v=ca760794d5"></script>
+<script src="js/recorrido.js?v=700d5d87d5"></script>
 <script src="js/coche.js?v=3b26efda92"></script>
 <script src="js/enlace.js?v=f6e155e83a"></script>
 <script src="js/horario.js?v=4dc12f18b9"></script>
@@ -248,7 +249,7 @@
 <script src="js/plan.js?v=b38981c618"></script>
 <script src="js/tarjetas.js?v=7c796b33df"></script>
 <script src="js/estancia.js?v=edfcc62cd3"></script>
-<script src="js/chat.js?v=e6c4238008"></script>
-<script src="js/app.js?v=3e1c5a42a0"></script>
+<script src="js/chat.js?v=01715996d9"></script>
+<script src="js/app.js?v=baf8a0bdff"></script>
 </body>
 </html>

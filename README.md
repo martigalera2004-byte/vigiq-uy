@@ -18,7 +18,7 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 
 ## Día y noche
 
-`js/sol.js` calcula en el móvil la salida y la puesta del sol. La app cambia sola entre los avisos de día y los de noche.
+`js/sol.js` calcula en el móvil la salida y la puesta del sol. La app cambia sola entre los avisos de día y los de noche. Si se elige una hora de salida, el nivel, el consejo, el camino, los buses y el taxi son los de esa hora (`aplicarHora` en `js/app.js`).
 
 ## Sitios para visitar y mapa de fondo
 
@@ -40,6 +40,8 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 ## Antes de publicar
 
 `python3 herramientas/poner_version.py` pone un número de versión a los archivos de la página. Sin eso, un móvil puede mezclar archivos nuevos con otros guardados y fallar.
+
+`node herramientas/pruebas/probar.cjs` pasa las pruebas automáticas con un móvil simulado, en Uruguay y en Mallorca: niveles de día y de noche, hora de salida, caminos que evitan zonas, buses de noche, emergencias, borrar los datos, compartir un viaje, uso sin conexión, reintentos, escribir sin que se borre, GPS, chat y tiendas de cada móvil. Necesita Node y Playwright. Tarda un minuto. Si algo falla, no se publica.
 
 ## Regenerar los datos
 
@@ -83,6 +85,7 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 
 ## Si pasa algo
 
+- El botón de emergencias llama al número del país donde está la persona. Si la app no sabe dónde está, enseña los dos (911 en Uruguay, 112 en Mallorca).
 - «Comisaría más cercana» usa `data/comisarias.json`, que crea `herramientas/construir_comisarias.py` con las listas del Ministerio del Interior. Si falta la dirección o el horario, la app lo dice.
 - «Cuánto se tarda» calcula el coche en el móvil con `data/carreteras-*.json` (carreteras de OpenStreetMap, `herramientas/construir_carreteras.py`): son tiempos aproximados, sin tráfico. El taxi usa `data/taxi.json`, con las tarifas oficiales de Uruguay (por departamento) y de Mallorca (interurbana), su fecha y su enlace. Cuando salga una tarifa nueva, se cambia en `herramientas/construir_taxi.py`.
 - «Me han robado» es una guía fija en `js/app.js` (`vistaRobo`), con sus fuentes. Se abre directamente con `#robo`, y la lista de comisarías con `#comisaria`.
@@ -91,7 +94,7 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 ## Preguntar (chat con Claude)
 
 - `js/chat.js` pinta el chat; `avisos/netlify/functions/chat.mjs` pasa la conversación a Claude Haiku con la IA que incluye Netlify. No hay ninguna clave en el código.
-- El modelo no contesta de memoria sobre zonas, rutas, horarios, locales, noticias ni comisarías: se lo pide a la app (`herramientas` en `js/app.js`), que responde con sus datos y sin coordenadas.
+- El modelo no contesta de memoria sobre zonas, rutas, horarios, locales, noticias ni comisarías: se lo pide a la app (`herramientas` en `js/app.js`), que responde con sus datos, sin coordenadas y con las distancias desde la persona redondeadas a 500 m.
 - Las normas del chat están en `avisos/lib/guion.mjs`.
 - **Tope de gasto** en `avisos/lib/gasto.mjs`: 0,05 $ al día y 0,40 $ cada 31 días (unos 72 de los 300 créditos mensuales del plan gratis de Netlify). Si se gastaran los 300, Netlify pararía también los avisos.
 - No se guarda ni se registra lo que se pregunta. En el móvil, la conversación se pierde al cerrar la app.

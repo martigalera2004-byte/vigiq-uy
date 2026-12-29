@@ -16,7 +16,7 @@ window.Recorrido = (() => {
     { en: 'ubicar', t: 'Mira dónde estás', h: '<p>Toca la flecha y da permiso. Con la app abierta, te sale en pantalla si tienes cerca una zona naranja o roja.</p>' },
     { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('capas', 'Capas: qué dibujos ves')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
     { en: 'abrir-menu', t: 'Lo demás está en el menú', h: '<p>La comisaría más cercana, qué hacer si te roban, transporte, taxis, avisos en el móvil y cómo usarla sin conexión.</p>' },
-    { en: '.sos', t: () => `En peligro, llama al ${document.querySelector('.sos').textContent}`, h: '<p>Este botón llama a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
+    { en: '.sos', t: () => { const n = document.querySelector('.sos').textContent; return n === 'SOS' ? 'En peligro, toca SOS' : `En peligro, llama al ${n}`; }, h: '<p>Este botón es para llamar a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
   ];
   const d = $('recorrido'), foco = $('recorrido-foco'), ficha = $('recorrido-ficha');
   let n = 0;

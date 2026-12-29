@@ -95,7 +95,7 @@ const Chat = (() => {
       mensajes = antes; // una pregunta a medias no se manda otra vez
       espera.remove();
       if (!d.open) return;
-      poner('dice', app.el('p', {}, FALLOS[e.message] || FALLOS.ia), botones([...(e.message === 'refusal' ? [] : [['Buscar en el mapa', app.buscar]]), ['Me han robado', app.robo], [`Llamar al ${app.sos()}`, null, 'tel:' + app.sos()]]));
+      poner('dice', app.el('p', {}, FALLOS[e.message] || FALLOS.ia), botones([...(e.message === 'refusal' ? [] : [['Buscar en el mapa', app.buscar]]), ['Me han robado', app.robo], ...app.llamadas()]));
       if (!FALLOS[e.message]) console.warn(e);
     } finally { ocupado = false; d.classList.remove('ocupado'); log.scrollTop = log.scrollHeight; }
   }
@@ -103,7 +103,7 @@ const Chat = (() => {
   function abrir(t) {
     if (!log.childElementCount) {
       poner('dice', app.el('p', {}, 'Pregúntame lo que quieras: cómo llegar, dónde comer, qué ver o si conviene pasar por un barrio.'),
-        app.el('p', { class: 'menor' }, 'Soy una IA (Claude) y puedo equivocarme. Para contestar se envía a Netlify y a Anthropic lo que escribes y lo que consulto, como la zona donde estás. Tu punto exacto no. No escribas dónde te alojas.'));
+        app.el('p', { class: 'menor' }, 'Soy una IA (Claude) y puedo equivocarme. Para contestar se envía a Netlify y a Anthropic lo que escribes y lo que consulto: si activas la ubicación, la zona donde estás y lo que tienes cerca, con las distancias redondeadas a 500 metros. Tu punto exacto no. No escribas dónde te alojas.'));
       $('chat-ideas').replaceChildren(...app.ideas().map((t) => app.el('button', { type: 'button', onclick: () => preguntar(t) }, t)));
       $('chat-ideas').hidden = false;
     }
