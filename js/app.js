@@ -25,7 +25,7 @@
   // Colores que se quieren ver (vacío = todos). No se guarda, para no abrir la app un día con las rojas ocultas.
   const soloColores = new Set();
   const seVe = (z) => !soloColores.size || soloColores.has(clase(z));
-  let pintado = '';
+  let pintado = '', elegidoAntes = null, panelAntes = null;
   // Iconos del mapa: clave → [nombre, dibujo]. Se guardan los que se han quitado; «antes» es lo que había al quitarlos todos, para volver a ponerlos.
   const ICONOS = { disparos: ['Disparos o muertes', 'a-disparos'], robo: ['Robos', 'a-robo'], queja: ['Quejas de vecinos', 'a-queja'], otro: ['Otros sucesos', 'a-otro'],
     playa: ['Playas', 'playa'], museo: ['Museos', 'museo'], naturaleza: ['Naturaleza', 'naturaleza'], historia: ['Historia', 'historia'], faro: ['Faros', 'faro'], paseo: ['Paseos', 'paseo'],
@@ -178,7 +178,6 @@
   mapa.getPane('yo').style.pointerEvents = 'none';
   const pin = (lat, lon, c) => L.marker([lat, lon], { icon: L.divIcon({ className: c, iconSize: [36, 36], iconAnchor: c === 'meta' ? [18, 34] : [18, 18] }), interactive: false, keyboard: false });
 
-  const marcas = L.layerGroup().addTo(mapa);
   const dias = (iso) => Math.floor((Date.now() - Date.parse(iso + 'T12:00:00-03:00')) / 864e5);
   // Qué pasó, según las palabras del titular (o del motivo, en los avisos hechos a mano). Si no está claro, «Otro suceso».
   const CLASES = [['disparos', 'Disparos o muertes'], ['robo', 'Robos'], ['queja', 'Quejas de vecinos'], ['otro', 'Otros sucesos']];
@@ -194,14 +193,83 @@
   }
   const pinAviso = (k) => `<span class="gota" data-k="${k}"><svg class="i" aria-hidden="true"><use href="#i-a-${k}"/></svg></span>`;
   function dibujoAviso(k) { const s = el('span', { class: 'gota', role: 'img', 'aria-hidden': 'true' }, icono('a-' + k)); s.dataset.k = k; return s; }
+  // Sirve también para las noticias nuevas: cada aviso tiene su marca, y «acomodar» decide cómo se ve.
   function pintarAvisos() {
-    marcas.clearLayers();
     for (const a of avisos) {
       a.vigente = dias(a.fecha) <= CADUCA[a.tipo];
       const { k, que } = claseAviso(a);
-      if (!a.vigente || ocultos.has(k)) continue;
-      L.marker([a.lat, a.lon], { icon: L.divIcon({ className: 'aviso', iconSize: [44, 44], html: pinAviso(k) }), title: `${que}: ${a.lugar}`, alt: `${que}: ${a.lugar}`, zIndexOffset: k === 'disparos' ? 200 : 0 })
-        .addTo(marcas).on('click', () => { if (guia) return; panel = null; elegido = { aviso: a }; siguiendo = false; abrirHoja(); pintar(); });
+      a.marca ||= L.marker([a.lat, a.lon], { icon: L.divIcon({ className: 'aviso', iconSize: [40, 40], html: pinAviso(k) }), title: `${que}: ${a.lugar}`, alt: `${que}: ${a.lugar}` })
+        .on('click', () => { if (guia) return; panel = null; elegido = { aviso: a }; siguiendo = false; abrirHoja(); pintar(); });
+    }
+    acomodar();
+  }
+
+  // ---------- qué iconos se ven, y cómo ----------
+  // Como en Apple Maps y Google Maps: de lejos, un punto pequeño; al acercarse, el dibujo, si cabe sin pisar a otro más importante; más cerca, también el nombre. El que se toca se agranda.
+  const capas = {}, ORDEN = { disparos: 0, robo: 1, queja: 2, otro: 3 };
+  const tamano = (z) => Math.max(0.62, Math.min(0.94, 0.62 + (z - 11) * 0.055));
+  let acomoda = 0;
+  function acomodar() { acomoda ||= requestAnimationFrame(() => { acomoda = 0; acomodarYa(); }); }
+  function candidatos(z) {
+    const l = [], pon = (x) => l.push(x);
+    if (guia) for (const a of vigentes()) { if (!ocultos.has(a.k)) pon({ capa: 'avisos', x: a, r: 14, dibujo: a.k === 'disparos' ? 0 : 12 }); }
+    else {
+      const locs = panel === 'locales' || elegido?.local ? cercanos?.l : null;
+      if (locs && !destino) for (const { x } of locs) pon({ capa: 'locales', x, r: 15, dibujo: 0, nombre: x.n });
+      for (const a of vigentes().filter((a) => !ocultos.has(a.k)).sort((a, b) => ORDEN[a.k] - ORDEN[b.k])) pon({ capa: 'avisos', x: a, r: 14, dibujo: a.k === 'disparos' ? 0 : 12 });
+      // Las comisarías sin dirección conocida no se dibujan: el punto sería inventado.
+      if (z >= 12.5 && !ocultos.has('policia') && comisarias) for (const c of comisarias.lista) if (!c.sin) pon({ capa: 'sitios', x: c, r: 13, dibujo: DE_CERCA });
+      if (z >= 12) sitios.forEach((s, i) => { if (!ocultos.has(s.t) && !(soloColores.size && !(s.zona && soloColores.has(clase(s.zona))))) pon({ capa: 'sitios', x: s, r: 15, dibujo: i < 30 ? 12.5 : DE_CERCA, nombre: s.n }); });
+      if (z >= 15 && !locs && !ocultos.has('paradas') && Viajes.datos && enMallorca()) { const b = mapa.getBounds().pad(0.3); for (const p of Viajes.datos.paradas) if (p.rutas.length && b.contains([p.lat, p.lon])) pon({ capa: 'paradas', x: p, r: 12, dibujo: 16 }); }
+    }
+    return l;
+  }
+  const MARCAS = {
+    sitios: (x) => (TIPOS[x.t] ? L.marker([x.lat, x.lon], { pane: 'sitios', title: x.n, alt: `${TIPOS[x.t]}: ${x.n}`, icon: L.divIcon({ className: 'sitio', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${x.t}"/></svg>` }) })
+      .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { sitio: x, lat: x.lat, lon: x.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); })
+      : L.marker([x.lat, x.lon], { pane: 'sitios', title: 'Comisaría: ' + x.n, alt: 'Comisaría: ' + x.n, icon: L.divIcon({ className: 'sitio policia', iconSize: [36, 36], html: '<svg class="i" aria-hidden="true"><use href="#i-policia"/></svg>' }) })
+        .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { puesto: x, lat: x.lat, lon: x.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); })),
+    locales: (x) => L.marker([x.lat, x.lon], { title: x.n, alt: x.n, icon: L.divIcon({ className: 'local', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${CATS[x.c][2]}"/></svg>` }) }).on('click', () => abrirLocal(x)),
+    paradas: (x) => { const t = Math.max(...x.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo))); return L.marker([x.lat, x.lon], { pane: 'paradas', title: 'Parada: ' + x.nombre, alt: 'Parada: ' + x.nombre, icon: L.divIcon({ className: 'parada', iconSize: [34, 34], html: `<svg class="i" aria-hidden="true"><use href="#i-${ICONO_VIAJE[t]}"/></svg>` }) }).on('click', () => { if (!guia) abrirParada(x); }); },
+  };
+  function acomodarYa() {
+    const z = mapa.getZoom(), e = tamano(z), en = (x) => mapa.project([x.lat, x.lon], z), suyo = elegido && (elegido.aviso || elegido.sitio || elegido.puesto || elegido.parada || elegido.local);
+    $('mapa').style.setProperty('--e', e.toFixed(3));
+    // Lo que no se mueve: tu casa, a dónde vas y los puntos del viaje.
+    const cajas = [destino, ...(Estancia.oculta || ocultos.has('casa') ? [] : Estancia.lista), ...capaPlan.getLayers().filter((m) => m.getLatLng).map((m) => ({ lat: m.getLatLng().lat, lon: m.getLatLng().lng }))].filter(Boolean).map((x) => { const p = en(x); return [p.x - 15, p.y - 15, p.x + 15, p.y + 15]; });
+    const libre = (c) => !cajas.some((b) => c[0] < b[2] && c[2] > b[0] && c[1] < b[3] && c[3] > b[1]), caja = (p, r) => [p.x - r, p.y - r, p.x + r, p.y + r];
+    let l = candidatos(z);
+    const suya = l.find((c) => c.x === suyo) || (elegido?.local ? { capa: 'locales', x: suyo, r: 15, dibujo: 0 } : elegido?.sitio || elegido?.puesto ? { capa: 'sitios', x: suyo, r: 15, dibujo: 0 } : elegido?.aviso?.marca ? { capa: 'avisos', x: suyo, r: 14, dibujo: 0 } : elegido?.parada ? { capa: 'paradas', x: suyo, r: 12, dibujo: 0 } : null);
+    if (suya && !guia) l = [suya, ...l.filter((c) => c !== suya)]; else l = l.slice();
+    const quiero = { avisos: new Map(), sitios: new Map(), locales: new Map(), paradas: new Map() }, pintados = [], motas = [];
+    for (const c of l) {
+      const p = en(c.x), r = c.r * e * (c === suya ? 1.3 : 1) + 1, b = caja(p, r), si = c === suya || (z >= c.dibujo && libre(b));
+      if (si) { cajas.push(b); pintados.push([c, p, r]); } else motas.push([c, p]);
+      quiero[c.capa].set(c.x, { mota: !si, suya: c === suya });
+    }
+    // Un punto que cae debajo de un dibujo sobra, salvo que sea una noticia.
+    const vistas = [];
+    for (const [c, p] of motas) {
+      const tapado = c.capa !== 'avisos' && (!libre(caja(p, 1)) || vistas.some((q) => Math.abs(q.x - p.x) < 9 && Math.abs(q.y - p.y) < 9));
+      if (tapado) quiero[c.capa].delete(c.x); else { vistas.push(p); cajas.push(caja(p, 5)); }
+    }
+    // Los nombres, al final: solo donde queda sitio.
+    for (const [c, p, r] of pintados) {
+      if (!c.nombre || (z < 15.5 && c !== suya)) continue;
+      const corto = c.nombre.length > 34 ? c.nombre.slice(0, 32).trim() + '…' : c.nombre, w = Math.min(110, corto.length * 6.4 + 4) / 2, h = 15 * Math.ceil((corto.length * 6.4) / 106), b = [p.x - w, p.y + r + 1, p.x + w, p.y + r + 2 + h];
+      if (c === suya || libre(b)) { cajas.push(b); quiero[c.capa].get(c.x).nombre = corto; }
+    }
+    for (const [k, m] of Object.entries(quiero)) {
+      const capa = capas[k], quedan = new Set();
+      for (const x of m.keys()) quedan.add((x.marca ||= MARCAS[k]?.(x)));
+      capa.eachLayer((q) => { if (!quedan.has(q)) capa.removeLayer(q); });
+      for (const [x, v] of m) {
+        if (!capa.hasLayer(x.marca)) capa.addLayer(x.marca);
+        const q = x.marca.getElement();
+        q.classList.toggle('mota', v.mota); q.classList.toggle('elegida', v.suya);
+        if (v.nombre) q.dataset.nombre = v.nombre; else delete q.dataset.nombre;
+        x.marca.setZIndexOffset(v.suya ? 900 : v.mota ? -300 : k === 'locales' ? 300 : x.k === 'disparos' ? 200 : 0);
+      }
     }
   }
 
@@ -221,7 +289,7 @@
     return leer('data/noticias.json').then(ponerNoticias).catch((e) => console.warn(e));
   }
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && prensa && Date.now() - pedidas > 1200000) pedirNoticias().then(() => { pintarAvisos(); colocarSitios(); if (!guia && !panel && !elegido && !destino) pintar(); });
+    if (!document.hidden && prensa && Date.now() - pedidas > 1200000) pedirNoticias().then(() => { pintarAvisos(); if (!guia && !panel && !elegido && !destino) pintar(); });
   });
   const medios = (n) => [n, ...(n.otros || [])].flatMap((o, i) => [i ? ' · ' : '', enlace(o.url, o.medio)]);
   const filaNoticia = (n, conZona) => el('li', {}, el('span', { class: 'que-es' }, dibujoAviso(claseAviso(n).k), n.que), el('b', {}, `«${n.titular}»`), el('span', { class: 'menor' }, `${fecha(n.fecha)}${conZona ? ' · ' + n.zonas.join(' / ') : ''} · `, medios(n), n.barrio_dudoso && `. Los medios no coinciden en el barrio: ${lista(n.zonas)}.`),
@@ -375,7 +443,7 @@
       if (!(d.rates?.USD > 0 && d.rates?.EUR > 0)) throw new Error('cambio sin datos');
       cambio = { usd: d.rates.USD, eur: d.rates.EUR, fecha: new Date(d.time_last_update_unix * 1000).toISOString().slice(0, 10), hasta: d.time_next_update_unix * 1000 };
       try { localStorage.setItem('cambio', JSON.stringify(cambio)); } catch { /* navegación privada */ }
-      if (document.querySelector('.entradas') || cercanos?.cat === 8) pintar();
+      if (document.querySelector('.entradas') || cercanos?.cat === 8 || panel === 'divisas') pintar();
     }).catch((e) => console.warn(e));
   }
   const conCambio = (t) => t.replace(/\{(\d+)\}/g, (_, n) => {
@@ -528,7 +596,7 @@
   function dibujar() {
     dibujo.clearLayers();
     if (elegido?.parada && enParada?.p === elegido.parada) for (const x of salidasDe(enParada.p, enParada.l).slice(0, 12)) if (x.vivo?.gps) marcaVehiculo(x.vivo.gps, x.linea).addTo(dibujo);
-    if (elegido && (!elegido.aviso || ocultos.has(elegido.aviso.k))) pin(elegido.lat, elegido.lon, 'meta').addTo(dibujo);
+    if (elegido && (guia || !(elegido.aviso || elegido.sitio || elegido.puesto || elegido.parada || elegido.local))) pin(elegido.lat, elegido.lon, 'meta').addTo(dibujo);
     if (!destino || panel) return;
     pin(destino.lat, destino.lon, 'meta').addTo(dibujo);
     if (viaje && origen) pin(origen.lat, origen.lon, 'meta salida').addTo(dibujo);
@@ -799,7 +867,7 @@
   const TIPO_VIAJE = ['Bus', 'Tren', 'Metro', 'A demanda'], ICONO_VIAJE = ['bus', 'tren', 'metro', 'bus'];
   function pedirViajes() {
     if (Viajes.datos) return true;
-    Viajes.cargar().then(() => { colocarParadas(); if (destino) calcularBuses(); if (panel || destino || elegido?.parada) pintar(); if (modo === 'bus' && destino && viaje && !panel) verCamino(); })
+    Viajes.cargar().then(() => { acomodar(); if (destino) calcularBuses(); if (panel || destino || elegido?.parada) pintar(); if (modo === 'bus' && destino && viaje && !panel) verCamino(); })
       .catch((e) => { console.error(e); if (modo === 'bus' && destino) { mensaje = 'No se han podido cargar los horarios. Comprueba la conexión.'; pintar(); } });
     return false;
   }
@@ -918,23 +986,9 @@
   }
 
   // ---------- paradas en el mapa y próximas salidas ----------
-  const capaParadas = L.layerGroup().addTo(mapa);
   mapa.createPane('paradas').style.zIndex = 580;
-  function colocarParadas() {
-    capaParadas.clearLayers();
-    if (ocultos.has('paradas') || !Viajes.datos || !enMallorca() || guia || panel === 'locales' || elegido?.local || mapa.getZoom() < 15.5) return;
-    const b = mapa.getBounds().pad(0.1);
-    for (const p of Viajes.datos.paradas) {
-      if (!p.rutas.length || !b.contains([p.lat, p.lon])) continue;
-      if (!p.marca) {
-        const tipo = Math.max(...p.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo)));
-        p.marca = L.marker([p.lat, p.lon], { pane: 'paradas', title: 'Parada: ' + p.nombre, alt: 'Parada: ' + p.nombre, icon: L.divIcon({ className: 'parada', iconSize: [34, 34], html: `<svg class="i" aria-hidden="true"><use href="#i-${ICONO_VIAJE[tipo]}"/></svg>` }) })
-          .on('click', () => { if (!guia) abrirParada(p); });
-      }
-      capaParadas.addLayer(p.marca);
-    }
-  }
-  mapa.on('moveend', colocarParadas);
+  capas.paradas = L.layerGroup().addTo(mapa);
+  mapa.on('moveend', () => { if (enMallorca() && mapa.getZoom() >= 15) acomodar(); });
   let enParada = null; // {p, l, t, falla}
   function abrirParada(p) { panel = null; mensaje = ''; elegido = { parada: p, lat: p.lat, lon: p.lon }; siguiendo = false; enParada = null; abrirHoja(); pintar(); pedirParada(); }
   function pedirParada() {
@@ -985,7 +1039,7 @@
   const EN_FILA = [0, 1, 2, 3, 4, 5, 8, 6, 7]; // cómo se ordenan los botones: el cambio, al lado de los bancos
   const locales = {}, pidiendoLocales = {};
   let cercanos = null; // {cat, ref, l, mas}
-  const capaLocales = L.layerGroup().addTo(mapa);
+  capas.locales = L.layerGroup().addTo(mapa);
   function cargarLocales(k = tierra) {
     return (pidiendoLocales[k] ||= leer(`data/locales-${k}.json`).then((d) => (locales[k] = { version: d.version, l: d.l.map(([c, n, la, lo, t, tel]) => ({ c, n, lat: la / 1e5, lon: lo / 1e5, tipo: d.tipos[t] || (c === 8 ? 'Casa de cambio' : ''), tel, k: Rutas.normal(n) })) }))
       .catch((e) => { delete pidiendoLocales[k]; throw e; }));
@@ -1009,7 +1063,7 @@
     cargarLocales().then(() => {
       if (panel !== 'locales' || cercanos?.cat !== cat) return;
       cercanos.l = losMasCerca(cat, ref.p, 40);
-      pintar(); colocarLocales();
+      pintar(); acomodar();
       if (primero && !delMapa && cercanos.l.length) encuadrar([ref.p, ...cercanos.l.slice(0, 8).map(({ x }) => [x.lat, x.lon])], 16);
     }).catch((e) => { console.warn(e); mensaje = 'No se ha podido cargar la lista. Comprueba la conexión.'; pintar(); });
   }
@@ -1018,25 +1072,29 @@
     const volver = posicion && (cercanos?.ref.yo || elegido?.local) && tierraDe(posicion.lat, posicion.lon) === tierra;
     panel = null; cercanos = null; elegido = null; mensaje = '';
     if (volver) { siguiendo = true; encuadrar([[posicion.lat, posicion.lon]], 16); }
-    pintar(); colocarLocales();
+    pintar(); acomodar();
   }
   // Acerca el mapa a un sitio sin perder de vista tu punto, si está a mano.
   const verConmigo = (lat, lon) => encuadrar([[lat, lon], ...(posicion && Rutas.metrosEntre([posicion.lat, posicion.lon], [lat, lon]) < 3000 ? [[posicion.lat, posicion.lon]] : [])], 17);
-  function colocarLocales() {
-    capaLocales.clearLayers(); colocarParadas();
-    if (!cercanos?.l || guia || destino || !(panel === 'locales' || elegido?.local)) return;
-    const zoom = mapa.getZoom(), puestos = [];
-    for (const { x } of cercanos.l) {
-      const p = mapa.project([x.lat, x.lon], zoom);
-      if (puestos.some((q) => Math.abs(q.x - p.x) < 26 && Math.abs(q.y - p.y) < 26)) continue;
-      puestos.push(p);
-      L.marker([x.lat, x.lon], { title: x.n, alt: x.n, zIndexOffset: 300, icon: L.divIcon({ className: 'local', iconSize: [36, 36], html: `<svg class="i" aria-hidden="true"><use href="#i-${CATS[x.c][2]}"/></svg>` }) })
-        .on('click', () => abrirLocal(x)).addTo(capaLocales);
-    }
-  }
-  mapa.on('zoomend', colocarLocales);
   mapa.on('moveend', () => { const b = $('en-esta-zona'); if (b && cercanos) b.hidden = Rutas.metrosEntre(cercanos.ref.p, referencia(true).p) < 350; });
-  function abrirLocal(x) { panel = null; mensaje = ''; elegido = { local: x, lat: x.lat, lon: x.lon }; siguiendo = false; abrirHoja(); pintar(); colocarLocales(); }
+  function abrirLocal(x) { panel = null; mensaje = ''; elegido = { local: x, lat: x.lat, lon: x.lon }; siguiendo = false; abrirHoja(); pintar(); acomodar(); }
+  // ---------- calculadora de divisas ----------
+  const MONEDAS = { uyu: 'Pesos uruguayos', eur: 'Euros', usd: 'Dólares' }, cuenta = { de: 'eur', t: '100' };
+  // «1.500», «1500,50» y «12.5»: el punto separa miles si detrás van justo tres cifras.
+  const numero = (t) => { const s = t.replace(/[^\d.,]/g, ''), n = Number(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s); return s && Number.isFinite(n) ? Math.min(n, 1e12) : null; };
+  const enOtra = (k) => { const n = numero(cuenta.t), v = { uyu: 1, eur: cambio.eur, usd: cambio.usd }; return n === null ? '' : (n / v[cuenta.de] * v[k]).toLocaleString('es', { useGrouping: 'always', ...(k === 'uyu' ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }); };
+  function abrirDivisas() { pedirCambio(); abrirPanel('divisas'); }
+  function vistaDivisas() {
+    const cab = cabecera('divisas', 'Calculadora', 'Pesos uruguayos, euros y dólares', () => { panel = cercanos?.cat === 8 && !destino ? 'locales' : null; mensaje = ''; pintar(); });
+    if (!cambio) return [cab, el('p', { class: 'bloque' }, navigator.onLine === false ? 'Hace falta conexión la primera vez, para saber a cuánto está el peso.' : 'Mirando a cuánto está el peso…'), el('div', { class: 'par' }, boton('Probar otra vez', () => { pedirCambio(); pintar(); }, 'gordo claro'))];
+    const casillas = {}, poner = () => { for (const k in casillas) if (k !== cuenta.de) casillas[k].value = enOtra(k); };
+    const viejo = Date.now() - new Date(cambio.fecha + 'T12:00:00Z') > 3 * 864e5;
+    return [cab, el('div', { class: 'divisas' }, Object.entries(MONEDAS).map(([k, n]) => el('label', {}, el('span', {}, n), casillas[k] = el('input', { class: 'caja-texto', id: 'divisa-' + k, type: 'text', inputMode: 'decimal', autocomplete: 'off', maxLength: 15, value: k === cuenta.de ? cuenta.t : enOtra(k), onfocus: (e) => { const x = e.target; setTimeout(() => x.select()); }, oninput: (e) => { cuenta.de = k; cuenta.t = e.target.value; poner(); } })))),
+      el('div', { class: 'saltos elige', role: 'group', 'aria-label': 'Cantidades en pesos' }, [100, 500, 1000, 2000, 5000].map((n) => boton(`${n.toLocaleString('es', { useGrouping: 'always' })} pesos`, () => { cuenta.de = 'uyu'; cuenta.t = String(n); pintar(); }, ''))),
+      viejo && nota(`Ojo: este cambio es del ${fecha(cambio.fecha)}. Con conexión se pone al día.`),
+      nota(`Cambio medio del ${fecha(cambio.fecha)}, de `, enlace('https://www.exchangerate-api.com', 'Exchange Rate API'), '. Es aproximado: la casa de cambio, el cajero o tu banco te darán algo menos. Funciona sin conexión con el último cambio guardado.'),
+      el('div', { class: 'par' }, boton('Casas de cambio cerca', () => verLocales(8), 'gordo claro', 'lugar'))];
+  }
   // Para comparar con lo que ofrece la casa de cambio, que siempre da algo menos.
   function cuantoVale() {
     if (tierra !== 'uruguay') return null;
@@ -1049,7 +1107,7 @@
     const cab = cabecera(ic, titulo, ref.yo ? 'De más cerca a más lejos de ti' : 'De más cerca a más lejos del centro del mapa', cerrarLocales);
     const otraZona = el('button', { type: 'button', class: 'gordo claro', id: 'en-esta-zona', hidden: true, onclick: () => verLocales(cercanos.cat, true) }, 'Buscar en esta zona del mapa');
     if (!l) return [cab, el('p', { class: 'bloque' }, 'Buscando…')];
-    return [cab, cercanos.cat === 8 && cuantoVale(), el('div', { class: 'par' }, otraZona),
+    return [cab, cercanos.cat === 8 && cuantoVale(), cercanos.cat === 8 && el('div', { class: 'par' }, boton('Calculadora de divisas', abrirDivisas, 'gordo claro', 'divisas')), el('div', { class: 'par' }, otraZona),
       l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = clase(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); verConmigo(x.lat, x.lon); } },
         el('span', { class: 'ficho', n: n === 'sd' ? 'yo' : n }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${metros(d)}`].filter(Boolean).join(' · ')), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); }) : el('p', { class: 'bloque' }, 'No tengo ninguno aquí.'),
       l.length > v.length && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
@@ -1058,7 +1116,7 @@
   }
   function vistaLocal() {
     const x = elegido.local, z = zonaEn(x.lat, x.lon), n = clase(z), donde = z ? z.properties.nombre.replace(/ \(.*/, '') : pais().nombre;
-    const volver = () => { elegido = null; if (cercanos) panel = 'locales'; pintar(); colocarLocales(); };
+    const volver = () => { elegido = null; if (cercanos) panel = 'locales'; pintar(); acomodar(); };
     return [cartel(n, `${x.tipo || CATS[x.c][1].replace(/s$/, '')} · ${z ? `${nombreEn(z, x.lat, x.lon)}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, x.n, recomienda(z), volver),
       el('div', { class: 'par' }, boton('Ir aquí', () => irA({ nombre: x.n, lat: x.lat, lon: x.lon }), 'gordo', 'lugar')), botonesPlan(x.n, x.lat, x.lon),
       el('div', { class: 'par' }, el('a', { class: 'gordo claro', href: 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query: `${x.n}, ${donde}` }), target: '_blank', rel: 'noopener' }, 'Fotos, horario y opiniones en Google')),
@@ -1242,6 +1300,7 @@
     if (ruta.length > 1) for (const [color, weight] of [['#fff', 9], ['#1f6fd6', 5]]) L.polyline(ruta.map((x) => [x.lat, x.lon]), { color, weight, interactive: false, className: 'linea-viaje' }).addTo(capaPlan);
     for (const x of l) L.marker([x.lat, x.lon], { title: x.n, alt: x.n, zIndexOffset: 500 - (x.i || 0), icon: L.divIcon({ className: 'mio-pin' + (d.length || ruta.length ? ' num' : '') + (ruta.length && x.i === (panel === 'marcar' ? dedo.i ?? Plan.viaje?.puntos.length ?? 0 : hacer.punto) ? ' este' : ''), iconSize: [34, 34], html: d.length || ruta.length ? `<b>${x.i + 1}</b>${ruta.length ? `<small>${x.d ? conDias(x.d) : 'de paso'}</small>` : ''}` : '<svg class="i" aria-hidden="true"><use href="#i-sitios"/></svg>' }) })
       .on('click', () => { if (guia) return; if (d.length) abrirParadaViaje(x.i); else if (ruta.length) abrirPunto(x.i); else abrirGuardado(x); }).addTo(capaPlan);
+    acomodar();
   }
   mapa.on('zoomend', colocarPlan);
   function verDia() {
@@ -1738,6 +1797,7 @@
     if (panel === 'locales') return vistaLocales();
     if (panel === 'mios') return vistaMios();
     if (panel === 'nueva') return vistaNueva();
+    if (panel === 'divisas') return vistaDivisas();
     if (panel === 'marcar') return vistaMarcar();
     if (panel === 'compartir') return vistaCompartir();
     if (panel === 'borrar') return vistaBorrar();
@@ -1766,6 +1826,7 @@
       filaServicio('chat', 'Preguntar', 'Cómo llegar, dónde comer, qué ver…', null, () => { m.close(); Chat.abrir(); }),
       filaServicio('casa', 'Mi estancia', Estancia.lista.length ? 'Volver, cambiarla u ocultarla' : 'Pon tu casa o tu hotel, para volver con un toque', null, () => abrirPanel('mios')),
       filaServicio('viaje', 'Qué hacer y modo viaje', Plan.viaje?.on ? 'Tu ruta por puntos, tus sitios e ideas cerca' : 'Ideas cerca, tus sitios y tu ruta por puntos', null, () => abrirHacer()),
+      filaServicio('divisas', 'Calculadora de divisas', 'Pesos, euros y dólares', null, abrirDivisas),
       el('h3', {}, 'Si pasa algo'),
       filaServicio('policia', 'Comisaría más cercana', 'Cómo ir y teléfono', null, abrirComisaria),
       filaServicio('a-robo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
@@ -1852,7 +1913,7 @@
   async function pedirComisarias(callado) {
     try { comisarias ||= await fetch('data/comisarias.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('comisarías ' + r.status); return r.json(); }); } catch (e) { console.warn(e); if (!callado) mensaje = 'No se ha podido cargar la lista de comisarías. En una emergencia, llama al ' + sos() + '.'; }
     if (panel === 'comisaria') pintar();
-    colocarSitios();
+    acomodar();
   }
   function abrirComisaria() {
     if (guia) { guia = null; soltarPantalla(); }
@@ -2041,7 +2102,7 @@
     let url = '';
     try { url = decodeURIComponent(m[1] || ''); } catch { /* enlace cortado */ }
     pedirNoticias().then(() => {
-      pintarAvisos(); colocarSitios();
+      pintarAvisos();
       const n = noticias.find((x) => x.url === url), a = n && avisos.find((x) => x.url === url);
       document.querySelector('dialog[open]')?.close();
       if (a) { panel = null; mensaje = ''; siguiendo = false; elegido = { aviso: a }; abrirHoja(); pintar(); encuadrar([[a.lat, a.lon]], 16); } else abrirPanel('noticias');
@@ -2143,9 +2204,9 @@
     c.scrollTop = alto; medirBaja();
     $('busca-texto').textContent = destino ? destino.nombre : '¿A dónde vas?';
     dibujar(); pintarChips(); colocarEstancias(); colocarPlan();
-    if (capaLocales.getLayers().length && !(panel === 'locales' || elegido?.local) || destino) capaLocales.clearLayers();
     const ahora = `${!!guia}|${destino?.lat}|${destino?.lon}`;
-    if (ahora !== pintado) { pintado = ahora; colocarSitios(); }
+    if (ahora !== pintado) { pintado = ahora; acomodar(); }
+    if (elegido !== elegidoAntes || panel !== panelAntes) { elegidoAntes = elegido; panelAntes = panel; acomodar(); }
   }
 
   // ---------- hoja ----------
@@ -2404,7 +2465,7 @@
     b.querySelector('use').setAttribute('href', noche ? '#i-luna' : '#i-sol');
     b.querySelector('span').textContent = noche ? 'Noche' : 'Día';
     b.setAttribute('aria-label', noche ? 'Ahora ves los avisos de noche. Cambiar a día' : 'Ahora ves los avisos de día. Cambiar a noche');
-    if (capa) { capa.setStyle(estilo); colocarSitios(); }
+    if (capa) { capa.setStyle(estilo); acomodar(); }
     if (destino) { const era = viaje?.cual; calcular(); if (era && viaje && !viaje.fallo) viaje.cual = era; }
     if (posicion) avanzar();
     pintar();
@@ -2438,43 +2499,14 @@
   const TIPOS = { playa: 'Playa', museo: 'Museo', naturaleza: 'Naturaleza', historia: 'Historia', faro: 'Faro', paseo: 'Paseo' };
   const COLORES = [[3, 'Rojas', 'rojas'], [2, 'Naranjas', 'naranjas'], [1, 'Amarillas', 'amarillas'], ['bien', 'Verdes', 'verdes'], ['gen', 'Azules', 'azules'], [0, 'Grises', 'grises']];
   const DE_CERCA = 13.5;
-  const capaSitios = L.layerGroup().addTo(mapa);
   mapa.createPane('sitios').style.zIndex = 590; // debajo de los avisos
-  // Solo se dibujan los que caben sin pisarse; los más conocidos van primero en la lista.
-  function colocarSitios() {
-    capaSitios.clearLayers();
-    if (guia || mapa.getZoom() < DE_CERCA) return; // de lejos, solo zonas y avisos
-    const zoom = mapa.getZoom(), puestos = [...vigentes().filter((a) => !ocultos.has(a.k)), destino].filter(Boolean).map((a) => mapa.project([a.lat, a.lon], zoom));
-    const comisariasYa = () => {
-      // Las comisarías sin dirección conocida no se dibujan: el punto sería inventado. De cerca salen todas, aunque se pisen con algo.
-      if (!ocultos.has('policia') && comisarias) for (const c of comisarias.lista) {
-        const p = mapa.project([c.lat, c.lon], zoom);
-        if (c.sin || (zoom < 14 && puestos.some((q) => Math.abs(q.x - p.x) < 30 && Math.abs(q.y - p.y) < 30))) continue;
-        puestos.push(p);
-        c.marca ||= L.marker([c.lat, c.lon], { pane: 'sitios', title: 'Comisaría: ' + c.n, alt: 'Comisaría: ' + c.n, icon: L.divIcon({ className: 'sitio policia', iconSize: [38, 38], html: '<svg class="i" aria-hidden="true"><use href="#i-policia"/></svg>' }) })
-          .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { puesto: c, lat: c.lat, lon: c.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); });
-        capaSitios.addLayer(c.marca);
-      }
-    };
-    const sitiosYa = () => {
-      for (const s of sitios) {
-        const p = mapa.project([s.lat, s.lon], zoom);
-        if (ocultos.has(s.t) || (soloColores.size && !(s.zona && soloColores.has(clase(s.zona))))) continue;
-        if (puestos.some((q) => Math.abs(q.x - p.x) < 38 && Math.abs(q.y - p.y) < 38)) continue;
-        puestos.push(p);
-        s.marca ||= L.marker([s.lat, s.lon], { pane: 'sitios', title: s.n, alt: `${TIPOS[s.t]}: ${s.n}`, icon: L.divIcon({ className: 'sitio', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${s.t}"/></svg>` }) })
-          .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { sitio: s, lat: s.lat, lon: s.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); });
-        capaSitios.addLayer(s.marca);
-      }
-    };
-    comisariasYa(); sitiosYa();
-  }
-  mapa.on('zoomend', colocarSitios);
+  capas.sitios = L.layerGroup().addTo(mapa); capas.avisos = L.layerGroup().addTo(mapa);
+  mapa.on('zoomend', acomodar);
   // El botón «Iconos» los quita todos de un toque; otro toque devuelve los que había.
   function cambiarIconos(nuevos) {
     ocultos = new Set(nuevos);
     try { localStorage.setItem('iconos', JSON.stringify({ no: [...ocultos], antes })); } catch { /* navegación privada */ }
-    iconosFondo(); pintarAvisos(); colocarSitios(); colocarParadas(); colocarEstancias(); colocarPlan(); pintarFiltro();
+    iconosFondo(); acomodar(); colocarEstancias(); colocarPlan(); pintarFiltro();
   }
   function quitarIconos() { if (!todosOcultos()) antes = [...ocultos]; cambiarIconos(Object.keys(ICONOS)); }
   $('ver-iconos').onclick = () => { if (todosOcultos()) cambiarIconos(antes.length < Object.keys(ICONOS).length ? antes : []); else quitarIconos(); };
@@ -2492,7 +2524,8 @@
         x.dataset.icono = k;
         return x;
       })),
-      el('p', { class: 'menor' }, 'Los sitios, las comisarías y las paradas salen al acercar el mapa. Aunque quites los avisos, los caminos los siguen contando.'),
+      el('ul', { class: 'puntitos-mapa' }, [['disparos', 'Disparos'], ['robo', 'Robos'], ['queja', 'Quejas y otros'], ['sitio', 'Sitios y comisarías'], ...(enMallorca() ? [['parada', 'Paradas']] : [])].map(([k, t]) => { const i = el('i'); i.dataset.p = k; return el('li', {}, i, t); })),
+      el('p', { class: 'menor' }, 'Los puntitos son estos mismos iconos vistos de lejos. Al acercar el mapa salen los dibujos y los nombres. Aunque quites los avisos, los caminos los siguen contando.'),
       el('b', { class: 'otro-filtro' }, 'Ver solo las zonas'),
       el('div', { class: 'colores' }, COLORES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), t)),
         el('button', { type: 'button', 'aria-pressed': String(!n), onclick: () => { soloColores.clear(); filtrar(); } }, 'Todas')),
@@ -2503,7 +2536,7 @@
     $('solo').replaceChildren(el('span', {}, 'Solo ' + lista(COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]))), icono('cerrar'));
     $('solo').setAttribute('aria-label', 'Quitar el filtro y verlo todo');
   }
-  function filtrar() { capa?.setStyle(estilo); colocarSitios(); pintarFiltro(); }
+  function filtrar() { capa?.setStyle(estilo); acomodar(); pintarFiltro(); }
   $('abrir-filtro').onclick = () => { const f = $('filtro'); f.hidden = !f.hidden; f.parentNode.classList.toggle('encima', !f.hidden); $('abrir-filtro').setAttribute('aria-expanded', String(!f.hidden)); pintarFiltro(); };
   $('solo').onclick = () => { soloColores.clear(); filtrar(); };
   pintarFiltro();
@@ -2535,7 +2568,7 @@
     if (guia && (!viaje || viaje.fallo)) calcular();
     avanzar(); decirZona();
     if (primera && panel === 'locales' && tierraDe(lat, lon) === tierra) verLocales(cercanos.cat);
-    if (guia || (!elegido && !destino && !['nueva', 'mios', 'marcar'].includes(panel))) pintar(); // sin repintar lo que se está escribiendo
+    if (guia || (!elegido && !destino && !['nueva', 'mios', 'marcar', 'divisas'].includes(panel))) pintar(); // sin repintar lo que se está escribiendo
   }
   // ---------- hacia dónde apunta el móvil ----------
   let rumbo = null, brujula = '', girando = 0; // grados desde el norte, sin saltos al pasar de 359 a 0
