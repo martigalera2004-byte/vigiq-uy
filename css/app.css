@@ -106,6 +106,13 @@ h2,h3,p{margin:0}
 .pasos-dias{display:grid;grid-template-columns:40px 44px 40px;align-items:center;border-radius:15px;background:var(--hundido)}.pasos-dias button{height:46px;font-size:24px;font-weight:600;border-radius:15px;color:var(--enlace)}.pasos-dias button:disabled{opacity:.35}
 .pasos-dias span{text-align:center;font-size:13px;line-height:1.1}.pasos-dias b{display:block;font-size:18px}
 .cuantos{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;font-weight:600}
+/* Claude pensando */
+.puntitos{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.espera .puntitos{margin:0}.puntitos i{width:7px;height:7px;border-radius:50%;background:var(--enlace);animation:bota 1.1s ease-in-out infinite}.puntitos i:nth-child(2){animation-delay:.15s}.puntitos i:nth-child(3){animation-delay:.3s}
+@keyframes bota{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+.pensando{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;margin-top:12px;padding:14px;border-radius:20px;background:var(--hundido)}.pensando p{margin:0;line-height:1.25}
+.pensando .ficho .i{animation:chispea 1.6s ease-in-out infinite}@keyframes chispea{50%{transform:scale(1.25) rotate(18deg)}}
+.avance{grid-column:1/-1;height:6px;border-radius:3px;background:var(--linea);overflow:hidden}.avance i{display:block;height:100%;width:0;border-radius:3px;background:var(--mar);transition:width .6s linear}
+.huecos{display:grid;gap:10px;margin-top:12px}.huecos i{height:54px;border-radius:15px;background:var(--hundido);animation:hueco 1.5s ease-in-out infinite}.huecos i:nth-child(2){animation-delay:.2s}.huecos i:nth-child(3){animation-delay:.4s}@keyframes hueco{50%{opacity:.4}}
 .pide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.pide .gordo{width:auto;padding:0 16px}
 .mio-pin{display:grid;place-items:center}.mio-pin::before{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:var(--mar);border:2.500px solid #fff;box-shadow:0 2px 8px #0005}
 .mio-pin .i,.mio-pin b{position:relative;width:18px;height:18px;color:#fff}.mio-pin .i{fill:currentColor}.mio-pin b{width:auto;height:auto;font-size:16px;line-height:1}
@@ -365,7 +372,7 @@ dialog p{margin:12px 0}
 .dicho ul{margin:0;padding-left:20px;display:grid;gap:6px}
 .dicho a:not(.dicho-botones a){color:var(--enlace)}
 .yo-digo{align-self:flex-end;max-width:84%;padding:10px 15px;border-radius:20px 20px 6px 20px;background:var(--mar);color:#fff}
-.espera{color:var(--suave);animation:late 1.4s ease-in-out infinite}
+.espera{color:var(--suave);display:flex;align-items:center;gap:10px}
 @keyframes late{50%{opacity:.45}}
 .dicho-botones{display:flex;flex-wrap:wrap;gap:8px}
 .dicho-botones>*{min-height:44px;display:flex;align-items:center;padding:6px 15px;border-radius:15px;background:var(--hundido);color:var(--tinta);font-weight:600;text-decoration:none;text-align:left}
@@ -375,4 +382,3 @@ dialog p{margin:12px 0}
 .chat-forma input{flex:1;height:50px;padding:0 18px;border:0;border-radius:18px;background:var(--hundido)}
 .chat-forma button{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:18px;background:var(--accion);color:var(--sobre)}
 .ocupado .chat-forma button{opacity:.4}
-@media (prefers-reduced-motion:reduce){.espera{animation:none}}

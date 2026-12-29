@@ -1364,7 +1364,26 @@
     const sub = x ? `Punto ${h.punto + 1} · ${mayus(fechasDe(v, x))}` : viajando ? (n ? `${n === 1 ? '1 punto' : n + ' puntos'} · ${conDias(v.dias.length)}` : 'Tu ruta, punto a punto') : h.vista === 'guardados' ? 'Tus sitios' : desdeDonde().t;
     return [cabecera(viajando ? 'viaje' : 'sitios', titulo, sub),
       elige('Qué ver', { cerca: 'Cerca, ahora', viaje: 'Mi viaje', guardados: 'Guardados' }, (k) => h.vista === k, (k) => { h.vista = k; if (k === 'cerca') vigilar(); h.anadir = null; h.punto = null; mensaje = ''; cont.scrollTop = 0; if (k === 'viaje' && v?.on) setTimeout(verDia); }, 'pestanas'),
+      h.haciendo && pensando(h.haciendo),
       ...(viajando ? (x ? vistaPunto(v, x) : vistaRuta()) : h.vista === 'guardados' ? vistaGuardados() : vistaCerca())];
+  }
+  // Mientras Claude piensa: se mueve y cuenta los segundos, para que se vea que sigue. Es siempre la misma pieza, para que no vuelva a empezar al repintar.
+  const puntitos = () => el('span', { class: 'puntitos', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'));
+  let piensa = null;
+  function pensando(t) {
+    if (!piensa) {
+      const que = el('b', { role: 'status' }), cuanto = el('span', { class: 'menor' }), barra = el('i'), desde = Date.now();
+      const late = () => {
+        if (!hacer.haciendo) { clearInterval(piensa.reloj); piensa = null; return; }
+        const s = Math.round((Date.now() - desde) / 1000);
+        cuanto.textContent = s < 35 ? `${s} s · suele tardar unos 20. No salgas de la app.` : `${s} s · está tardando más de lo normal, pero sigue en ello.`;
+        barra.style.width = `${Math.round(96 * (1 - Math.exp(-s / 11)))}%`;
+      };
+      piensa = { que, e: el('div', { class: 'pensando' }, el('span', { class: 'ficho', n: 'yo' }, icono('chispa')), el('div', {}, el('p', {}, que, puntitos()), cuanto), el('div', { class: 'avance', 'aria-hidden': 'true' }, barra)), reloj: setInterval(late, 500) };
+      late();
+    }
+    if (piensa.que.textContent !== t) piensa.que.textContent = t;
+    return piensa.e;
   }
   const viajeNuevo = () => ({ on: true, desde: '', puntos: [], gustos: [], ritmo: 'normal', dias: [] });
   function guardarViaje(v) { if (!Plan.ponerViaje(v)) mensaje = 'Este navegador no deja guardar datos (¿navegación privada?). Se perderá al cerrar la app.'; }
@@ -1488,7 +1507,6 @@
     const ev = v.desde && z?.properties.region === 'montevideo' ? eventos.filter((e) => e.desde <= D.iso && e.hasta >= D.iso) : [], vuelta = D.casa && D.ultimo !== D.casa && comoLlega(D.ultimo, D.casa, 'noche');
     return [
       ...cabeza,
-      h.haciendo && el('p', { class: 'cerca', role: 'status' }, el('i', { class: 'punto' }), el('span', {}, h.haciendo)),
       el('div', { class: 'saltos dias', role: 'group', 'aria-label': 'Días' }, x.dias.map((_, j) => el('button', { type: 'button', 'aria-pressed': String(x.desde + j === i), onclick: () => { h.dia = x.desde + j; h.antes = null; mensaje = ''; pintar(); verDia(); } }, v.desde ? mayus(diaCorto(fechaDia(v, x.desde + j), { weekday: 'short', day: 'numeric' }).replace(',', '')) : `Día ${x.desde + j + 1}`))),
       ev.map(filaEvento),
       d.titulo && d.p.length > 0 && el('p', { class: 'menor' }, d.titulo),
@@ -1497,7 +1515,7 @@
         return el('li', {}, el('button', { type: 'button', class: ido ? 'ido' : '', onclick: () => abrirParadaViaje(j) }, el('span', { class: 'h' }, x.h), el('span', {}, el('b', {}, x.n), x.por && el('span', { class: 'menor' }, x.por),
           el('span', { class: 'menor' }, [ido && 'Ya has ido', llega && mayus(llega) + (desdeCasa ? ' de tu estancia' : ''), x.idea && 'Idea de Claude', x.lat === undefined && 'no sale en mi mapa'].filter(Boolean).join(' · ')),
           nivel(z, m) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}${m === 'noche' ? ', de noche' : ''}: ${NOMBRE[nivel(z, m)].toLowerCase()}`)), el('i', { n, role: 'img', 'aria-label': NOMBRE[n] })));
-      }), D.casa && el('li', { class: 'vuelta' }, el('div', {}, el('span', { class: 'h' }, icono('casa')), el('span', {}, el('b', {}, 'Vuelta a tu estancia'), el('span', { class: 'menor' }, `${vuelta ? mayus(vuelta) + '. ' : ''}Anochece a las ${horaEn(D.cae, D.k)}: después, mejor en taxi.`))))) : !h.haciendo && el('p', { class: 'bloque' }, 'Este día está vacío. Si quieres, apunta qué vas a ver.'),
+      }), D.casa && el('li', { class: 'vuelta' }, el('div', {}, el('span', { class: 'h' }, icono('casa')), el('span', {}, el('b', {}, 'Vuelta a tu estancia'), el('span', { class: 'menor' }, `${vuelta ? mayus(vuelta) + '. ' : ''}Anochece a las ${horaEn(D.cae, D.k)}: después, mejor en taxi.`))))) : h.haciendo ? el('div', { class: 'huecos', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')) : el('p', { class: 'bloque' }, 'Este día está vacío. Si quieres, apunta qué vas a ver.'),
       !D.casa && d.p.length > 0 && nota(`Anochece a las ${horaEn(D.cae, D.k)}.`),
       el('div', { class: 'par' }, boton('Añadir un sitio', () => { h.anadir = i; h.vista = 'guardados'; cont.scrollTop = 0; pintar(); }, d.p.length ? 'gordo claro' : 'gordo', 'sitios'), d.p.some((y) => y.lat !== undefined) && boton('Ver el día en el mapa', () => { ponerHoja(false); verDia(); }, 'gordo claro', 'lugar')),
       !h.haciendo && d.p.length > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Cámbiame este día'), el('div', { class: 'pide' }, el('input', { class: 'caja-texto', id: 'viaje-cambio', type: 'text', maxLength: 90, autocomplete: 'off', enterKeyHint: 'send', placeholder: 'Más playa, menos museos…', 'aria-label': 'Qué cambio de este día', onkeydown: (e) => { if (e.key === 'Enter') cambiarDia(i); } }), boton('Cambiar', () => cambiarDia(i), 'gordo', 'chispa'))),
@@ -1593,7 +1611,7 @@
     if (hacer.haciendo) return;
     const de = firmaViaje(Plan.viaje), { n: nombre, desde, d: cuantos } = Plan.porPuntos(Plan.viaje)[hacer.punto], hasta = desde + cuantos;
     let primero = true;
-    hacer.haciendo = 'Preparando los sitios…'; mensaje = ''; cont.scrollTop = 0; pintar();
+    hacer.haciendo = 'Preparando los sitios'; mensaje = ''; cont.scrollTop = 0; pintar();
     try {
       await prepararViaje(Plan.viaje);
       for (;;) {
@@ -1603,7 +1621,7 @@
         while (i < hasta && !sin(i)) i++;
         if (i >= hasta) break;
         while (n < 3 && sin(i + n)) n++;
-        hacer.haciendo = `Claude está pensando ${n > 1 ? `los días ${i + 1} a ${i + n}` : `el día ${i + 1}`} (${nombre}). Tarda unos 25 segundos: no salgas de la app.`; pintar();
+        hacer.haciendo = `Claude está pensando ${n > 1 ? `los días ${i + 1} a ${i + n}` : `el día ${i + 1}`} de ${nombre}`; pintar();
         const l = await pedirDias(v, i, n);
         if (firmaViaje(Plan.viaje) !== de) break;
         if (!l.some((d) => d.p.length)) throw new Error('ia');
@@ -1618,7 +1636,7 @@
   async function cambiarDia(i) {
     if (hacer.haciendo) return;
     const antes = Plan.viaje, cambio = $('viaje-cambio').value.trim() || 'Otros sitios distintos de los que había: ' + antes.dias[i].p.filter((x) => !x.mio).map((x) => x.n).join(', ');
-    $('viaje-cambio').blur(); hacer.haciendo = `Cambiando el día ${i + 1}…`; mensaje = ''; cont.scrollTop = 0; pintar();
+    $('viaje-cambio').blur(); hacer.haciendo = `Claude está cambiando el día ${i + 1}`; mensaje = ''; cont.scrollTop = 0; pintar();
     try {
       await prepararViaje(antes);
       const l = await pedirDias(antes, i, 1, cambio.slice(0, 200));

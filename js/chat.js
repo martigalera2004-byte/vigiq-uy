@@ -2,7 +2,7 @@
 // La conversación vive solo en memoria: al cerrar la app se pierde.
 const Chat = (() => {
   const SERVICIO = 'https://vigia-avisos.netlify.app/', MAX_PREGUNTAS = 8, MAX_VUELTAS = 8;
-  const HACE = { zona: 'Mirando qué se sabe de la zona…', como_ir: 'Calculando cómo ir…', salidas: 'Mirando las próximas salidas…', buscar_cerca: 'Buscando cerca…', sitios: 'Buscando sitios…', comprobar: 'Mirando mis ideas en el mapa…', noticias: 'Leyendo las noticias…', emergencia: 'Buscando la comisaría más cercana…' };
+  const HACE = { zona: 'Mirando qué se sabe de la zona', como_ir: 'Calculando cómo ir', salidas: 'Mirando las próximas salidas', buscar_cerca: 'Buscando cerca', sitios: 'Buscando sitios', comprobar: 'Mirando mis ideas en el mapa', noticias: 'Leyendo las noticias', emergencia: 'Buscando la comisaría más cercana' };
   const FALLOS = {
     red: 'No me llega internet, y sin conexión no puedo contestar. El mapa, las rutas y los horarios guardados sí funcionan.',
     tope: 'Hoy ya se han gastado las preguntas gratis. Mañana vuelvo. Mientras tanto, todo lo demás de la app funciona igual.',
@@ -65,7 +65,7 @@ const Chat = (() => {
     recortar();
     const antes = mensajes.slice(), acciones = [];
     poner('yo-digo', app.el('p', {}, t));
-    const espera = poner('espera', 'Pensando…');
+    const di = app.el('span', {}, 'Pensando'), espera = poner('espera', app.el('span', { class: 'puntitos', 'aria-hidden': 'true' }, app.el('i'), app.el('i'), app.el('i')), di);
     try {
       mensajes.push({ role: 'user', content: [{ type: 'text', text: `${t}\n\n[Lo añade la app: ${app.contexto()}]` }] });
       let r;
@@ -75,7 +75,7 @@ const Chat = (() => {
         const usos = r.contenido.filter((b) => b.type === 'tool_use'), res = [];
         mensajes.push({ role: 'assistant', content: r.contenido });
         for (const u of usos) {
-          espera.textContent = HACE[u.name] || 'Buscando…';
+          di.textContent = HACE[u.name] || 'Buscando';
           let v;
           try { v = await app.herramientas[u.name](u.input || {}, acciones); } catch (e) { console.warn(e); v = { error: 'No se ha podido consultar. No tengo ese dato.' }; }
           const s = JSON.stringify(v);
@@ -83,7 +83,7 @@ const Chat = (() => {
           res.push({ type: 'tool_result', tool_use_id: u.id, content: s.slice(0, 6000), ...(v?.error ? { is_error: true } : {}) });
         }
         mensajes.push({ role: 'user', content: res });
-        espera.textContent = 'Pensando…';
+        di.textContent = 'Pensando';
       }
       if (r.fin === 'refusal') throw new Error('refusal');
       const dice = (r.contenido || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
