@@ -1,7 +1,29 @@
 {
- "revisado": "2026-12-28T21:38-03:00",
+ "revisado": "2026-12-29T04:42-03:00",
  "fallos": [],
  "noticias": [
+  {
+   "titular": "En libertad los ladrones de cajas fuertes cuyo botín superó los 2,5 millones de euros en Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778299/libertad-ladrones-cajas-fuertes-cuyo-botin-supero-millones-euros-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
+   ]
+  },
+  {
+   "titular": "Detenido por dar una paliza a un hombre para robarle 3.000 euros que acababa de ganar en un salón de juegos en Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778223/detenido-por-dar-paliza-hombre-para-robarle-3000-euros-acababa-ganar-salon-juegos-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
+   ]
+  },
   {
    "titular": "Asesinaron de varios disparos a un hombre de 47 años en el barrio Marconi",
    "medio": "Telenoche",
@@ -79,6 +101,19 @@
    "zonas": [
     "Punta del Este"
    ]
+  },
+  {
+   "titular": "Policía se debate entre la vida y la muerte tras evitar rapiña en pizzería de Montevideo",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/Policia-se-debate-entre-la-vida-y-la-muerte-tras-evitar-rapina-en-pizzeria-de-Montevideo-uc987018",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "La Figurita"
+   ],
+   "lugar": "Doctor Joaquín Requena y Avenida General Garibaldi",
+   "lat": -34.87926,
+   "lon": -56.17316
   },
   {
    "titular": "Asesinaron de un disparo en la cabeza a un hombre en el barrio Peñarol",
@@ -758,6 +793,9 @@
   "https://www.montevideo.com.uy/auc.aspx?986956": "2026-12-28",
   "https://www.montevideo.com.uy/auc.aspx?986976": "2026-12-28",
   "https://www.fmgente.com.uy/noticias/artola-respaldo-policia-maldonado-tras-85456.html": "2026-12-28",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778295/menor-roba-ciclomotor-tiene-accidente-64mg-ser-interceptado.html": "2026-12-28"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778295/menor-roba-ciclomotor-tiene-accidente-64mg-ser-interceptado.html": "2026-12-28",
+  "https://www.montevideo.com.uy/auc.aspx?987018": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778299/libertad-ladrones-cajas-fuertes-cuyo-botin-supero-millones-euros-palma.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778223/detenido-por-dar-paliza-hombre-para-robarle-3000-euros-acababa-ganar-salon-juegos-palma.html": "2026-12-29"
  }
 }
