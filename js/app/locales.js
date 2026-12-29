@@ -2,7 +2,6 @@
 'use strict';
 // ---------- restaurantes, súper, farmacias… ----------
 const CATS = [['comer', 'Restaurantes', 'plato'], ['cafe', 'Cafés', 'cafe'], ['bar', 'Bares', 'copa'], ['super', 'Súper', 'carro'], ['farmacia', 'Farmacias', 'cruz'], ['dinero', 'Bancos y cajeros', 'billete'], ['gasolina', 'Gasolineras', 'gasolina'], ['hospital', 'Hospitales y clínicas', 'hospital'], ['cambio', 'Casas de cambio', 'divisas']];
-const EN_FILA = [0, 1, 2, 3, 4, 5, 8, 6, 7]; // cómo se ordenan los botones: el cambio, al lado de los bancos
 const locales = {}, pidiendoLocales = {};
 let cercanos = null; // {cat, ref, l, mas}
 capas.locales = L.layerGroup().addTo(mapa);
@@ -12,18 +11,18 @@ function cargarLocales(k = tierra) {
 }
 // Desde dónde se mide: donde estás, si estás en esta tierra y el mapa te enseña; si no, el centro de lo que se ve.
 function referencia(delMapa) {
-  const alto = $('hoja').offsetHeight, c = innerWidth >= 800 ? mapa.getCenter() : mapa.containerPointToLatLng([innerWidth / 2, (150 + innerHeight - alto) / 2]);
+  const alto = innerHeight - $('hoja').getBoundingClientRect().top, c = innerWidth >= 800 ? mapa.getCenter() : mapa.containerPointToLatLng([innerWidth / 2, (150 + innerHeight - alto) / 2]);
   if (!delMapa && posicion && tierraDe(posicion.lat, posicion.lon) === tierra) return { p: [posicion.lat, posicion.lon], yo: true };
   return { p: [c.lat, c.lng] };
 }
 const losMasCerca = (cat, p, max) => locales[tierra].l.filter((x) => x.c === cat).map((x) => ({ x, d: Rutas.metrosEntre(p, [x.lat, x.lon]) })).sort((a, b) => a.d - b.d).slice(0, max);
 function verLocales(cat, delMapa) {
-  const primero = !cercanos || cercanos.cat !== cat || delMapa;
-  if (panel !== 'locales') { $('menu').close(); elegido = null; }
+  const antes = cercanos;
+  if (panel !== 'locales') { elegido = null; apuntarPadre('locales', panel === 'divisas' ? 'divisas' : 'explorar'); }
   panel = 'locales'; mensaje = ''; siguiendo = false; verTodos = false;
   vigilar(); // para ver tu punto y medir desde ti
   if (cat === 8 && pais().conCambio) pedirCambio();
-  const ref = referencia(delMapa);
+  const ref = referencia(delMapa), primero = !antes || antes.cat !== cat || (ref.yo && !antes.ref.yo); // también si la ubicación llega después de la lista
   cercanos = { cat, ref, l: null };
   abrirHoja(); pintar();
   cargarLocales().then(() => {
@@ -33,10 +32,10 @@ function verLocales(cat, delMapa) {
     if (primero && !delMapa && cercanos.l.length) encuadrar([ref.p, ...cercanos.l.slice(0, 8).map(({ x }) => [x.lat, x.lon])], 16);
   }).catch((e) => { console.warn(e); cae('locales', 'No se ha podido cargar la lista.', () => { if (panel === 'locales' && cercanos && !cercanos.l) verLocales(cercanos.cat, delMapa); }); if (panel === 'locales') pintar(); });
 }
-// Tocar otra vez el botón, o la X: se quita la lista y el mapa vuelve a ti.
+// Al volver se quita la lista de «Explorar» y el mapa vuelve a ti.
 function cerrarLocales() {
   const volver = posicion && (cercanos?.ref.yo || elegido?.local) && tierraDe(posicion.lat, posicion.lon) === tierra;
-  panel = null; cercanos = null; elegido = null; mensaje = '';
+  panel = padres.get('locales') || null; cercanos = null; elegido = null; mensaje = ''; cont.scrollTop = 0;
   if (volver) { siguiendo = true; encuadrar([[posicion.lat, posicion.lon]], 16); }
   pintar(); acomodar();
 }
@@ -84,7 +83,7 @@ function buscaMoneda() {
   return el('div', { class: 'bloque' }, el('h3', {}, 'Añadir una moneda'), el('input', { class: 'caja-texto', id: 'busca-moneda', type: 'search', autocomplete: 'off', placeholder: 'Moneda o país', 'aria-label': 'Buscar una moneda', value: cuenta.busca, oninput: (e) => { cuenta.busca = e.target.value; poner(); } }), caja);
 }
 function vistaDivisas() {
-  const cab = cabecera('divisas', 'Calculadora', 'Pon la cantidad en la que quieras', () => { panel = cercanos?.cat === 8 && !destino ? 'locales' : null; mensaje = ''; pintar(); });
+  const cab = cabecera('divisas', 'Calculadora', 'Pon la cantidad en la que quieras');
   if (!cambio) return [cab, reintento('cambio') || el('p', { class: 'bloque' }, 'Mirando a cuánto está cada moneda…')];
   const casillas = {}, poner = () => { for (const k in casillas) if (k !== cuenta.de) casillas[k].value = enOtra(k); }, r = tasas(), l = aLaVista().filter((k) => r[k]), otras = monedas.filter((k) => r[k] && !l.includes(k));
   if (!l.includes(cuenta.de) && !(cuenta.otra && otras.includes(cuenta.de))) { cuenta.de = l[0]; cuenta.t = '100'; }
@@ -189,7 +188,3 @@ function vistaLocal() {
     nivel(z) >= 1 && bloque('Si vas', precauciones(z)), nivel(z) >= 1 && porque(z),
     nota('Datos: OpenStreetMap y Overture Maps. Puede haber cerrado o cambiado. Las fotos y las opiniones de la gente son de Google y no se pueden copiar aquí: ', enlace(enGoogle(`${x.n}, ${donde}`), 'verlas allí'), '.')];
 }
-// Chips debajo del buscador, solo en la pantalla principal.
-$('chips').replaceChildren(el('button', { type: 'button', class: 'pregunta', onclick: () => Chat.abrir() }, icono('chat'), 'Preguntar'), el('button', { type: 'button', id: 'chip-hacer', onclick: () => { if (panel === 'hacer') { panel = null; mensaje = ''; pintar(); } else abrirHacer(); } }), ...EN_FILA.map((i) => [i, ...CATS[i]]).map(([i, , t, ic]) => el('button', { type: 'button', onclick: () => (esteLocal(i) ? cerrarLocales() : verLocales(i)) }, icono(ic), t)));
-const esteLocal = (i) => cercanos?.cat === i && (panel === 'locales' || !!elegido?.local);
-function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && !['locales', 'hacer'].includes(panel))); const on = Plan.viaje?.puntos.length > 0, b = $('chip-hacer'); if (b.dataset.on !== String(on)) { b.dataset.on = on; b.replaceChildren(icono(on ? 'viaje' : 'sitios'), on ? 'Mi viaje' : 'Qué hacer'); } b.setAttribute('aria-pressed', String(panel === 'hacer')); [...$('chips').children].slice(2).forEach((b, i) => b.setAttribute('aria-pressed', String(esteLocal(EN_FILA[i])))); }

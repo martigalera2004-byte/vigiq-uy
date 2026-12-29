@@ -23,7 +23,7 @@ let destino = null, origen = null, viaje = null, eligiendo = 'destino', guia = n
 let mensaje = '';
 const ANDROID = /Android/i.test(navigator.userAgent), ESIPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const caidos = new Map(); // lo que no ha cargado: {t, fn}
-// Transporte: pestaña abierta, buses calculados, hora de salida elegida (null = ahora) y panel del menú.
+// Transporte: pestaña abierta, buses calculados, hora de salida elegida (null = ahora) y pantalla abierta.
 let modo = 'pie', elegidoModo = false, porLargo = false, porNoche = null, quiere = null, buses = null, cual = 0, cuando = null, panel = null, largo = null, verTodos = false;
 // Colores que se quieren ver (vacío = todos). No se guarda, para no abrir la app un día con las rojas ocultas.
 const soloColores = new Set();

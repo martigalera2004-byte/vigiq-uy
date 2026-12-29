@@ -26,7 +26,7 @@ function llega(p) {
   if (guia && (!viaje || viaje.fallo)) calcular();
   avanzar(); decirZona();
   if (primera && panel === 'locales' && tierraDe(lat, lon) === tierra) verLocales(cercanos.cat);
-  if (guia || panel === 'sos' || (!elegido && !destino && !['nueva', 'mios', 'marcar'].includes(panel))) pintar();
+  if (guia || (!elegido && !destino && !['nueva', 'mios', 'marcar'].includes(panel))) pintar();
 }
 // ---------- hacia dónde apunta el móvil ----------
 let rumbo = null, brujula = '', girando = 0; // grados desde el norte, sin saltos al pasar de 359 a 0
@@ -80,8 +80,14 @@ function vigilar() {
 }
 $('ubicar').onclick = () => { pedirBrujula(); ubicar(); };
 hoja.addEventListener('click', () => { if (vigilando !== null || destino) pedirBrujula(); });
-$('abrir-ayuda').onclick = () => { $('ayuda').showModal(); $('ayuda').scrollTop = 0; };
-$('abrir-acerca').onclick = () => { $('ayuda').close(); $('acerca').showModal(); $('acerca').scrollTop = 0; };
+const abrirAyuda = () => { $('ayuda').showModal(); $('ayuda').scrollTop = 0; };
+function abrirAcerca(cual) { // «cual»: el apartado que sale abierto
+  $('ayuda').close();
+  if (cual) for (const d of $('acerca').querySelectorAll('details')) d.open = d.id === cual;
+  $('acerca').showModal(); $('acerca').scrollTop = 0;
+  if (cual) $(cual).scrollIntoView({ block: 'start' });
+}
+$('abrir-acerca').onclick = () => abrirAcerca();
 $('ver-recorrido').onclick = () => {
   $('ayuda').close(); cerrarCapas();
   panel = null; mensaje = ''; ponerHoja(true); pintar();

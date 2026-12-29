@@ -183,17 +183,9 @@ const dondeEstoy = () => (posicion && tierraDe(posicion.lat, posicion.lon)) || t
 const paisSeguro = () => (posicion ? tierraDe(posicion.lat, posicion.lon) : null) || null;
 const emergencias = () => (paisSeguro() ? [paisSeguro()] : Object.keys(TIERRAS)).map((k) => ({ n: TIERRAS[k].sos, pais: TIERRAS[k].nombre, solo: !!paisSeguro() }));
 const sosTexto = () => { const l = emergencias(); return l.length === 1 ? l[0].n : lista(l.map((x) => `${x.n} en ${x.pais}`)).replace(' y ', ' o al '); };
-const botonesSos = () => emergencias().map((x) => llamar(x.n, x.solo ? `Llamar al ${x.n}` : `Llamar al ${x.n} (${x.pais})`, 'gordo'));
-function vistaSos() {
-  if (paisSeguro()) return [cabecera('telefono', 'Emergencias', `Estás en ${emergencias()[0].pais}`), el('div', { class: 'par' }, botonesSos())];
-  return [cabecera('telefono', 'Emergencias', '¿Dónde estás?'), el('div', { class: 'par', id: 'sos-dos' }, botonesSos()),
-    nota('No sé dónde estás. Si activas la ubicación, sale solo el número del país en el que estés.'), el('div', { class: 'par' }, boton('Activar la ubicación', () => { ubicar(); abrirPanel('sos'); }, 'gordo claro', 'aqui'))];
-}
+const botonesSos = (clase = 'gordo') => emergencias().map((x) => llamar(x.n, x.solo ? `Llamar al ${x.n}` : `Llamar al ${x.n} (${x.pais})`, clase));
 function pintarTierra() {
-  const b = document.querySelector('.sos'), l = emergencias(), uno = l.length === 1;
-  b.textContent = uno ? l[0].n : 'SOS'; b.href = uno ? 'tel:' + l[0].n : '#sos';
-  b.onclick = uno ? null : (e) => { e.preventDefault(); abrirPanel('sos'); };
-  b.setAttribute('aria-label', uno ? `Llamar al ${l[0].n}, emergencias en ${l[0].pais}` : 'Números de emergencias');
+  if ($('sos').open) pintarSos();
   document.title = 'Vigía · ' + pais().nombre;
   document.body.dataset.tierra = tierra;
 }
@@ -207,15 +199,17 @@ function alrededor() {
     .filter((x) => x.d <= CERCA_AVISO).sort((a, b) => a.d - b.d)[0];
   return { actual, zona, aviso };
 }
-function tirasCerca() {
+function tirasCerca() { // lo que hay cerca y es peor que donde se está
   const { zona, aviso } = alrededor(), t = [];
   if (zona) t.push(el('p', { class: 'cerca' }, el('i', { n: nivel(zona.z) }), el('span', {}, el('b', {}, `A ${metros(zona.d)}: ${zona.z.properties.nombre}. `), NOMBRE[nivel(zona.z)] + '.')));
   if (aviso) t.push(el('p', { class: 'cerca' }, el('i', { class: 'punto' }), el('span', {}, el('b', {}, `A ${metros(aviso.d)}: ${aviso.a.lugar}. `), aviso.a.tipo === 'queja' ? 'La nombran los vecinos.' : 'La nombran por un suceso reciente.')));
   return t;
 }
+// Baja se ve la zona, su nivel y una frase: la recomendación o, si hay algo peor al lado, eso. Subida, los consejos.
 function vistaAqui() {
-  const z = zonaEn(posicion.lat, posicion.lon);
-  return [...tirasCerca(), cartelZona(z, posicion.precision > 300 ? 'Quizá estás en' : z && !dentro(z, posicion.lat, posicion.lon) ? 'Estás junto a' : 'Estás en'),
+  const z = zonaEn(posicion.lat, posicion.lon), [ojo, ...resto] = tirasCerca(), bajo = (e) => { e.classList.add('solo-abierta'); return e; };
+  return [cartel(clase(z), [posicion.precision > 300 ? 'Quizá estás en' : z && !dentro(z, posicion.lat, posicion.lon) ? 'Estás junto a' : 'Estás en', z ? z.properties.nombre : 'un sitio sin mirar'].join(' '), NOMBRE[clase(z)], ojo ? [...ojo.lastChild.childNodes] : recomienda(z)),
+    ...resto.map(bajo), ojo && el('p', { class: 'bloque solo-abierta' }, recomienda(z)),
     graves(z),
     posicion.precision > 100 && el('p', { class: 'menor bloque' }, `Ubicación poco precisa: puede fallar unos ${metros(posicion.precision)}.`, posicion.precision > 500 && ANDROID ? ' Mira que la ubicación del móvil esté activada y que el navegador tenga permiso para la ubicación precisa.' : ' En el iPhone, mira que «Ubicación exacta» esté activada: Ajustes, Privacidad y seguridad, Localización, Sitios web de Safari.'),
     z && bloque('Mientras caminas', precauciones(z)), z && noticiasDe(z), z && porque(z)];

@@ -1,15 +1,19 @@
 // Paneles y uso sin conexión.
 'use strict';
-// ---------- paneles del menú ----------
-function abrirPanel(p) {
-  $('menu').close();
+// ---------- pantallas ----------
+function abrirPanel(p, de = panel) { // «de»: a qué pantalla se vuelve
+  apuntarPadre(p, de);
   panel = p; elegido = null; verTodos = false; mensaje = ''; siguiendo = false;
   if (p === 'largos') pedirBuses('largos');
   if (p === 'sinred') mirarGuardado();
   if (p === 'avisos') mirarAvisos();
   abrirHoja(); pintar();
 }
-const cabecera = (ic, t, s, cerrar, mas) => el('div', { class: 'cabecera' }, el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('div', {}, el('h2', {}, t), s && el('p', { class: 'menor' }, s)), mas && el('button', { type: 'button', class: 'mas', 'aria-label': 'Más opciones', 'aria-haspopup': 'dialog', onclick: () => abrirMas(t, mas()) }, icono('mas')), el('button', { type: 'button', 'aria-label': 'Cerrar', onclick: cerrar || (() => { panel = null; pintar(); }) }, icono('cerrar')));
+// Con flecha si vuelve a otra pantalla; con aspa si se cierra y queda el mapa.
+function cabecera(ic, t, s, cerrar, mas) {
+  const atras = !!panel && !!(cerrar || padres.get(panel)), sale = el('button', { type: 'button', 'aria-label': atras ? 'Volver' : 'Cerrar', onclick: cerrar || cerrarPanel }, icono(atras ? 'atras' : 'cerrar'));
+  return el('div', { class: 'cabecera' }, atras ? sale : el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('div', {}, el('h2', {}, t), s && el('p', { class: 'menor' }, s)), mas && el('button', { type: 'button', class: 'mas', 'aria-label': 'Más opciones', 'aria-haspopup': 'dialog', onclick: () => abrirMas(t, mas()) }, icono('mas')), !atras && sale);
+}
 // Los tres puntos: lo que no hace falta tener siempre delante. Cada opción: {ic, t, s, f} o {ic, t, s, url}.
 function abrirMas(titulo, l) {
   const m = $('mas');
@@ -25,7 +29,14 @@ function vistaPanel() {
   if (panel === 'atajos') return vistaAtajos();
   if (panel === 'comisaria') return vistaComisaria();
   if (panel === 'robo') return vistaRobo();
-  if (panel === 'sos') return vistaSos();
+  if (panel === 'explorar') return vistaExplorar();
+  if (panel === 'eventos') return vistaEventos();
+  if (panel === 'miviaje') return vistaMiViaje();
+  if (panel === 'mueves') return vistaMueves();
+  if (panel === 'mas') return vistaMas();
+  if (panel === 'destino') return vistaDestinos();
+  if (panel === 'taxis') return vistaTaxis();
+  if (panel === 'ajustes') return vistaAjustes();
   if (panel === 'noticias') return vistaNoticias();
   if (panel === 'paradas') return vistaCercanas();
   if (panel === 'locales') return vistaLocales();
@@ -40,8 +51,7 @@ function vistaPanel() {
   if (panel === 'hacer') return vistaHacer();
   if (panel === 'parada-viaje') return vistaParadaViaje();
   if (panel === 'apunte') return vistaPonerNombre();
-  if (panel === 'bici') return [cabecera('bici', 'Bici'), notaBici(), el('p', { class: 'bloque' }, 'Si ya tienes una, busca un destino y abre la pestaña de la bici.'), el('div', { class: 'par' }, boton('Buscar destino', () => { abrirBusca('destino'); quiere = 'bici'; }, 'gordo', 'lupa'))];
-  const T = Transporte.datos.largos, cab = cabecera('bus', 'Buses entre ciudades', 'Directos, con el horario oficial', largo?.vuelve && (() => { largo = null; abrirHacer('viaje'); }));
+  const T = Transporte.datos.largos, cab = cabecera('bus', 'Buses entre ciudades', 'Directos, con el horario oficial', largo?.vuelve && (() => { largo = null; abrirHacer('viaje', false); }));
   if (!T) return [cab, reintento('horarios') || el('p', { class: 'bloque' }, 'Cargando los horarios…')];
   largo ||= { o: Transporte.lugar('Montevideo'), d: Transporte.lugar('Punta del Este'), fecha: Transporte.ahora().fecha };
   const elegirLugar = (k, t) => el('div', { class: 'punta' }, el('span', {}, t), el('button', { type: 'button', id: 'largo-' + k, 'aria-label': `${t}: ${T.lugares[largo[k]][0]}. Cambiar`, onclick: () => abrirBusca('largo-' + k) }, el('span', {}, T.lugares[largo[k]][0]), icono('lupa')));
@@ -51,35 +61,6 @@ function vistaPanel() {
     largo.notao && nota(largo.notao), largo.notad && nota(largo.notad),
     ...filasLargas(largo.o, largo.d, largo.fecha), notaLargos()];
 }
-$('abrir-menu').onclick = () => {
-  const m = $('menu'), otra = Object.keys(TIERRAS).find((k) => k !== tierra);
-  const grupo = (t, ic, ...l) => el('details', { class: 'grupo' }, el('summary', {}, el('span', { class: 'ficho', n: 'yo' }, icono(ic)), el('span', {}, t)), ...l);
-  $('menu-cuerpo').replaceChildren(
-    filaServicio('chat', 'Preguntar', 'Cómo llegar, dónde comer, qué ver…', null, () => { m.close(); Chat.abrir(); }),
-    filaServicio('casa', 'Mi estancia', todasEstancias().length ? 'Volver, cambiarla u ocultarla' : 'Pon tu casa o tu hotel, para volver con un toque', null, () => abrirPanel('mios')),
-    filaServicio('viaje', 'Qué hacer y mi viaje', Plan.viaje?.puntos.length ? 'Tu ruta por puntos, tus sitios e ideas cerca' : 'Ideas cerca, tus sitios y tu ruta por puntos', null, () => abrirHacer()),
-    filaServicio('divisas', 'Calculadora de divisas', pais().divisas, null, abrirDivisas),
-    filaServicio('zona', `Ir a ${TIERRAS[otra].nombre}`, `Ahora ves ${pais().nombre}`, null, () => { m.close(); viajarA(otra); abrirHoja(); }),
-    filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
-    el('h3', {}, 'Si pasa algo'),
-    filaServicio('policia', 'Comisaría más cercana', 'Cómo ir y teléfono', null, abrirComisaria),
-    filaServicio('a-robo', 'Me han robado', 'Qué hacer, paso a paso', null, () => abrirPanel('robo')),
-    grupo('Pide tus servicios fiables', 'coche', ...servicios()),
-    grupo('Otros transportes', 'bus', ...(pais().transbordos ? [
-      filaServicio('hora', 'Próximas salidas cerca', 'Paradas a tu alrededor, en directo', null, () => { ubicar(); siguiendo = false; abrirPanel('paradas'); }),
-    ] : [
-      filaServicio('bus', 'Buses entre ciudades', 'Montevideo, costa y resto del país', null, () => abrirPanel('largos')),
-    ]),
-    filaServicio('bici', 'Bici', 'Cuánto tardas y qué hay', null, () => abrirPanel('bici'))),
-    grupo('Ajustes de la app', 'filtro',
-    filaServicio('campana', 'Avisos en el móvil', 'Cuando salga una noticia en tus zonas', null, () => abrirPanel('avisos')),
-    !ANDROID && filaServicio('atajo', 'Aviso al llegar a una zona', 'Con la app cerrada, usando Atajos', null, () => abrirPanel('atajos')),
-    filaServicio('bajar', 'Usar sin conexión', 'Icono en el móvil y mapa guardado', null, () => abrirPanel('sinred')),
-    filaServicio('cerrar', 'Borrar todos mis datos', 'Lo que la app guarda en este móvil', null, () => abrirPanel('borrar'))));
-  m.showModal(); m.scrollTop = 0;
-};
-$('cerrar-menu').onclick = () => $('menu').close();
-$('menu').onclick = (e) => { if (e.target === $('menu')) $('menu').close(); };
 
 // ---------- sin conexión e icono en la pantalla de inicio ----------
 const ZONAS_MAPA = Object.assign({}, ...Object.values(TIERRAS).map((t) => t.regiones));

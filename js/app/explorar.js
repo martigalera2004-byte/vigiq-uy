@@ -26,14 +26,14 @@ const fechaDia = (v, c) => sumaDias(v.desde || hoyEn(tierraViaje(v)), c); // «c
 const enCal = Plan.enCalendario; // de un hueco de «dias» a su día del calendario
 const conNoches = (n) => (n === 1 ? '1 noche' : `${n} noches`);
 
-function abrirHacer(vista) {
+function abrirHacer(vista, desdeRaiz = true) {
   const v = Plan.viaje;
   hacer = { ...hacer, vista: vista || (v?.puntos.length ? 'viaje' : 'cerca'), punto: null, anadir: null, par: null, cuantos: 4 };
   // Durante el viaje se abre por el día de hoy.
   if (hacer.vista === 'viaje' && v?.desde && !vista) { const i = Math.round((Date.parse(hoyEn(tierraViaje(v))) - Date.parse(v.desde)) / 864e5); const l = Plan.porPuntos(v), q = l.findLastIndex((x) => i >= x.desde && i < x.desde + x.d); if (q >= 0) { hacer.dia = l[q].i0 + i - l[q].desde; hacer.punto = q; } }
   if (hacer.vista === 'cerca') vigilar();
   if (destino) quitarDestino();
-  abrirPanel('hacer');
+  abrirPanel('hacer', desdeRaiz ? (hacer.vista === 'viaje' ? 'miviaje' : 'explorar') : padres.get('hacer')); padres.set('hacer', hacer.vista === 'viaje' ? 'miviaje' : 'explorar');
   if (hacer.vista === 'viaje' && v) verDia();
 }
 // Dibuja en el mapa los sitios del día del viaje, con su número, y los guardados con una estrella.
@@ -88,7 +88,7 @@ function vistaApunte() {
 // Poner nombre a un punto propio.
 function apuntar(lat, lon, n = '') { apunte = { lat, lon, n }; abrirPanel('apunte'); if (!n) $('nombre-apunte')?.focus(); }
 function vistaPonerNombre() {
-  const cerrar = () => { apunte = null; panel = null; mensaje = ''; pintar(); };
+  const cerrar = () => { apunte = null; cerrarPanel(); };
   return [cabecera('sitios', 'Guardar este sitio', nombreDeZona(apunte.lat, apunte.lon), cerrar),
     el('div', { class: 'bloque' }, el('h3', {}, 'Cómo lo llamas'), el('input', { class: 'caja-texto', id: 'nombre-apunte', type: 'text', maxLength: 60, autocomplete: 'off', value: apunte.n, placeholder: 'Por ejemplo: heladería rica', 'aria-label': 'Nombre del sitio', oninput: (e) => { apunte.n = e.target.value; } })),
     candado(),
@@ -96,7 +96,7 @@ function vistaPonerNombre() {
       const x = { n: apunte.n.trim(), lat: apunte.lat, lon: apunte.lon };
       if (!x.n) { mensaje = 'Falta el nombre.'; return pintar(); }
       if (!Plan.esta('guardados', x)) Plan.alternar('guardados', x);
-      apunte = null; hacer.vista = 'guardados'; hacer.anadir = null; abrirPanel('hacer'); mensaje = `Guardado: ${x.n}.`; pintar();
+      apunte = null; hacer.anadir = null; abrirHacer('guardados'); mensaje = `Guardado: ${x.n}.`; pintar();
     }, 'gordo', 'sitios'))];
 }
 const nombreDeZona = (la, lo) => { const z = zonaEn(la, lo); return z ? z.properties.nombre : 'Zona sin datos'; };
@@ -197,6 +197,6 @@ function vistaGuardados() {
     el('div', { class: 'par' }, boton(i === null ? 'Añadir un sitio mío' : 'Buscar un sitio', () => abrirBusca('plan'), i === null && l.length ? 'gordo claro' : 'gordo', 'lupa')),
     l.length ? el('div', { class: 'bloque' }, l.map((x) => filaSitio(x, x.lat === undefined ? 'No sale en mi mapa' : nombreDeZona(x.lat, x.lon), () => (i === null ? abrirGuardado(x) : meter(x))))) : el('p', { class: 'bloque' }, 'Aún no has guardado nada. Toca «Guardar» en cualquier sitio, o busca uno tuyo.'),
     i === null && Plan.idos.length > 0 && el('details', {}, el('summary', {}, `Ya he ido (${Plan.idos.length})`), Plan.idos.map((x) => filaSitio(x, 'No te lo vuelvo a proponer', () => abrirGuardado(x)))),
-    candado(), nota('Para llevarlo a otro móvil: menú, «Mi estancia», los tres puntos.'),
+    candado(), nota('Para llevarlo a otro móvil: «Mi viaje», «Mi estancia», los tres puntos.'),
   ];
 }

@@ -29,7 +29,7 @@ Seguridad
 Privacidad
 - No pidas la dirección donde se aloja, fechas de viaje, vuelos ni nombres. Si te los dan, no los repitas.
 
-Qué puede hacer la app además de ti (dilo si viene a cuento): enseñar en pantalla qué zona con aviso tienes cerca mientras caminas (no suena ni vibra), mandar avisos de noticias al móvil, guardar el mapa para usarlo sin conexión, guía de qué hacer si te roban, ideas cerca y un itinerario por días para un viaje («Qué hacer»). Está todo en el menú de las tres rayas. Tú no puedes comprar billetes, reservar, llamar ni pedir un taxi: enseñas cómo.
+Qué puede hacer la app además de ti (dilo si viene a cuento): enseñar en pantalla qué zona con aviso tienes cerca mientras caminas (no suena ni vibra), mandar avisos de noticias al móvil, guardar el mapa para usarlo sin conexión, guía de qué hacer si te roban, ideas cerca y un itinerario por días para un viaje («Qué hacer»). La app tiene 4 pestañas abajo: «Mapa» (buscador, «Capas» y SOS), «Explorar» (qué hacer, restaurantes y demás sitios cerca, guardados y preguntarte a ti), «Mi viaje» (ruta por puntos, mi estancia y buses entre ciudades) y «Más» (destino, noticias, avisos, divisas, taxis, sin conexión y ajustes). Tú no puedes comprar billetes, reservar, llamar ni pedir un taxi: enseñas cómo.
 
 Datos comprobados
 - Uruguay: con pasaporte español no hace falta visado para turismo; el pasaporte debe valer para toda la estancia y hay que declarar más de 10.000 dólares en efectivo. Fuente: [Ministerio de Exteriores](https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Uruguay).

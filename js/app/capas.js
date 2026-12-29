@@ -25,7 +25,7 @@ const momentoSalida = () => aEsaHora(instante(cuando.fecha, '00:00', tierra) + c
 function aplicarHora(enViaje = !panel) {
   const m = enViaje && conHora() ? momentoSalida() : base;
   if (m === momento) return;
-  momento = m; pintarMomento();
+  momento = m; pintarCapas();
   if (capa) { capa.setStyle(estilo); acomodar(); }
 }
 function textoSalida() {
@@ -38,15 +38,9 @@ function cambiarHora(x) {
   calcular(); pintar();
   if (modo !== era) verCamino();
 }
-function pintarMomento() {
-  const noche = momento === 'noche', b = $('momento');
-  b.querySelector('use').setAttribute('href', noche ? '#i-luna' : '#i-sol');
-  b.querySelector('span').textContent = noche ? 'Noche' : 'Día';
-  b.setAttribute('aria-label', noche ? 'Ahora ves los avisos de noche. Cambiar a día' : 'Ahora ves los avisos de día. Cambiar a noche');
-}
 function ponerMomento(m) {
   momento = base = m;
-  pintarCielo(); pintarMomento();
+  pintarCielo(); pintarCapas();
   if (capa) { capa.setStyle(estilo); acomodar(); }
   if (destino) { const era = viaje?.cual; calcular(); if (era && viaje && !viaje.fallo) viaje.cual = era; }
   if (posicion) avanzar();
@@ -57,13 +51,7 @@ const alSol = () => (posicion && tierraDe(posicion.lat, posicion.lon) === tierra
 const segunHora = (t = Date.now()) => (Sol.arriba(t, ...alSol()) ? 'dia' : 'noche');
 const cambioSol = () => new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', timeZone: pais().tz }).format(Sol.cambio(Date.now(), ...alSol()));
 let sol = '';
-$('momento').onclick = () => {
-  if (conHora() && !panel) { mensaje = `Ves los avisos de tu hora de salida, ${textoSalida()}. Para volver a los de ahora, toca «Ahora» al lado de la hora.`; return pintar(); }
-  const m = base === 'dia' ? 'noche' : 'dia';
-  aMano = true;
-  mensaje = `${m === 'noche' ? 'Modo noche: ves los avisos de noche.' : 'Modo día: ves los avisos de día.'} Cambia solo a las ${cambioSol()}, cuando ${segunHora() === 'dia' ? 'se pone' : 'sale'} el sol en ${pais().nombre}.`;
-  ponerMomento(m);
-};
+function ponerCielo(m) { if (m === base) return; aMano = true; mensaje = ''; ponerMomento(m); }
 // Al ponerse o salir el sol cambia solo, aunque antes lo hubieras cambiado a mano.
 function mirarSol() {
   const s = segunHora();
@@ -71,7 +59,7 @@ function mirarSol() {
   if (s === sol) { if (!aMano) pintarCielo(); return; }
   const primera = !sol;
   sol = s; aMano = false;
-  if (s === base) { pintarCielo(); if (mensaje.startsWith('Modo ')) { mensaje = ''; pintar(); } return; }
+  if (s === base) { pintarCielo(); pintarCapas(); return; }
   if (!primera && !conHora()) mensaje = s === 'noche' ? 'Se ha puesto el sol: ya ves los avisos de noche, y algunas zonas suben de nivel. La pantalla se oscurece poco a poco.' : 'Ha salido el sol: ya ves los avisos de día.';
   ponerMomento(s);
 }
@@ -80,7 +68,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) mira
 
 // ---------- sitios, capas y filtro por color ----------
 const TIPOS = { playa: 'Playa', museo: 'Museo', naturaleza: 'Naturaleza', historia: 'Historia', faro: 'Faro', paseo: 'Paseo' };
-const COLORES = [[3, 'Rojas', 'rojas'], [2, 'Naranjas', 'naranjas'], [1, 'Amarillas', 'amarillas'], ['bien', 'Verdes', 'verdes'], ['gen', 'Azules', 'azules'], [0, 'Grises', 'grises']];
+const COLORES = [[3, 'rojas'], [2, 'naranjas'], [1, 'amarillas'], ['bien', 'verdes'], ['gen', 'azules'], [0, 'grises']];
 const DE_CERCA = 13.5;
 mapa.createPane('sitios').style.zIndex = 590; // debajo de los avisos
 capas.sitios = L.layerGroup().addTo(mapa); capas.avisos = L.layerGroup().addTo(mapa);
@@ -93,23 +81,23 @@ function cambiarCapa(k) {
 function verCapas(si) { const c = $('capas'); c.hidden = !si; c.parentNode.classList.toggle('encima', si); $('abrir-capas').setAttribute('aria-expanded', String(si)); pintarCapas(); }
 const cerrarCapas = () => verCapas(false);
 function pintarCapas() {
-  const n = soloColores.size, c = $('capas'), abiertas = c.querySelector('details')?.open, foco = document.activeElement?.dataset?.capa;
+  const n = soloColores.size, c = $('capas'), foco = document.activeElement?.dataset?.capa;
+  const conSalida = conHora() && !panel, dia = (k, t, ic) => el('button', { type: 'button', 'aria-pressed': String(momento === k), disabled: conSalida, onclick: () => ponerCielo(k) }, icono(ic), t);
   c.replaceChildren(
+    el('div', { class: 'cielo', role: 'group', 'aria-label': 'Avisos de día o de noche' }, dia('dia', 'Día', 'sol'), dia('noche', 'Noche', 'luna')),
+    el('p', { class: 'menor' }, conSalida ? `Son los avisos de tu hora de salida, ${textoSalida()}.` : `De noche hay más avisos. Cambia solo a las ${cambioSol()}.`),
+    el('b', {}, 'Colores de las zonas'),
+    el('div', { class: 'colores' }, COLORES.map(([c]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), el('span', {}, NOMBRE[c])))),
+    el('p', { class: 'menor' }, 'Sin color es «sin datos». Ningún color quiere decir «segura». ', n ? boton('Verlas todas', () => { soloColores.clear(); filtrar(); }, 'enlace') : 'Toca uno para ver solo ese.', n > 0 && ' Los caminos cuentan siempre todas.'),
     el('b', {}, 'Qué ves en el mapa'),
-    ...Object.entries(CAPAS).map(([k, [t, s, ic]]) => el('button', { type: 'button', class: 'interruptor', role: 'switch', 'aria-checked': String(!sinVer.has(k)), 'data-capa': k, onclick: () => cambiarCapa(k) }, k === 'avisos' ? dibujoAviso(ic) : icono(ic), el('span', {}, el('b', {}, t), el('span', { class: 'menor' }, s)), el('i', { 'aria-hidden': 'true' }))),
-    el('details', { open: !!abiertas }, el('summary', {}, 'Más opciones'),
-      el('b', {}, 'Ver solo las zonas'),
-      el('div', { class: 'colores' }, COLORES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), t)),
-        el('button', { type: 'button', 'aria-pressed': String(!n), onclick: () => { soloColores.clear(); filtrar(); } }, 'Todas')),
-      el('p', { class: 'menor' }, 'También filtra los sitios. Los caminos cuentan siempre todas las zonas y todos los avisos, aunque no los veas.')));
+    ...Object.entries(CAPAS).map(([k, [t, s, ic]]) => el('button', { type: 'button', class: 'interruptor', role: 'switch', 'aria-checked': String(!sinVer.has(k)), 'data-capa': k, onclick: () => cambiarCapa(k) }, k === 'avisos' ? dibujoAviso(ic) : icono(ic), el('span', {}, el('b', {}, t), el('span', { class: 'menor' }, s)), el('i', { 'aria-hidden': 'true' }))));
   if (foco) c.querySelector(`[data-capa="${foco}"]`)?.focus({ preventScroll: true });
   $('abrir-capas').classList.toggle('puesto', n > 0 || sinVer.size > 0);
   $('solo').hidden = !n || !c.hidden;
-  $('solo').replaceChildren(el('span', {}, 'Solo ' + lista(COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]))), icono('cerrar'));
+  $('solo').replaceChildren(el('span', {}, 'Solo ' + lista(COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[1]))), icono('cerrar'));
   $('solo').setAttribute('aria-label', 'Quitar el filtro y verlo todo');
 }
 function filtrar() { capa?.setStyle(estilo); acomodar(); pintarCapas(); }
 $('abrir-capas').onclick = () => verCapas($('capas').hidden);
 $('solo').onclick = () => { soloColores.clear(); filtrar(); };
-pintarCapas();
 mapa.on('click dragstart', () => { if (!$('capas').hidden) cerrarCapas(); });

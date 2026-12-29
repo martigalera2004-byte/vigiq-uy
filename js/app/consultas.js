@@ -26,7 +26,7 @@ async function resolver(t, k) {
   return r && { nombre: [r.nombre, r.detalle].filter(Boolean).join(', '), corto: r.nombre, lat: r.lat, lon: r.lon, zona: r.tipo === 'zona' ? zonas.find((z) => z.tierra === tierra && z.properties.nombre === r.nombre) : null, otros: [...new Set(l.slice(1, 5).map((x) => [x.nombre, x.detalle].filter(Boolean).join(', ')))] };
 }
 // La estancia no se cuenta al chat: se queda en el móvil.
-const noEsta = (t) => /^(a )?(mi |tu |su )?(estancia|hotel|casa|alojamiento|apartamento)$/.test(Rutas.normal(t)) ? { error: 'La app no comparte con el chat dónde se aloja la persona. Dile que toque el botón de la casa, en el mapa, para volver a su estancia.' } : ({ error: `No encuentro «${t}» en ${pais().nombre}. No tengo datos.` });
+const noEsta = (t) => /^(a )?(mi |tu |su )?(estancia|hotel|casa|alojamiento|apartamento)$/.test(Rutas.normal(t)) ? { error: 'La app no comparte con el chat dónde se aloja la persona. Dile que toque «Volver a mi estancia», en «Mi viaje» o en SOS.' } : ({ error: `No encuentro «${t}» en ${pais().nombre}. No tengo datos.` });
 function resumenZona(z) {
   const p = z.properties;
   return {

@@ -12,6 +12,10 @@ Mapa de Montevideo y de la costa de Maldonado y Rocha para ir a pie. Dice qué z
 - **Calles concretas:** `data/avisos.json`. Cada una lleva fecha, motivo y enlace, y caduca sola.
 - **Sin datos no significa segura.**
 
+## Pantallas
+
+4 pestañas abajo (`js/app/pestanas.js`): Mapa, Explorar, Mi viaje y Más. La encendida sale de la pantalla que se ve. Lo que no necesita el mapa ocupa la pantalla entera; lo demás, la hoja de abajo. «Cómo te mueves» se guarda solo en el móvil. Lo propio de cada destino está en `js/tierras.js`.
+
 ## Búsqueda y caminos
 
 Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.json`: ni la posición ni el destino se envían a ningún servidor. El dibujo del mapa sí se descarga de OpenFreeMap. El camino que evita zonas «alarga» los metros según el nivel; por el borde de una zona cuenta la cuarta parte. No es una garantía: no sabe de obras, luz ni gente, y puede unir calles que se cruzan a distinta altura.
@@ -26,7 +30,7 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 - `data/fotos.json` guarda qué fotos de Wikimedia Commons enseñar en cada sitio, con autor y licencia. Las imágenes no están en el repositorio: las carga el móvil al abrir un sitio. Lo crea `herramientas/construir_fotos.py`.
 - `data/enlaces.json` se escribe a mano: webs oficiales de museos y empresas de bus, con precio y horario solo si salen en su web, y la fecha en que se miraron (`revisado`).
 - El fondo es [OpenFreeMap](https://openfreemap.org), sin clave, dibujado con MapLibre GL dentro de Leaflet. Si no carga, se usa OpenStreetMap.
-- «Capas» quita del mapa avisos, sitios, comercios o comisarías, y en «Más opciones» filtra las zonas por color, pero los caminos y los avisos siguen contando todo.
+- «Capas» quita del mapa avisos, sitios, comercios o comisarías y filtra las zonas por color. También cambia entre día y noche y enseña qué significa cada color. Aun así, los caminos y los avisos siguen contando todo.
 
 ## Transporte
 
@@ -81,7 +85,7 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 
 ## Recorrido
 
-`js/recorrido.js` enseña la app la primera vez (guarda `recorrido` en el móvil) y se repite desde el botón «?». Si se añade o se quita un botón importante, hay que revisar sus pasos.
+`js/recorrido.js` enseña la app la primera vez (guarda `recorrido` en el móvil) y se repite desde «Más», «Ayuda». Si se añade o se quita un botón importante, hay que revisar sus pasos.
 
 ## Si pasa algo
 

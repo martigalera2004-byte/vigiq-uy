@@ -126,7 +126,7 @@ function vistaDestino() {
       destino.casa && el('p', { class: 'donde' }, momento === 'noche' ? 'Volver a tu estancia, de noche' : 'Volver a tu estancia'),
       el('p', { class: 'donde' }, esZona || !z ? NOMBRE[c] : `${mayus(nombreEn(z, destino.lat, destino.lon))}: ${NOMBRE[c].toLowerCase()}`),
       el('h2', {}, destino.nombre), conHora() && el('p', { class: 'donde', id: 'para-hora' }, `Avisos de ${momento === 'noche' ? 'noche' : 'día'}, saliendo ${textoSalida()}`), el('p', { class: 'que' }, recomienda(z)),
-      el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar destino', onclick: () => { const v = destino.deViaje; quitarDestino(); if (v) abrirHacer('viaje'); } }, icono('cerrar'))),
+      el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar destino', onclick: () => { const v = destino.deViaje; quitarDestino(); if (v) abrirHacer('viaje'); else irAPestana('mapa'); } }, icono('cerrar'))),
     graves(z),
     isla(destino) && vistaModos(),
     sitio && tiraFotos(sitio, true),
@@ -141,7 +141,7 @@ function vistaDestino() {
   ];
 }
 function irA(l) {
-  modo = quiere || 'pie'; elegidoModo = !!quiere; porLargo = false; porNoche = null; quiere = null; panel = null; cual = 0; verTodos = false;
+  modo = quiere || (mueves.includes('pie') ? 'pie' : mueves[0]); elegidoModo = !!quiere; porLargo = false; porNoche = null; quiere = null; panel = null; cual = 0; verTodos = false;
   destino = { nombre: l.nombre, lat: l.lat, lon: l.lon, casa: !!l.casa };
   ponerTierra(tierraDe(l.lat, l.lon));
   elegido = null; mensaje = ''; guia = null; siguiendo = false;

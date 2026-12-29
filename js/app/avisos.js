@@ -116,7 +116,8 @@ function vistaAtajos() {
 
 // Abrir la app desde un aviso o un enlace: «#noticias», «#noticia=enlace», «#robo» o «#comisaria».
 function irAviso(hash) {
-  const directo = { '#robo': 'robo', '#comisaria': 'comisaria', '#sos': 'sos' }[hash];
+  const directo = { '#robo': 'robo', '#comisaria': 'comisaria' }[hash];
+  if (hash === '#sos') { history.replaceState(null, '', location.pathname + location.search); return abrirSos(); }
   if (directo && !guia) { history.replaceState(null, '', location.pathname + location.search); abrirPanel(directo); if (directo === 'comisaria') pedirComisarias(); return; }
   if (/^#v(iaje)?=/.test(hash || '')) { history.replaceState(null, '', location.pathname + location.search); if (!guia) recibirViaje(hash); return; } // la dirección no se queda con el itinerario
   const m = /#noticia(?:s|=(.+))$/.exec(hash || '');

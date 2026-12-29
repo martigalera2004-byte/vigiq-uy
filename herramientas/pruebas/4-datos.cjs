@@ -10,9 +10,9 @@ module.exports = [
     }
     const p = await movil({ guarda: guarda(k) }), todo = () => p.evaluate(() => JSON.stringify(localStorage));
     ok('antes están', /Secret/.test(await todo()));
-    await p.menu('Borrar todos mis datos'); await p.hasta(/No se puede deshacer/);
+    await p.pestana('Más'); await p.linea('Ajustes'); await p.linea('Borrar todos mis datos'); await p.hasta(/No se puede deshacer/);
     await p.getByRole('button', { name: 'No, dejarlo como está' }).tap(); ok('«No» no borra nada', /Dormir Secreto/.test(await todo()) && /Casa Secreta/.test(await todo()));
-    await p.menu('Borrar todos mis datos'); await p.evaluate(() => { window.vieja = true; }); await p.getByRole('button', { name: 'Sí, borrar todo' }).tap();
+    await p.pestana('Más'); await p.linea('Ajustes'); await p.linea('Borrar todos mis datos'); await p.evaluate(() => { window.vieja = true; }); await p.getByRole('button', { name: 'Sí, borrar todo' }).tap();
     await p.waitForFunction(() => !window.vieja && document.querySelector('#contenido .gordo'));
     ok('no queda nada', !/Secret|2030-03/.test(await todo()), await todo()); ok('ni en la pantalla', !/Secret/.test(await p.evaluate(() => document.body.innerText)));
     ok('no ha salido nada del móvil', !p.fuera.some((u) => /Secret|2030-03/.test(decodeURIComponent(u))));
@@ -20,8 +20,7 @@ module.exports = [
   { nombre: 'Compartir un viaje', prueba: async ({ k, ok, movil }) => {
     const p = await movil({ guarda: guarda(k), ruta: (q) => q.addInitScript(() => { window.env = []; navigator.share = async (d) => { env.push(d); }; }) });
     const enviar = async () => { await p.getByRole('button', { name: 'Enviar', exact: true }).tap(); await p.waitForFunction((n) => env.length > n, p.van || 0); p.van = await p.evaluate(() => env.length); return p.evaluate(() => env.at(-1).text); };
-    await p.tap('#chip-hacer'); await p.waitForTimeout(300); if (await p.getByText('Toda la ruta').count()) await p.getByText('Toda la ruta').tap();
-    await p.getByRole('button', { name: 'Más opciones' }).tap(); await p.locator('#mas-cuerpo>*', { hasText: 'Compartir' }).first().tap(); await p.waitForTimeout(300);
+    await p.pestana('Mi viaje'); await p.linea('Compartir');
     const t = await enviar(), link = /https?:\S+#v=\S+/.exec(t)?.[0];
     ok('sale un enlace, sin fechas ni nada privado', link && !/Secret|2030|marzo|mar\b/.test(t), t);
     const abre = async (u) => { const q = await movil({ hash: '#' + u.split('#')[1], sinEsperar: true }); await q.waitForFunction(() => window.Plan ? Plan.viaje?.puntos.length : true); await q.hasta(/viaje/i); await q.waitForTimeout(500); return q; };

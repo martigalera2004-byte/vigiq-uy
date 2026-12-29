@@ -78,8 +78,8 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key ===
 $('contenido').addEventListener('focusout', () => setTimeout(pintarYa, 400)); // un poco después, para no quitar el botón que se está tocando
 
 // ---------- el GPS preciso gasta batería: se apaga en las pantallas que no lo usan ----------
-const SIN_GPS = new Set(['divisas', 'avisos', 'atajos', 'sinred', 'borrar', 'noticias', 'viajes', 'compartir', 'recibido', 'largos']);
-let gpsEnPausa = false;
+const SIN_GPS = new Set(['divisas', 'avisos', 'atajos', 'sinred', 'borrar', 'noticias', 'viajes', 'compartir', 'recibido', 'largos', 'explorar', 'miviaje', 'mas', 'destino', 'taxis', 'ajustes', 'mueves', 'eventos', 'mios', 'robo']);
+let gpsEnPausa = false, estabaAqui = false;
 function mirarGps() {
   const sobra = !guia && SIN_GPS.has(panel);
   if (sobra && vigilando !== null) { navigator.geolocation.clearWatch(vigilando); vigilando = null; gpsEnPausa = true; $('ubicar').classList.remove('busca-gps'); }
@@ -107,6 +107,10 @@ function pintar() {
   else if (destino) v = vistaDestino();
   else if (posicion) v = vistaAqui();
   else v = vistaInicio();
+  // «Dónde estoy» se abre baja, para que se vea el mapa.
+  const enAqui = !guia && !panel && !elegido && !destino && !!posicion;
+  if (enAqui && !estabaAqui) ponerHoja(false);
+  estabaAqui = enAqui;
   const partes = [mensaje && el('p', { class: 'cerca' }, el('i', { n: 1 }), el('span', {}, mensaje)), ...v].flat(2).filter(Boolean);
   const corrida = c.querySelector('.fotos')?.scrollLeft;
   const escrito = SUELTOS.map((id) => [id, $(id)?.value]).filter(([, t]) => t);
@@ -117,7 +121,7 @@ function pintar() {
   for (const f of c.querySelectorAll('.fila-dias')) { const b = f.querySelector('[aria-pressed=true]'); if (b) f.scrollLeft = b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; }
   c.scrollTop = alto; medirBaja();
   $('busca-texto').textContent = destino ? destino.nombre : '¿A dónde vas?';
-  dibujar(); pintarChips(); colocarEstancias(); colocarPlan();
+  pintarPestanas(); dibujar(); colocarEstancias(); colocarPlan();
   const ahora = pantallaDe();
   if (ahora !== pintado) { pintado = ahora; acomodar(); }
   if (elegido !== elegidoAntes || panel !== panelAntes) { elegidoAntes = elegido; panelAntes = panel; acomodar(); }
@@ -131,8 +135,8 @@ const encogida = () => hoja.classList.contains('mini');
 function medirBaja() {
   if (!encogida()) return;
   let h = 0;
-  if (!guia) for (const x of cont.children) { if (!x.offsetHeight) continue; h = x.offsetTop - cont.offsetTop + x.offsetHeight; if (h >= 90) break; }
-  cont.style.setProperty('--baja', guia ? '43dvh' : Math.min(h, 170) + 12 + (cont.querySelector('.par.fija')?.offsetHeight || 0) + 'px');
+  if (!guia) for (const x of cont.children) { if (!x.offsetHeight) continue; h = x.offsetTop - cont.offsetTop + x.offsetHeight; if (h >= 90 && !x.nextSibling?.matches?.(innerHeight >= 700 && h < 160 ? '.cerca:not(.solo-abierta),.par' : '.cerca:not(.solo-abierta)')) break; }
+  cont.style.setProperty('--baja', guia ? '43dvh' : Math.min(h, 230) + (innerHeight < 640 ? 6 : 12) + (cont.querySelector('.par.fija')?.offsetHeight || 0) + 'px');
 }
 function ponerHoja(abierta) { hoja.classList.toggle('mini', !abierta); asa.setAttribute('aria-expanded', String(abierta)); if (!abierta) cont.scrollTop = 0; medirBaja(); }
 const abrirHoja = () => { ponerHoja(true); cont.scrollTop = 0; };
@@ -179,7 +183,7 @@ function soltar() {
 }
 hoja.addEventListener('touchstart', (e) => {
   tira = null;
-  if (e.touches.length === 1 && !ancha.matches && !e.target.closest('.flota,input,.leaflet-container,.mango')) agarrar(e.touches[0].clientX, e.touches[0].clientY);
+  if (e.touches.length === 1 && !ancha.matches && !esPagina() && !e.target.closest('.flota,input,.leaflet-container,.mango')) agarrar(e.touches[0].clientX, e.touches[0].clientY);
 }, { passive: true });
 hoja.addEventListener('touchmove', (e) => {
   if (!tira) return;

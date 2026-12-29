@@ -50,7 +50,7 @@ function ponerFondo(m) {
   });
 }
 mapa.on('dragstart', () => { siguiendo = false; });
-mapa.on('click', (e) => { if (guia) return; if (panel === 'nueva') return ponerPunto(e.latlng.lat, e.latlng.lng); if (panel === 'marcar') return marcarEn(e.latlng.lat, e.latlng.lng); const q = dibujitoEn(e.latlng); if (q) return abrirDibujito(q); panel = null; verTodos = false; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; abrirHoja(); pintar(); });
+mapa.on('click', (e) => { if (guia) return; if (panel === 'nueva') return ponerPunto(e.latlng.lat, e.latlng.lng); if (panel === 'marcar') return marcarEn(e.latlng.lat, e.latlng.lng); const q = dibujitoEn(e.latlng); if (q) return abrirDibujito(q); panel = null; verTodos = false; elegido = { zona: zonaEn(e.latlng.lat, e.latlng.lng), lat: e.latlng.lat, lon: e.latlng.lng }; mensaje = ''; siguiendo = false; ponerHoja(false); pintar(); });
 dibujo.addTo(mapa);
 
 const estilo = (z) => {
@@ -66,7 +66,10 @@ function encuadrar(puntos, zoom = 17) {
   if (mapa._animatingZoom) { encuadre = [puntos, zoom]; return; }
   encuadre = null;
   const h = $('hoja').getBoundingClientRect(), ancho = innerWidth >= 800;
-  mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [34, document.querySelector('.mandos').getBoundingClientRect().bottom + 22], paddingBottomRight: ancho ? [40, 40] : [34, (altoHoja || h.height) + 78] });
+  // En un móvil bajito los botones quedan a los lados del hueco; en los demás, arriba y abajo.
+  const bajito = innerHeight < 640, abajo = altoHoja ? altoHoja + innerHeight - h.bottom : innerHeight - h.top, lado = bajito ? 66 : 34;
+  const arriba = document.querySelector(bajito ? '.busca' : '.mandos').getBoundingClientRect().bottom + (bajito ? 34 : 22);
+  mapa.fitBounds(L.latLngBounds(puntos), { maxZoom: zoom, paddingTopLeft: ancho ? [h.right + 90, 40] : [lado, arriba], paddingBottomRight: ancho ? [40, 40] : [lado, Math.min(abajo + (bajito ? 18 : 78), innerHeight - arriba - 60)] });
 }
 mapa.createPane('yo').style.zIndex = 640; // tu punto azul, siempre por encima de los demás dibujos
 mapa.getPane('yo').style.pointerEvents = 'none';

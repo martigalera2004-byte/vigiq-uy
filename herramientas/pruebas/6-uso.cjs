@@ -9,18 +9,18 @@ module.exports = [
       ok(`${n}: sigue lo escrito y el teclado`, await p.evaluate((i) => document.activeElement === window.mismo && window.mismo.isConnected && document.querySelector(i).value === 'texto a medias', id), await p.evaluate((i) => [document.activeElement.id, document.querySelector(i)?.value], id));
     };
     const mas = async (t) => { await p.getByRole('button', { name: 'Más opciones' }).tap(); await p.locator('#mas-cuerpo>*', { hasText: t }).first().tap(); await p.waitForTimeout(250); };
-    await campo('«Tengo un enlace»', '#enlace-viaje', async () => { await p.tap('#chip-hacer'); await p.waitForTimeout(300); if (await p.getByText('Toda la ruta').count()) await p.getByText('Toda la ruta').tap(); await mas('Tengo un enlace'); });
+    await campo('«Tengo un enlace»', '#enlace-viaje', async () => { await p.pestana('Mi viaje'); await p.linea('Mi ruta'); if (await p.locator('.vuelta-ruta').count()) await p.volver(); await mas('Tengo un enlace'); });
     await p.getByRole('button', { name: 'Ver el viaje' }).tap(); await p.waitForTimeout(700); ok('al tocar el botón, contesta', /enlace|mensaje/i.test(await p.locator('#contenido .cerca').first().innerText()));
-    await campo('Dónde duermes', '#nombre-alojamiento', async () => { await p.locator('.cabecera button[aria-label=Cerrar]').tap(); await p.waitForTimeout(300); if (!await p.locator('.ruta').count()) await p.tap('#chip-hacer'); await p.waitForTimeout(300); if (await p.getByText('Toda la ruta').count()) await p.getByText('Toda la ruta').tap(); await p.locator('.dormir').first().tap(); });
-    await campo('Calculadora', '#divisa-eur', async () => { await p.menu('divisas'); });
-    await campo('Buscador', '#q', async () => { await p.tap('#abrir-busca'); });
+    await campo('Dónde duermes', '#nombre-alojamiento', async () => { await p.pestana('Mi viaje'); await p.linea('Mi ruta'); if (await p.locator('.vuelta-ruta').count()) await p.volver(); await p.locator('.dormir').first().tap(); });
+    await campo('Calculadora', '#divisa-eur', async () => { await p.pestana('Más'); await p.linea('Divisas'); });
+    await campo('Buscador', '#q', async () => { await p.pestana('Mapa'); await p.tap('#abrir-busca'); });
   } },
   { nombre: 'GPS solo cuando hace falta', una: true, prueba: async ({ L, ok, movil }) => {
     const p = await movil({ gps: L.centro, ruta: (q) => q.addInitScript(() => { const g = navigator.geolocation, w = g.watchPosition.bind(g), c = g.clearWatch.bind(g); window.vigila = new Set(); g.watchPosition = (...a) => { const i = w(...a); vigila.add(i); return i; }; g.clearWatch = (i) => { vigila.delete(i); c(i); }; }) }), n = () => p.evaluate(() => vigila.size);
     ok('apagado hasta que se pide', await n() === 0); await p.tap('#ubicar'); await p.hasta(/Estás/); ok('encendido en el mapa', await n() === 1);
-    for (const t of ['divisas', 'Últimas noticias', 'Usar sin conexión', 'Avisos en el móvil']) { await p.menu(t); ok(`apagado en «${t}»`, await n() === 0); await p.locator('.cabecera button[aria-label=Cerrar]').tap(); await p.waitForTimeout(200); ok(`encendido al volver de «${t}»`, await n() === 1); }
+    for (const t of ['Divisas', 'Noticias', 'Usar sin conexión', 'Avisos en el móvil']) { await p.pestana('Más'); await p.linea(t); ok(`apagado en «${t}»`, await n() === 0); await p.pestana('Mapa'); ok(`encendido al volver de «${t}»`, await n() === 1); }
     await p.irA(L.destino); await p.modo(0); await p.getByRole('button', { name: 'Empezar a caminar' }).tap(); await p.waitForTimeout(300); ok('encendido al caminar', await n() === 1);
-    const q = await movil(); await q.menu('divisas'); await q.locator('.cabecera button[aria-label=Cerrar]').tap(); ok('si no se había activado, no se enciende solo', !/busca-gps/.test(await q.locator('#ubicar').getAttribute('class') || ''));
+    const q = await movil(); await q.pestana('Más'); await q.linea('Divisas'); await q.pestana('Mapa'); ok('si no se había activado, no se enciende solo', !/busca-gps/.test(await q.locator('#ubicar').getAttribute('class') || ''));
   } },
   { nombre: 'Chat sin el punto exacto', prueba: async ({ k, L, ok, movil }) => {
     const usos = [{ name: 'zona', input: {} }, { name: 'como_ir', input: { destino: L.destino } }, { name: 'buscar_cerca', input: { tipo: 'comer' } }, { name: 'sitios', input: {} }, { name: 'emergencia', input: {} }, { name: 'comprobar', input: { nombres: [L.destino] } }, ...(k === 'mallorca' ? [{ name: 'salidas', input: {} }] : [])], envios = [];
@@ -40,7 +40,7 @@ module.exports = [
       await p.tap('#ubicar'); await p.hasta(/Estás/); await p.irA(L.destino); await p.modo(3);
       const h = await p.locator('#contenido a').evaluateAll((l) => l.map((e) => e.href)), apple = h.filter((x) => /apps\.apple/.test(x)), google = h.filter((x) => /play\.google/.test(x));
       ok(`${n}: solo su tienda`, android ? !apple.length && google.length === (k === 'uruguay' ? 2 : 1) : !google.length && apple.length === (k === 'uruguay' ? 3 : 1), h);
-      await p.menu('Usar sin conexión'); const t = await p.texto();
+      await p.pestana('Más'); await p.linea('Usar sin conexión'); const t = await p.texto();
       ok(`${n}: sus pasos para el icono`, android ? /Chrome/.test(t) && /Instalar/.test(t) && !/iPhone|Safari/.test(t) : /Safari/.test(t) && !/Chrome/.test(t), t.slice(0, 300));
     }
   } },

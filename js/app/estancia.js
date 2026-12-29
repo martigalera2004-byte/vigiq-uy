@@ -33,11 +33,12 @@ function volverA(e) {
   irA({ nombre: e.nombre, lat: e.lat, lon: e.lon, parada: true, casa: true });
   if (!posicion) ubicar();
 }
-// El botón de la casa: vuelve a donde duermes hoy según tu viaje o, con una sola estancia donde estás, a esa.
-$('casa').onclick = () => {
+// Vuelve a donde duermes hoy según tu viaje o, con una sola estancia donde estás, a esa.
+function volverAMiEstancia() {
   const k = dondeEstoy(), todas = todasEstancias(), aqui = todas.filter((e) => tierraDe(e.lat, e.lon) === k), hoy = dondeDuermoHoy();
+  dejarGuia();
   if (!todas.length) nuevaEstancia(); else if (hoy && tierraDe(hoy.lat, hoy.lon) === k) volverA(hoy); else if (aqui.length === 1) volverA(aqui[0]); else abrirPanel('mios');
-};
+}
 function nuevaEstancia(vieja) {
   const enCasa = tierra === aqui; // se mira el sitio donde vive el móvil
   const nombre = vieja?.nombre || (enCasa && !Estancia.lista.some((e) => e.nombre === 'Casa') ? 'Casa' : 'Hotel');
@@ -89,7 +90,7 @@ function filaDormir(x, q) {
 }
 function vistaNueva() {
   if (nueva.q !== undefined) return vistaAlojamiento();
-  const n = nueva, otra = Object.keys(TIERRAS).find((k) => k !== tierra), cerrar = () => { panel = n.vieja || Estancia.lista.length ? 'mios' : null; nueva = null; mensaje = ''; pintar(); };
+  const n = nueva, otra = Object.keys(TIERRAS).find((k) => k !== tierra), cerrar = () => { nueva = null; cerrarPanel(); };
   const llamar = (t, otro) => el('button', { type: 'button', 'aria-pressed': String(otro ? n.otro : !n.otro && n.nombre === t), onclick: () => { n.otro = !!otro; n.nombre = otro ? '' : t; pintar(); if (otro) $('nombre-estancia').focus(); } }, t);
   return [cabecera('casa', n.vieja ? 'Cambiar la estancia' : 'Mi estancia', 'Para volver siempre con un toque', cerrar),
     el('div', { class: 'bloque' }, el('h3', {}, 'Dónde está'),
@@ -105,8 +106,8 @@ function vistaNueva() {
       if (!n.nombre.trim()) { mensaje = 'Falta el nombre.'; $('contenido').scrollTop = 0; return pintar(); }
       const r = Estancia.poner({ ...n.punto, nombre: n.nombre, dir: n.dir }, n.vieja);
       if (!r) { mensaje = `Puedes guardar hasta ${Estancia.MAX}. Quita alguna antes.`; return pintar(); }
-      nueva = null; abrirPanel('mios');
-      mensaje = r.guardada ? 'Guardada. Para volver, toca la casa en el mapa.' : 'Este navegador no deja guardar datos (¿navegación privada?). Se perderá al cerrar la app.';
+      nueva = null; panel = padres.get('nueva') || null; abrirPanel('mios', panel === 'mios' ? padres.get('mios') : panel || 'miviaje');
+      mensaje = r.guardada ? 'Guardada. Para volver, toca «Volver a mi estancia» en «Mi viaje» o en SOS.' : 'Este navegador no deja guardar datos (¿navegación privada?). Se perderá al cerrar la app.';
       pintar();
     }, 'gordo', 'casa'))];
 }
@@ -114,12 +115,12 @@ function vistaEstancia() {
   const e = elegido.estancia, z = zonaEn(e.lat, e.lon);
   return [cartel(clase(z), z ? `${mayus(nombreEn(z, e.lat, e.lon))}: ${NOMBRE[clase(z)].toLowerCase()}` : 'Sin datos de la zona', e.nombre, recomienda(z), quitarElegido),
     el('div', { class: 'par' }, boton('Volver aquí', () => volverA(e), 'gordo', 'casa')), el('div', { class: 'par dos' }, boton('Cambiarla', () => (e.q !== undefined ? abrirAlojamiento(e.q) : nuevaEstancia(e)), 'gordo claro'),
-      boton('Quitarla', () => { e.q !== undefined ? ponerAlojamiento(e.q, null) : Estancia.quitar(e); elegido = null; abrirPanel('mios'); mensaje = `«${e.nombre}» ya no está guardada.`; pintar(); }, 'gordo claro rojo')),
+      boton('Quitarla', () => { e.q !== undefined ? ponerAlojamiento(e.q, null) : Estancia.quitar(e); elegido = null; abrirPanel('mios', 'miviaje'); mensaje = `«${e.nombre}» ya no está guardada.`; pintar(); }, 'gordo claro rojo')),
     !Estancia.oculta && e.dir && nota(e.dir), candado()];
 }
 function vistaMios() {
   const l = todasEstancias(), algo = l.length > 0 || !Plan.vacio;
-  return [cabecera('casa', 'Mi estancia', 'Todo está solo en este móvil', () => { panel = null; traer = false; pintar(); }, () => [
+  return [cabecera('casa', 'Mi estancia', 'Todo está solo en este móvil', null, () => [
       algo && { ic: 'enviar', t: 'Enviar el código', s: 'Para pasarlo a otro móvil. Lleva la dirección, tus sitios y tus viajes con sus fechas: mándalo solo a quien quieras', f: enviarCodigo },
       { ic: 'cambio', t: 'Tengo un código', s: 'El que has enviado desde el otro móvil', f: () => { traer = true; pintar(); $('codigo-estancia').focus(); } },
       { ic: 'cerrar', t: 'Borrar todos mis datos', rojo: true, f: () => abrirPanel('borrar') }]),
@@ -131,7 +132,7 @@ function vistaMios() {
     traer ? el('div', { class: 'bloque' }, el('h3', {}, 'Pega el código'), el('div', { class: 'par', style: 'margin-top:6px' }, el('input', { class: 'caja-texto', id: 'codigo-estancia', type: 'text', autocomplete: 'off', placeholder: 'Pega aquí el código', 'aria-label': 'Código del otro móvil' }), boton('Añadir a este móvil', traerCodigo))) : nota('¿Otro móvil? En los tres puntos puedes pasar tus datos con un código.')];
 }
 async function enviarCodigo() {
-  const text = `Abre Vigía, menú, «Mi estancia», los tres puntos, «Tengo un código» y pega este mensaje entero:\n${Estancia.codigo()}`;
+  const text = `Abre Vigía, «Mi viaje», «Mi estancia», los tres puntos, «Tengo un código» y pega este mensaje entero:\n${Estancia.codigo()}`;
   try {
     if (navigator.share) return await navigator.share({ text });
     await navigator.clipboard.writeText(text); mensaje = 'Código copiado. Pégalo en un mensaje.';
@@ -146,7 +147,7 @@ function traerCodigo() {
 }
 const vistaBorrar = () => [cabecera('candado', 'Borrar todos mis datos', 'De este móvil. No se puede deshacer'),
   el('p', { class: 'bloque' }, 'Se borran tus estancias, tus sitios guardados, tus viajes, tus búsquedas, tus ajustes y los avisos en el móvil. El mapa guardado sin conexión se queda: no dice nada de ti.'),
-  el('div', { class: 'par' }, boton('Sí, borrar todo', borrarTodo, 'gordo claro rojo'), boton('No, dejarlo como está', () => { panel = null; pintar(); }))];
+  el('div', { class: 'par' }, boton('Sí, borrar todo', borrarTodo, 'gordo claro rojo'), boton('No, dejarlo como está', cerrarPanel))];
 async function borrarTodo() {
   avisa.si = false; Estancia.borrarTodo();
   try {

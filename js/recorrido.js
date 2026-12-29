@@ -1,4 +1,4 @@
-// Recorrido por la app: sale la primera vez y se repite desde el botón «?».
+// Recorrido por la app: sale la primera vez y se repite desde «Más», «Ayuda».
 // Ilumina cada parte de la pantalla real, así que si un botón cambia de sitio el recorrido lo sigue.
 window.Recorrido = (() => {
   'use strict';
@@ -14,9 +14,9 @@ window.Recorrido = (() => {
     { en: 'mapa', t: 'Los dibujos se pueden tocar', h: `<ul class="leyenda dos">${gota('disparos', 'Disparos o muertes')}${gota('robo', 'Robos')}${gota('queja', 'Quejas de vecinos')}<li><span class="sitio policia">${ic('policia')}</span><span>Comisaría</span></li></ul><p>De lejos son puntitos; al acercar el mapa salen los dibujos y los nombres. En las alertas verás la fecha y el enlace a la noticia.</p>` },
     { en: '.busca', t: 'Busca a dónde vas', h: '<p>Te digo cómo es la zona y te dibujo un camino que rodea las zonas malas cuando se puede.</p>' },
     { en: 'ubicar', t: 'Mira dónde estás', h: '<p>Toca la flecha y da permiso. Con la app abierta, te sale en pantalla si tienes cerca una zona naranja o roja.</p>' },
-    { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('capas', 'Capas: qué dibujos ves')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
-    { en: 'abrir-menu', t: 'Lo demás está en el menú', h: '<p>La comisaría más cercana, qué hacer si te roban, transporte, taxis, avisos en el móvil y cómo usarla sin conexión.</p>' },
-    { en: '.sos', t: () => { const n = document.querySelector('.sos').textContent; return n === 'SOS' ? 'En peligro, toca SOS' : `En peligro, llama al ${n}`; }, h: '<p>Este botón es para llamar a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
+    { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('zona', 'Qué significa cada color')}${mando('capas', 'Qué dibujos ves')}</ul>` },
+    { en: 'pestanas', t: 'Lo demás está abajo', h: '<p>Explorar: qué hacer y dónde comer. Mi viaje: tu ruta y tu estancia. Más: destino, noticias, taxis y ayuda.</p>' },
+    { en: '.sos', t: 'En peligro, toca SOS', h: '<p>Llamas a emergencias y tienes a mano la comisaría más cercana, qué hacer si te roban y volver a tu estancia. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
   ];
   const d = $('recorrido'), foco = $('recorrido-foco'), ficha = $('recorrido-ficha');
   let n = 0;
@@ -45,7 +45,7 @@ window.Recorrido = (() => {
   function poner(i) {
     n = i;
     const p = PASOS[n], ultimo = n === PASOS.length - 1;
-    $('recorrido-titulo').textContent = typeof p.t === 'function' ? p.t() : p.t;
+    $('recorrido-titulo').textContent = p.t;
     $('recorrido-texto').innerHTML = p.h;
     $('recorrido-cuenta').textContent = n ? `${n} de ${PASOS.length - 1}` : '';
     $('recorrido-atras').textContent = n ? 'Atrás' : 'Ahora no';

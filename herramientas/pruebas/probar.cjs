@@ -43,8 +43,11 @@ function instante(tz, hora) {
     p.texto = () => p.evaluate(() => document.getElementById('contenido').innerText.replace(/\s+/g, ' '));
     p.hasta = (re, ms = 12000) => p.waitForFunction(([s, i]) => new RegExp(s, i).test(document.getElementById('contenido').innerText.replace(/\s+/g, ' ')), [re.source, re.flags], { timeout: ms });
     p.irA = async (t2) => { await p.tap('#abrir-busca'); await p.fill('#q', t2); await p.locator('#lista .fila', { hasText: t2 }).first().tap(); await p.waitForSelector('.modos, #contenido h2'); };
-    p.modo = async (n) => { await p.locator('.modos button').nth(n).tap(); await p.waitForTimeout(400); };
-    p.menu = async (t2) => { await p.tap('#abrir-menu'); await p.waitForTimeout(150); const f = p.locator('#menu .fila', { hasText: t2 }).first(); if (!await f.isVisible()) await p.evaluate(() => document.querySelectorAll('#menu details').forEach((d) => { d.open = true; })); await f.tap(); await p.waitForTimeout(250); };
+    p.modo = async (n) => { await p.waitForSelector('.modos button'); if (n > 1) { const m = p.locator('.modos button[aria-label^="Ver más"]'); if (await m.count()) await m.tap(); } await p.locator('.modos button').nth(n).tap(); await p.waitForTimeout(400); };
+    p.pestana = async (t2) => { await p.locator('#pestanas button', { hasText: t2 }).tap(); await p.waitForTimeout(200); };
+    p.linea = async (t2) => { await p.locator('#contenido .linea-lista', { hasText: t2 }).first().tap(); await p.waitForTimeout(250); };
+    p.volver = async () => { await p.locator('.cabecera button').and(p.locator('[aria-label=Volver],[aria-label=Cerrar]')).first().tap(); await p.waitForTimeout(250); };
+    p.cielo = () => p.evaluate(() => document.querySelector('.cielo button[aria-pressed=true]').textContent);
     return p;
   }
 

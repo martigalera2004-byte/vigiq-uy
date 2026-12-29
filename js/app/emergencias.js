@@ -12,7 +12,7 @@ async function pedirComisarias(callado) {
   acomodar();
 }
 function abrirComisaria() {
-  if (guia) { guia = null; soltarPantalla(); }
+  dejarGuia();
   ubicar(); siguiendo = false; // pide la ubicación con el mismo toque
   abrirPanel('comisaria'); pedirComisarias();
 }
@@ -30,7 +30,7 @@ function vistaPuesto() {
     el('p', { class: 'menor bloque' }, 'Teléfono y dirección: ', enlace(comisarias.fuentes[c.f], TIERRAS[tierraPuesto(c)].policia.nombre), `, consultado el ${fecha(comisarias.consultado)}. ${TIERRAS[tierraPuesto(c)].policia.situacion}Pueden cambiar.`)];
 }
 function vistaComisaria() {
-  const cab = cabecera('policia', 'Comisaría más cercana'), emergencia = el('div', { class: 'par' }, botonesSos());
+  const cab = cabecera('policia', 'Comisaría más cercana'), emergencia = el('div', { class: 'par' }, botonesSos('gordo claro'));
   if (!comisarias) return [cab, emergencia, reintento('comisarias') || el('p', { class: 'bloque' }, 'Cargando la lista…')];
   const lista = (la, lo) => deTierra(tierra).map((c) => ({ c, d: Rutas.metrosEntre([la, lo], [c.lat, c.lon]) })).sort((a, b) => a.d - b.d);
   let l = posicion && lista(posicion.lat, posicion.lon);

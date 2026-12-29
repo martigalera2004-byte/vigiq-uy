@@ -18,7 +18,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=1e5f960fcf">
+<link rel="stylesheet" href="css/app.css?v=0abdb73d55">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -58,8 +58,6 @@
   <symbol id="i-paseo" viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.6"/></symbol>
   <symbol id="i-mango" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
-  <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
-  <symbol id="i-bajar-uno" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol>
   <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z M14 6.500l3.500 3.500"/></symbol>
   <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.600 3.800 5.600 3.800 9s-1.300 6.400-3.800 9c-2.500-2.600-3.800-5.600-3.800-9s1.300-6.400 3.800-9z"/></symbol>
@@ -94,14 +92,10 @@
 
 <header class="techo">
   <div class="busca">
-    <button type="button" id="abrir-menu" aria-label="Menú: servicios y otros transportes"><svg class="i"><use href="#i-menu"/></svg></button>
-    <button type="button" id="abrir-busca"><span id="busca-texto">¿A dónde vas?</span><svg class="i"><use href="#i-lupa"/></svg></button>
+    <button type="button" id="abrir-busca"><svg class="i"><use href="#i-lupa"/></svg><span id="busca-texto">¿A dónde vas?</span></button>
   </div>
-  <div class="chips" id="chips" role="group" aria-label="Buscar cerca"></div>
   <div class="mandos">
     <button type="button" id="abrir-capas" aria-expanded="false" aria-controls="capas"><svg class="i"><use href="#i-capas"/></svg><span>Capas</span></button>
-    <button type="button" id="momento"><svg class="i"><use href="#i-sol"/></svg><span></span></button>
-    <button type="button" id="abrir-ayuda" aria-label="Ayuda"><svg class="i"><use href="#i-info"/></svg></button>
   </div>
   <div class="capas" id="capas" role="group" aria-label="Qué ves en el mapa" hidden></div>
   <button type="button" class="solo" id="solo" hidden></button>
@@ -111,8 +105,7 @@
 
 <section class="hoja" id="hoja" aria-label="Información">
   <div class="flota">
-    <a class="sos" href="#sos" aria-label="Números de emergencias">SOS</a>
-    <button type="button" id="casa" aria-label="Mi estancia"><svg class="i"><use href="#i-casa"/></svg></button>
+    <button type="button" class="sos" id="abrir-sos" aria-label="SOS: emergencias" aria-haspopup="dialog">SOS</button>
     <button type="button" id="ubicar" aria-label="Dónde estoy"><svg class="i"><use href="#i-aqui"/></svg></button>
   </div>
   <button type="button" class="asa" id="asa" aria-label="Encoger o ampliar el panel" aria-expanded="true"></button>
@@ -129,10 +122,16 @@
   <div class="lista" id="lista"></div>
 </section>
 
-<dialog id="menu" class="menu" aria-label="Menú">
-  <div class="menu-techo"><img src="img/icono.svg?v=5" alt="" width="44" height="44"><h2 tabindex="-1" autofocus>Vigía</h2>
-    <button type="button" id="cerrar-menu" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
-  <div id="menu-cuerpo"></div>
+<nav class="barra-pie" id="pestanas" aria-label="Secciones">
+  <button type="button" data-pestana="mapa"><span><svg class="i"><use href="#i-lugar"/></svg></span>Mapa</button>
+  <button type="button" data-pestana="explorar"><span><svg class="i"><use href="#i-sitios"/></svg></span>Explorar</button>
+  <button type="button" data-pestana="viaje"><span><svg class="i"><use href="#i-viaje"/></svg></span>Mi viaje</button>
+  <button type="button" data-pestana="mas"><span><svg class="i"><use href="#i-menu"/></svg></span>Más</button>
+</nav>
+
+<dialog id="sos" class="mas-hoja" aria-labelledby="sos-titulo">
+  <div class="mas-techo"><h2 id="sos-titulo" tabindex="-1" autofocus>Emergencias</h2><button type="button" id="cerrar-sos" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
+  <div id="sos-cuerpo"></div>
 </dialog>
 
 <dialog id="mas" class="mas-hoja" aria-labelledby="mas-titulo">
@@ -196,12 +195,12 @@
       <li><i data-n="0"></i><span><b>Sin avisos destacados.</b> No está entre las que más robos tienen. No significa que sea segura.</span></li>
     </ul>
     <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos; los de borde a rayas están dibujados a mano. En Mallorca solo tienen color los barrios de los que hablan las fuentes: el resto es «sin datos».</p>
-    <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
+    <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano en «Capas»: dura hasta el siguiente atardecer o amanecer.</p>
   </details>
   <details><summary>Avisos y noticias</summary>
     <p>Todos los avisos son de algo malo. Lo bueno se ve en el color verde de la zona. La app elige el dibujo por las palabras de la noticia, así que puede equivocarse. Se borran con el tiempo y no cambian el color de las zonas.</p>
     <p>En Uruguay, la app lee varias veces al día seis medios, y en Mallorca, uno (Última Hora). Si una noticia nombra un cruce, lo marca; si solo nombra un barrio, sale en la ficha del barrio.</p>
-    <p>Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
+    <p>Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en «Más», «Ajustes», «Aviso al llegar a una zona».</p>
   </details>
   <details><summary>Caminos y transporte</summary>
     <p>Los caminos evitan zonas con aviso cuando se puede, y cuentan siempre todas, aunque las ocultes en «Capas». No garantizan nada: no saben si hay obras, luz o gente.</p>
@@ -212,7 +211,7 @@
     <p>Las comisarías y los sitios salen al acercar el mapa. Faltan las comisarías que no tienen dirección conocida. Lo que no se sabe de un sitio pone «sin datos». Las fotos y las opiniones de la gente son de Google y no se pueden copiar.</p>
     <p>Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú.</p>
   </details>
-  <details><summary>Privacidad</summary>
+  <details id="privacidad"><summary>Privacidad</summary>
     <p>Tu posición exacta, tus búsquedas, tus caminos, tu estancia y tus viajes se quedan en el móvil. Un viaje solo sale si tú lo compartes: ves antes el mensaje, y las fechas solo van si las marcas.</p>
     <p>El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
     <p>En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras o cuál te toca coger, no dónde estás.</p>
@@ -221,8 +220,8 @@
   </details>
   <details><summary>Si algo no va</summary>
     <p><b>El punto azul.</b> El haz enseña hacia dónde apunta el móvil. El iPhone te pide permiso la primera vez: di que sí a «movimiento y orientación». Si falla, haz un ocho en el aire con el móvil.</p>
-    <p><b>Sin conexión.</b> En el menú, «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
-    <p><b>Uruguay o Mallorca.</b> La app elige sola según dónde estás o qué mapa miras. También puedes cambiar en el menú.</p>
+    <p><b>Sin conexión.</b> En «Más», «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
+    <p><b>Uruguay o Mallorca.</b> La app elige sola según dónde estás o qué mapa miras. También puedes cambiar en «Más», «Destino».</p>
   </details>
   <details><summary>Fuentes y licencias</summary>
     <p>Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy y, en Mallorca, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Transporte: Intendencia de Montevideo, Dirección Nacional de Transporte, TIB y EMT Palma. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autor y licencia en cada una. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
@@ -241,33 +240,34 @@
 <script src="js/rutas.js?v=7a47d31596"></script>
 <script src="js/transporte.js?v=b4c8b550d8"></script>
 <script src="js/viajes.js?v=be10216a3c"></script>
-<script src="js/recorrido.js?v=700d5d87d5"></script>
+<script src="js/recorrido.js?v=9c600ab2ca"></script>
 <script src="js/coche.js?v=5c5d193248"></script>
 <script src="js/enlace.js?v=f6e155e83a"></script>
 <script src="js/horario.js?v=4dc12f18b9"></script>
 <script src="js/lugares.js?v=65a3b7efe5"></script>
 <script src="js/plan.js?v=b38981c618"></script>
 <script src="js/tarjetas.js?v=7c796b33df"></script>
-<script src="js/estancia.js?v=edfcc62cd3"></script>
+<script src="js/estancia.js?v=4e6642b560"></script>
 <script src="js/chat.js?v=01715996d9"></script>
-<script src="js/app/base.js?v=59cafb3df7"></script>
-<script src="js/app/plano.js?v=fc28b374b9"></script>
+<script src="js/app/base.js?v=a71430c010"></script>
+<script src="js/app/plano.js?v=d19a2cf5c1"></script>
 <script src="js/app/noticias.js?v=4fe6858a39"></script>
-<script src="js/app/fichas.js?v=2f2a774f5e"></script>
-<script src="js/app/camino.js?v=9c3e8e2b85"></script>
-<script src="js/app/transporte.js?v=290e1e4443"></script>
-<script src="js/app/locales.js?v=c1420c59f9"></script>
-<script src="js/app/estancia.js?v=4c1562d668"></script>
-<script src="js/app/explorar.js?v=4f254dbe17"></script>
-<script src="js/app/viaje.js?v=a4a0f415c8"></script>
-<script src="js/app/mas.js?v=6e4fc2f159"></script>
-<script src="js/app/emergencias.js?v=941eddd54e"></script>
-<script src="js/app/avisos.js?v=d745fd94d9"></script>
-<script src="js/app/pantalla.js?v=778699bedd"></script>
+<script src="js/app/fichas.js?v=4dbb50ea10"></script>
+<script src="js/app/camino.js?v=c53d2da2c5"></script>
+<script src="js/app/transporte.js?v=b45d482873"></script>
+<script src="js/app/locales.js?v=6b61d2a8b7"></script>
+<script src="js/app/estancia.js?v=ca1c576534"></script>
+<script src="js/app/explorar.js?v=19ec6f8a4d"></script>
+<script src="js/app/viaje.js?v=13445f3213"></script>
+<script src="js/app/mas.js?v=ee90f5245c"></script>
+<script src="js/app/pestanas.js?v=77a25fd921"></script>
+<script src="js/app/emergencias.js?v=70efff52ff"></script>
+<script src="js/app/avisos.js?v=f1773848a7"></script>
+<script src="js/app/pantalla.js?v=1c44ea0098"></script>
 <script src="js/app/buscador.js?v=08ebb0f162"></script>
-<script src="js/app/capas.js?v=430cc3af9a"></script>
-<script src="js/app/ubicacion.js?v=c8c5984b93"></script>
-<script src="js/app/consultas.js?v=1ab986a013"></script>
-<script src="js/app/arranque.js?v=6d7efe4e9e"></script>
+<script src="js/app/capas.js?v=37ceb5c0f9"></script>
+<script src="js/app/ubicacion.js?v=53e94b45d0"></script>
+<script src="js/app/consultas.js?v=c62af4a3d1"></script>
+<script src="js/app/arranque.js?v=09e82f86ca"></script>
 </body>
 </html>
