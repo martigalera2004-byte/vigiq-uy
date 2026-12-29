@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-29T12:58-03:00",
+ "revisado": "2026-12-29T19:14-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -125,6 +125,39 @@
    "zonas": [
     "Cerro"
    ]
+  },
+  {
+   "titular": "Un hombre baleó a dos hermanas, de 15 y 19 años, en Flor de Maroñas",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/un-hombre-baleo-dos-hermanas-15-y-19-anos-flor-maronas-n5409202",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Flor de Maroñas"
+   ]
+  },
+  {
+   "titular": "Joven de 19 años y adolescente de 15 están graves tras ser baleadas en ataque a tiros en el barrio Vista Linda",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/joven-19-anos-y-adolescente-15-estan-graves-ser-baleadas-ataque-tiros-el-barrio-vista-linda-n1027214",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Jardines del Hipódromo"
+   ]
+  },
+  {
+   "titular": "Mataron a balazos a un hombre en Peñarol; fue el segundo crimen en la zona en dos días",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/Mataron-a-balazos-a-un-hombre-en-Penarol-fue-el-segundo-crimen-en-la-zona-en-dos-dias-uc987043",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Peñarol, Lavalleja"
+   ],
+   "lugar": "Camino Vecinal A Asentamiento y Hudson",
+   "lat": -34.82223,
+   "lon": -56.19544
   },
   {
    "titular": "Asesinaron de varios disparos a un hombre de 47 años en el barrio Marconi",
@@ -915,6 +948,11 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778581/incendio-destruye-parque-infantil-plaza-iglesia-del-pont-inca.html": "2026-12-29",
   "https://www.telenoche.com.uy/sociedad/intentaron-rapinar-una-distribuidora-piedras-blancas-y-al-no-lograrlo-le-robaron-el-celular-una-mujer-n5409185": "2026-12-29",
   "https://www.subrayado.com.uy/un-hombre-le-quito-el-arma-un-policia-y-disparo-contra-dos-efectivos-que-acudieron-un-altercado-el-cerro-n1027157": "2026-12-29",
-  "https://www.montevideo.com.uy/auc.aspx?987082": "2026-12-29"
+  "https://www.montevideo.com.uy/auc.aspx?987082": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/un-hombre-baleo-dos-hermanas-15-y-19-anos-flor-maronas-n5409202": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/el-delincuente-abatido-una-pizzeria-la-figurita-habia-rapinado-una-heladeria-el-dia-anterior-n5409187": "2026-12-29",
+  "https://www.subrayado.com.uy/joven-19-anos-y-adolescente-15-estan-graves-ser-baleadas-ataque-tiros-el-barrio-vista-linda-n1027214": "2026-12-29",
+  "https://www.montevideo.com.uy/auc.aspx?987043": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2779121/mujer-rescatada-escorca-tras-luxarse-hombro-por-caida.html": "2026-12-29"
  }
 }
