@@ -1,4 +1,4 @@
-// Qué hacer: sitios guardados, a los que ya se ha ido, y el viaje. Solo en este móvil: ni en la dirección de la página, ni en ningún servicio.
+// Qué hacer: sitios guardados, a los que ya se ha ido, y el viaje. Solo en este móvil. La única excepción es el enlace de «Compartir», que hace y envía la persona.
 const Plan = (() => {
   const MAX = 200, texto = (t, n) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, n) : '');
   const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null), lista = (l, n, f) => (Array.isArray(l) ? l.slice(0, n).map(f).filter(Boolean) : []);
@@ -91,6 +91,29 @@ const Plan = (() => {
     if (p1 >= 0) o.set(sec[p1], sinBase.length ? Math.max(0, (sec[p1] === q ? c : primera.desde) - quita) : 0);
     return { v: viaje(dePuntos(v, sec.map((i) => ({ ...l[i], o: Math.max(0, o.get(i)) })))), q: sec.indexOf(q) };
   }
+  // El itinerario dentro de un enlace, en corto. Va detrás de «#», que el navegador no envía a ningún servidor. Las fechas y los planes, solo si se pide.
+  function enlazar(v, { fechas, planes }) {
+    const r = (x) => Math.round(x * 1e4) / 1e4, cola = (l, si) => { while (l.length && si(l[l.length - 1])) l.pop(); return l; };
+    const hacer = (con) => {
+      const t = JSON.stringify([1, fechas ? v.desde : '', v.puntos.map((x) => [x.n, r(x.lat), r(x.lon), x.noches, x.o]),
+        con ? cola(v.dias.map((d) => d.p.map((s) => cola([s.h, s.n, s.lat === undefined ? 0 : r(s.lat), s.lat === undefined ? 0 : r(s.lon), (s.idea ? 1 : 0) + (s.mio ? 2 : 0)], (y) => y === 0))), (d) => !d.length) : []]);
+      return btoa(Array.from(new TextEncoder().encode(t), (c) => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    };
+    const t = hacer(planes);
+    return t.length > MAX_ENLACE && planes ? { t: hacer(false), cortado: true } : { t, cortado: false }; // demasiado largo para un mensaje
+  }
+  const MAX_ENLACE = 6000;
+  // Lo contrario: de un enlace, o de un mensaje entero que lo lleve, al viaje. Se revisa todo: puede venir de cualquiera.
+  function deEnlace(texto) {
+    const m = /#viaje=([\w-]{8,20000})/.exec(texto || '');
+    if (!m) return null;
+    try {
+      const [n, desde, puntos, dias] = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+      if (n !== 1 || !Array.isArray(puntos) || !Array.isArray(dias)) return null;
+      const v = viaje({ desde, puntos: puntos.map(([n, lat, lon, noches, o]) => ({ n, lat, lon, noches: num(noches) ?? 0, o })), dias: dias.map((d) => ({ p: d.map(([h, n, lat, lon, k]) => ({ h, n, ...(lat && lon ? { lat, lon } : {}), idea: !!(k & 1), mio: !!(k & 2) })) })) });
+      return v.puntos.length ? v : null;
+    } catch { return null; }
+  }
   const limpio = (x) => ({ guardados: lista(x?.guardados, MAX, sitio), idos: lista(x?.idos, MAX, sitio), viaje: viaje(x?.viaje), viajes: lista(x?.viajes, MAX_VIAJES, (y) => { const v = viaje(y); return v?.id && v.puntos.length ? v : null; }) });
   let d = limpio(null);
   try { d = limpio(JSON.parse(localStorage.getItem('plan'))); } catch { /* navegación privada */ }
@@ -101,7 +124,7 @@ const Plan = (() => {
   const guardar = () => { try { localStorage.setItem('plan', JSON.stringify(d)); return true; } catch { return false; } };
   const esta = (k, x) => d[k].some((y) => mismo(x, y));
   return {
-    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
+    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, enlazar, deEnlace, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
     get guardados() { return d.guardados; }, get idos() { return d.idos; }, get viaje() { return d.viaje; }, get viajes() { return d.viajes; },
     get vacio() { return !d.guardados.length && !d.idos.length && !d.viaje && !d.viajes.length; },
     esta,

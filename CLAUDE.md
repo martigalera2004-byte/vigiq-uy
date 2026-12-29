@@ -10,6 +10,7 @@ El repositorio y la web son públicos.
 - No poner en los commits el enlace a la sesión de Claude.
 - Antes de cada publicación, buscar esos datos en los cambios y avisar si aparece alguno.
 - Lo que guarda cada persona (búsquedas, sitios, estancia) se queda solo en su móvil: ni en el código, ni en la URL, ni en el servicio de avisos.
+  - Única excepción: el enlace de «Compartir el itinerario», que la persona crea y envía a propósito. El itinerario va detrás de `#` (no llega a ningún servidor), sin fechas si no se marcan, nunca con la estancia, y se quita de la dirección al abrirlo.
 
 ## Datos
 
