@@ -165,6 +165,8 @@ body{--pie:calc(62px + env(safe-area-inset-bottom));--borde:0px}body.guiando{--p
 [data-nombre]::after{content:attr(data-nombre);position:absolute;top:calc(50% + 17px*var(--e));left:50%;translate:-50% 0;width:max-content;max-width:112px;color:var(--tinta);font-size:var(--t4);line-height:15px;font-weight:500;text-align:center;text-shadow:0 0 2px var(--papel),0 0 2px var(--papel),0 0 3px var(--papel),0 0 4px var(--papel);pointer-events:none}
 .elegida[data-nombre]::after{top:calc(50% + 22px*var(--e));font-size:var(--t4);font-weight:600}
 .divisas{display:grid;gap:12px;margin-top:12px}.divisas label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:12px;font-weight:500}.divisas .caja-texto{margin:0;text-align:right;font-size:var(--t2);font-weight:600;font-variant-numeric:tabular-nums}.divisas+.saltos{margin-top:12px}
+/* Pantallas vacías: una frase y un botón */
+.vacio{display:grid;gap:16px;margin-top:16px;padding:24px 16px 16px;border-radius:var(--r);background:var(--hundido);text-align:center;text-wrap:balance}.pagina #contenido .vacio,.lista .vacio{background:var(--papel)}
 /* Claude pensando */
 .puntitos{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.espera .puntitos{margin:0}.puntitos i{width:7px;height:7px;border-radius:50%;background:var(--accion);animation:bota 1.1s ease-in-out infinite}.puntitos i:nth-child(2){animation-delay:.15s}.puntitos i:nth-child(3){animation-delay:.3s}
 @keyframes bota{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
@@ -411,7 +413,7 @@ dialog p{margin:12px 0}
 /* Mi viaje: tarjetas que se cogen y se mueven de día */
 .empieza{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:12px}.empieza>*{display:block;margin:0;padding:8px 16px;border-radius:var(--r);background:var(--hundido)}.empieza span{display:block;color:var(--suave);font-size:var(--t4);line-height:1.2}.empieza input,.empieza b{display:flex;align-items:center;width:100%;height:30px;padding:0;border:0;background:none;font-weight:600;font-size:var(--t3);-webkit-appearance:none;appearance:none;text-align:left}.empieza input::-webkit-date-and-time-value{text-align:left}
 .ruta .tarjeta{grid-template-columns:34px minmax(0,1fr) auto auto;gap:0 8px;align-items:center;padding:8px 2px 8px 12px;border-radius:var(--r);background:var(--hundido);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.ruta .tarjeta .num{margin:0}.ruta li.tarjeta:not(.entre) .cual{grid-column:auto}.ruta .cual .menor{font-size:var(--t4)}
+.ruta .tarjeta.nuevo{scroll-margin:12px;background:color-mix(in srgb,var(--accion) 12%,var(--papel));box-shadow:inset 0 0 0 2px var(--accion)}.nuevo .cual:focus-visible{outline:0}.ruta .tarjeta .num{margin:0}.ruta li.tarjeta:not(.entre) .cual{grid-column:auto}.ruta .cual .menor{font-size:var(--t4)}
 .pastilla{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:var(--r2);background:var(--papel);font-weight:500;font-size:var(--t4);white-space:nowrap}.pastilla .i{width:17px;height:17px;color:var(--accion)}.pastilla[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--accion)}
 .mango{width:38px;height:48px;display:grid;place-items:center;color:var(--suave);touch-action:none;cursor:grab}
 .ruta .tarjeta .estar,.ruta .tarjeta .junto{grid-column:1/-1;padding:0 8px 8px 0}.ruta .tarjeta .junto{padding:4px 0 0 42px}

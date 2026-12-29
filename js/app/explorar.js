@@ -153,7 +153,7 @@ async function proponerNoche(o, clave) {
 function bloqueNoche(cat, titulo) {
   const l = hacer.sale[cat], ic = CATS[cat][2];
   return el('div', { class: 'bloque' }, el('h3', {}, titulo),
-    l.length ? l.map(({ x, c }) => { const z = zonaEn(x.lat, x.lon); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); elegido.vuelve = 'hacer'; verConmigo(x.lat, x.lon); } }, el('span', { class: 'ficho', n: clase(z) }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${tiempo(c.metros)} a pie`].filter(Boolean).join(' · ')), abiertoYa(x) || el('span', { class: 'menor' }, 'Horario: sin datos'), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); })
+    l.length ? l.map(({ x, c }) => { const z = zonaEn(x.lat, x.lon); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); elegido.vuelve = 'hacer'; verConmigo(x.lat, x.lon); } }, el('span', { class: 'ficho', n: nivelLista(z) }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${tiempo(c.metros)} a pie`].filter(Boolean).join(' · ')), abiertoYa(x) || el('span', { class: 'menor' }, 'Horario: sin datos'), avisoLista(z))); })
       : el('p', {}, 'No te propongo ninguno: los que tengo cerca están cerrados, o en zona naranja o roja, o hay que cruzar una para llegar.'),
     boton('Ver todos', () => verLocales(cat), 'enlace'));
 }
@@ -167,25 +167,26 @@ function porQue({ s, c, d, rodea }) {
   else if (s.t === 'museo' && !enlaces.sitios[s.n]?.nota) l.push('Mira el horario antes de ir.');
   return l.join(' ');
 }
-const filaSitio = (s, texto, alTocar, m) => { const z = s.lat === undefined ? null : zonaEn(s.lat, s.lon), n = clase(z, m), k = sitios.find((y) => Plan.mismo(s, y))?.t; return el('button', { type: 'button', class: 'fila', onclick: alTocar }, el('span', { class: 'ficho', n }, icono(k || 'sitios')), el('span', {}, el('b', {}, s.n), texto && el('span', { class: 'menor' }, texto), z && nivel(z, m) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z, m)].toLowerCase()}`))); };
+const filaSitio = (s, texto, alTocar, m) => { const z = s.lat === undefined ? null : zonaEn(s.lat, s.lon), n = s.lat === undefined ? 'yo' : nivelLista(z, m), k = sitios.find((y) => Plan.mismo(s, y))?.t; return el('button', { type: 'button', class: 'fila', onclick: alTocar }, el('span', { class: 'ficho', n }, icono(k || 'sitios')), el('span', {}, el('b', {}, s.n), texto && el('span', { class: 'menor' }, texto), s.lat !== undefined && avisoLista(z, m))); };
 function proximos(desde, hasta) { return pais().eventos || panel !== 'hacer' ? eventos.filter((e) => e.hasta >= desde && e.desde <= hasta) : []; }
 const cuandoEs = (e) => (e.desde === e.hasta ? diaCorto(e.desde) : `${diaCorto(e.desde)} y ${diaCorto(e.hasta)}`);
 const filaEvento = (e) => el('div', { class: 'fila suelta' }, el('span', { class: 'ficho', n: 'yo' }, icono('hora')), el('span', {}, el('b', {}, e.n), el('span', { class: 'menor' }, `${mayus(cuandoEs(e))}. ${e.lugar}.`), el('span', { class: 'menor' }, 'Horas y cortes: ', enlace(e.url, 'web de la Intendencia'), '.')));
 function vistaCerca() {
   const h = hacer, hoy = hoyEn(tierra), noche = momento === 'noche', deHoy = eventos.filter((e) => pais().eventos && e.desde <= hoy && e.hasta >= hoy), ev = proximos(hoy, sumaDias(hoy, 14)).filter((e) => !noche || h.tipo || !deHoy.includes(e));
   proponer();
-  const l = h.l, salir = noche && !h.tipo && h.sale;
+  const l = h.l, salir = noche && !h.tipo && h.sale, nada = l && !l.length && !salir;
   const pregunta = `Dime planes guays para ${{ hora: 'una hora', tarde: 'dos o tres horas', dia: 'todo el día' }[h.rato]}${h.tipo ? `, de ${TIPOS[h.tipo].toLowerCase()}` : ''}, cerca de donde estoy. También ideas tuyas.`;
   return [
     elige('Cuánto tiempo', Object.fromEntries(Object.entries(RATOS).map(([k, x]) => [k, x[0]])), (k) => h.rato === k, (k) => { h.rato = k; }),
     l && salir && [bloqueNoche(0, 'Cenar'), bloqueNoche(2, 'Tomar algo'), el('div', { class: 'bloque' }, el('h3', {}, 'Eventos de hoy'), deHoy.length ? deHoy.map(filaEvento) : el('p', {}, pais().eventos ? 'Hoy no tengo ninguno apuntado.' : `Sin datos de eventos en ${pais().nombre}.`))],
     !l ? el('p', { class: 'bloque' }, 'Buscando…') : l.length > 0 && el('div', { class: 'bloque' }, salir && el('h3', {}, 'Otros sitios'), l.slice(0, h.cuantos).map((x) => filaSitio(x.s, porQue(x), () => abrirGuardado(x.s)))),
-    l && !l.length && !salir && el('p', { class: 'bloque' }, noche ? 'De noche solo te propongo sitios que sé que están abiertos, y nunca playas, parques, zonas rojas ni caminos por zonas naranjas. No me queda nada cerca: prueba con más tiempo, o pide ideas a Claude.' : 'No me queda nada de esto cerca. Prueba con más tiempo u otro tipo.'),
+    nada && vacio(noche ? 'De noche solo propongo sitios que sé que están abiertos, y no me queda ninguno cerca.' : 'No me queda nada de esto cerca.',
+      ...(h.tipo ? ['Ver de todo', () => { h.tipo = ''; pintar(); }, 'sitios'] : h.rato !== 'dia' ? ['Probar con todo el día', () => { h.rato = 'dia'; pintar(); }, 'hora'] : ['Pedir ideas a Claude', () => Chat.abrir(pregunta), 'chispa'])),
     l && l.length > h.cuantos && boton('Ver más ideas', () => { h.cuantos += 4; pintar(); }, 'enlace'),
     l && el('div', { class: 'bloque' }, el('h3', {}, 'Solo un tipo'), elige('Qué tipo', { '': 'De todo', ...TIPOS }, (k) => h.tipo === k, (k) => { h.tipo = k; cont.scrollTop = 0; }, 'saltos tira-elige')),
-    el('div', { class: 'par' }, boton('Pedir ideas a Claude', () => Chat.abrir(pregunta), 'gordo', 'chispa'), !salir && boton('Dónde comer cerca', () => verLocales(0), 'gordo claro', 'plato')),
+    !nada && el('div', { class: 'par' }, boton('Pedir ideas a Claude', () => Chat.abrir(pregunta), 'gordo', 'chispa'), !salir && boton('Dónde comer cerca', () => verLocales(0), 'gordo claro', 'plato')),
     ev.length > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Con fecha'), ev.map(filaEvento)),
-    nota('Ordenado por lo que se tarda, la hora y los avisos de la zona. ' + (noche ? 'Los horarios son de OpenStreetMap: pueden haber cambiado.' : 'No sé si están abiertos.')),
+    !nada && nota('Ordenado por lo que se tarda, la hora y los avisos de la zona. ' + (noche ? 'Los horarios son de OpenStreetMap: pueden haber cambiado.' : 'No sé si están abiertos.')),
   ];
 }
 
@@ -193,10 +194,10 @@ function vistaCerca() {
 function vistaGuardados() {
   const l = Plan.guardados, i = hacer.anadir, meter = (x) => { ponerEnDia(i, { ...x, h: '12:00', mio: true }); hacer.anadir = null; hacer.vista = 'viaje'; hacer.dia = i; hacer.punto = puntoDelDia(Plan.viaje, i); pintar(); verDia(); };
   return [
-    i !== null && el('p', { class: 'bloque' }, el('b', {}, `¿Qué añado al día ${enCal(Plan.viaje, i) + 1}?`), ' Toca uno o busca otro.'),
-    el('div', { class: 'par' }, boton(i === null ? 'Añadir un sitio mío' : 'Buscar un sitio', () => abrirBusca('plan'), i === null && l.length ? 'gordo claro' : 'gordo', 'lupa')),
-    l.length ? el('div', { class: 'bloque' }, l.map((x) => filaSitio(x, x.lat === undefined ? 'No sale en mi mapa' : nombreDeZona(x.lat, x.lon), () => (i === null ? abrirGuardado(x) : meter(x))))) : el('p', { class: 'bloque' }, 'Aún no has guardado nada. Toca «Guardar» en cualquier sitio, o busca uno tuyo.'),
+    i !== null && el('p', { class: 'bloque' }, el('b', {}, `¿Qué añado al día ${enCal(Plan.viaje, i) + 1}?`), l.length > 0 && ' Toca uno o busca otro.'),
+    l.length > 0 && el('div', { class: 'par' }, boton(i === null ? 'Añadir un sitio mío' : 'Buscar un sitio', () => abrirBusca('plan'), i === null ? 'gordo claro' : 'gordo', 'lupa')),
+    l.length ? el('div', { class: 'bloque' }, l.map((x) => filaSitio(x, x.lat === undefined ? 'No sale en mi mapa' : nombreDeZona(x.lat, x.lon), () => (i === null ? abrirGuardado(x) : meter(x))))) : vacio('Aquí salen los sitios que guardes.', 'Buscar un sitio', () => abrirBusca('plan'), 'lupa'),
     i === null && Plan.idos.length > 0 && el('details', {}, el('summary', {}, `Ya he ido (${Plan.idos.length})`), Plan.idos.map((x) => filaSitio(x, 'No te lo vuelvo a proponer', () => abrirGuardado(x)))),
-    candado(), nota('Para llevarlo a otro móvil: «Mi viaje», «Mi estancia», los tres puntos.'),
+    l.length > 0 && [candado(), nota('Para llevarlo a otro móvil: «Mi viaje», «Mi estancia», los tres puntos.')],
   ];
 }

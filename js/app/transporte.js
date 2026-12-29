@@ -114,12 +114,12 @@ function filaBus(x, i) {
       si && x.luego.length ? el('span', { class: 'menor' }, `Después: ${x.luego.join(', ')}`) : null,
       ojo.map(([n, t]) => el('span', { class: 'ojo' }, el('i', { n }), t))));
 }
-function filasLargas(o, d, fecha) {
+function filasLargas(o, d, fecha, ir) { // «ir»: cambiar de día
   const hoy = Transporte.ahora(), todos = Transporte.largos(o, d, fecha), desde = fecha === salidaBus().fecha ? salidaBus().min : fecha === hoy.fecha ? hoy.min : 0;
   const l = todos.filter((x) => x.sale >= desde), v = verTodos ? l : l.slice(0, 6);
-  if (!Transporte.cubre(fecha)) return [nota('Los horarios que tengo no cubren ese día.')];
-  if (!todos.length) return [nota('No hay ningún bus directo ese día entre estos dos sitios. Puede haberlo con transbordo.')];
-  if (!l.length) return [nota('Ese día ya no queda ninguno a partir de esa hora.')];
+  if (!Transporte.cubre(fecha)) return [vacio('Los horarios que tengo no cubren ese día.', 'Ver los de hoy', () => ir(hoy.fecha), 'hora')];
+  if (!todos.length) return [vacio('No hay ningún bus directo ese día; puede haberlo con transbordo.', 'Ver el día siguiente', () => ir(sumaDias(fecha, 1)), 'hora')];
+  if (!l.length) return [vacio('Ese día ya no queda ninguno a partir de esa hora.', 'Ver el día siguiente', () => ir(sumaDias(fecha, 1)), 'hora')];
   return [el('ul', { class: 'largos' }, v.map((x) => el('li', {}, el('b', {}, `${Transporte.hora(x.sale)} → ${Transporte.hora(x.llega)}`), el('strong', {}, duracion(x.dura)), el('span', { class: 'menor' }, x.empresa), billete(x.empresa)))),
     l.length > v.length && boton(`Ver los ${l.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
     Transporte.feriado(fecha) && nota('Es feriado: confirma con la empresa.')];
@@ -133,7 +133,7 @@ function vistaBus() {
   if (buses.tipo === 'local') return [el('p', { class: 'bloque' }, 'No tengo horarios de los buses locales de aquí.'), el('div', { class: 'par' }, maps('transit'))];
   if (buses.tipo === 'largo') {
     const { o, d } = buses, lejos = (x) => x.d > 3000 && nota(`Este sitio no tiene horario propio. La parada con horario más cercana es ${x.nombre}, a ${metros(x.d)}. Pregunta a la empresa si para más cerca.`);
-    return [el('div', { class: 'bloque' }, el('h3', {}, `De ${o.nombre} a ${d.nombre}`), elegirHora(), filasLargas(o.i, d.i, salidaBus().fecha)),
+    return [el('div', { class: 'bloque' }, el('h3', {}, `De ${o.nombre} a ${d.nombre}`), elegirHora(), filasLargas(o.i, d.i, salidaBus().fecha, (f) => cambiarHora({ fecha: f, min: f === Transporte.ahora().fecha ? Transporte.ahora().min : 0 }))),
       lejos(o), lejos(d), o.nombre === 'Montevideo' && nota('Suelen salir de la Terminal Tres Cruces.'), notaLargos(),
       el('div', { class: 'par' }, maps('transit'))];
   }
@@ -352,7 +352,7 @@ function vistaParada() {
   return [cabecera(ICONO_VIAJE[lineas[0]?.tipo || 0], paradaDe(p.nombre), `Parada ${p.op ? 'de la EMT' : 'del TIB'} n.º ${p.codigo}`, quitarElegido),
     el('div', { class: 'placas bloque' }, lineas.map(placa)),
     nivel(z) >= 2 && el('p', { class: 'cerca' }, el('i', { n: nivel(z) }), el('span', {}, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}. ${recomienda(z)}`)),
-    el('div', { class: 'bloque' }, el('h3', {}, 'Próximas salidas'), l.length ? el('ul', { class: 'salidas' }, l.map(filaSalida)) : el('p', {}, 'No hay salidas en las próximas horas.'),
+    el('div', { class: 'bloque' }, el('h3', {}, 'Próximas salidas'), l.length ? el('ul', { class: 'salidas' }, l.map(filaSalida)) : vacio('No hay salidas en las próximas horas.', 'Ver otras paradas', () => abrirPanel('paradas'), 'bus'),
       !verTodos && l.length === 8 && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace')),
     gps.length > 0 && el('div', { class: 'par' }, boton('Ver los buses en el mapa', () => { ponerHoja(false); encuadrar([[p.lat, p.lon], ...gps.map((x) => x.vivo.gps)], 16); }, 'gordo claro', 'bus')),
     el('div', { class: 'par' }, boton('Ir a esta parada', () => irA(paraIr(p)), 'gordo', 'lugar')),
@@ -365,7 +365,7 @@ function vistaCercanas() {
   const aqui = posicion && tierraDe(posicion.lat, posicion.lon) === tierra, c = mapa.getCenter(), de = aqui ? [posicion.lat, posicion.lon] : [c.lat, c.lng], { fecha: f, min } = Viajes.ahora();
   const l = Viajes.datos.paradas.filter((p) => p.rutas.length).map((p) => ({ p, d: Rutas.metrosEntre(de, [p.lat, p.lon]) })).sort((a, b) => a.d - b.d).slice(0, verTodos ? 12 : 6);
   return [cab, el('p', { class: 'bloque' }, aqui ? 'Las paradas más cercanas a ti. Toca una para ver el tiempo real:' : 'Aún no sé dónde estás. Estas son las del centro del mapa:'),
-    ...l.map(({ p, d }) => el('button', { type: 'button', class: 'fila', onclick: () => { abrirParada(p); encuadrar([[p.lat, p.lon]], 17); } }, el('span', { class: 'ficho', n: 'yo' }, icono(ICONO_VIAJE[p.rutas[0][0].linea.tipo])),
-      el('span', {}, el('b', {}, paradaDe(p.nombre)), el('span', { class: 'menor' }, `A ${metros(d)} · ${Viajes.proximas(p, f, min, 3).map((x) => `${x.linea.n} ${horaDe(x.h)}`).join(', ') || 'sin salidas pronto'}`)))),
+    ...l.map(({ p, d }) => el('button', { type: 'button', class: 'fila', onclick: () => { abrirParada(p); encuadrar([[p.lat, p.lon]], 17); } }, el('span', { class: 'ficho', n: nivelLista(zonaEn(p.lat, p.lon)) }, icono(ICONO_VIAJE[p.rutas[0][0].linea.tipo])),
+      el('span', {}, el('b', {}, paradaDe(p.nombre)), el('span', { class: 'menor' }, `A ${metros(d)} · ${Viajes.proximas(p, f, min, 3).map((x) => `${x.linea.n} ${horaDe(x.h)}`).join(', ') || 'sin salidas pronto'}`), avisoLista(zonaEn(p.lat, p.lon))))),
     !verTodos && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace')];
 }

@@ -59,7 +59,7 @@ function vistaPanel() {
     el('button', { type: 'button', 'aria-label': 'Cambiar ida por vuelta', onclick: () => { largo = { ...largo, o: largo.d, d: largo.o, notao: largo.notad, notad: largo.notao }; verTodos = false; pintar(); } }, icono('cambio'))),
     el('div', { class: 'cuando' }, el('label', { htmlFor: 'dia-largo' }, 'Día'), el('input', { id: 'dia-largo', type: 'date', value: largo.fecha, onchange: (e) => { if (e.target.value) largo.fecha = e.target.value; verTodos = false; pintar(); } })),
     largo.notao && nota(largo.notao), largo.notad && nota(largo.notad),
-    ...filasLargas(largo.o, largo.d, largo.fecha), notaLargos()];
+    ...filasLargas(largo.o, largo.d, largo.fecha, (f) => { largo.fecha = f; verTodos = false; pintar(); }), notaLargos()];
 }
 
 // ---------- sin conexión e icono en la pantalla de inicio ----------

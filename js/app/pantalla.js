@@ -130,6 +130,7 @@ function pintar() {
 // ---------- hoja ----------
 const hoja = $('hoja'), asa = $('asa');
 const cont = $('contenido'), quieto = matchMedia('(prefers-reduced-motion:reduce)'), ancha = matchMedia('(min-width:800px)');
+cont.addEventListener('click', () => { hacer.nuevo = null; }, true); // el punto recién añadido deja de estar resaltado al tocar otra cosa
 const encogida = () => hoja.classList.contains('mini');
 // Encogida se ve solo lo primero (el cartel). Guiando se queda entera: es corta y dice por dónde seguir.
 function medirBaja() {

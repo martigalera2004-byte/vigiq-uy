@@ -77,7 +77,7 @@ function buscaMoneda() {
   const caja = el('div', { class: 'locales-moneda' }), poner = () => {
     const r = tasas(), w = Rutas.normal(cuenta.busca).trim(), libres = Object.keys(r).filter((k) => !monedas.includes(k) && !aLaVista().includes(k) && moneda(k));
     const l = w ? libres.filter((k) => Rutas.normal(`${k} ${moneda(k)} ${PAISES[k] || ''}`).split(' ').some((t, i, a) => a.slice(i).join(' ').startsWith(w))).sort((a, b) => moneda(a).localeCompare(moneda(b), 'es')).slice(0, 12) : HABITUALES.filter((k) => libres.includes(k));
-    caja.replaceChildren(...(l.length ? l.map((k) => el('button', { type: 'button', class: 'fila', onclick: () => { monedas.push(k); guardarMonedas(); cuenta.busca = ''; mensaje = ''; pintar(); $('divisa-' + k.toLowerCase())?.scrollIntoView({ block: 'nearest' }); } }, el('span', { class: 'ficho', n: 'yo' }, el('b', {}, k)), el('span', {}, el('b', {}, moneda(k))))) : [el('p', { class: 'bloque' }, 'No la encuentro. Prueba con el nombre de la moneda o del país.')]));
+    caja.replaceChildren(...(l.length ? l.map((k) => el('button', { type: 'button', class: 'fila', onclick: () => { monedas.push(k); guardarMonedas(); cuenta.busca = ''; mensaje = ''; pintar(); $('divisa-' + k.toLowerCase())?.scrollIntoView({ block: 'nearest' }); } }, el('span', { class: 'ficho', n: 'yo' }, el('b', {}, k)), el('span', {}, el('b', {}, moneda(k))))) : [vacio('No la encuentro; prueba con el nombre de la moneda o del país.', 'Escribir otra', () => { cuenta.busca = ''; pintar(); }, 'lupa')]));
   };
   poner();
   return el('div', { class: 'bloque' }, el('h3', {}, 'Añadir una moneda'), el('input', { class: 'caja-texto', id: 'busca-moneda', type: 'search', autocomplete: 'off', placeholder: 'Moneda o país', 'aria-label': 'Buscar una moneda', value: cuenta.busca, oninput: (e) => { cuenta.busca = e.target.value; poner(); } }), caja);
@@ -114,8 +114,8 @@ function vistaLocales() {
   const otraZona = el('button', { type: 'button', class: 'gordo claro', id: 'en-esta-zona', hidden: true, onclick: () => verLocales(cercanos.cat, true) }, 'Buscar en esta zona del mapa');
   if (!l) return [cab, reintento('locales') || el('p', { class: 'bloque' }, 'Buscando…')];
   return [cab, cercanos.cat === 8 && cuantoVale(), cercanos.cat === 8 && el('div', { class: 'par' }, boton('Calculadora de divisas', abrirDivisas, 'gordo claro', 'divisas')), el('div', { class: 'par' }, otraZona),
-    l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = clase(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); verConmigo(x.lat, x.lon); } },
-      el('span', { class: 'ficho', n: n === 'sd' ? 'yo' : n }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${metros(d)}`].filter(Boolean).join(' · ')), abiertoYa(x), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); }) : el('p', { class: 'bloque' }, 'No tengo ninguno aquí.'),
+    l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = nivelLista(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); verConmigo(x.lat, x.lon); } },
+      el('span', { class: 'ficho', n }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${metros(d)}`].filter(Boolean).join(' · ')), abiertoYa(x), avisoLista(z))); }) : vacio('No tengo ninguno aquí.', 'Buscar otra cosa', cerrarLocales, 'lupa'),
     l.length > v.length && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
     cercanos.cat === 8 && nota(pais().casasDeCambio),
     nota('El horario sale si lo sé: muchos no lo tienen. Datos de ', enlace('https://www.openstreetmap.org/copyright', 'OpenStreetMap'), ' y ', enlace('https://overturemaps.org', 'Overture Maps'), `, versión del ${fecha(locales[tierra].version)}. Alguno puede haber cerrado.`)];

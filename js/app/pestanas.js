@@ -38,7 +38,7 @@ function pintarPestanas() {
   document.body.classList.toggle('pagina', esPagina()); document.body.classList.toggle('guiando', !!guia);
 }
 function irAPestana(k) {
-  cerrarCapas(); padres.clear(); largo = null; elegido = null; cercanos = null; apunte = null; nueva = null; dedo = null; recibido = null; traer = false; pega = false; hacer.anadir = null; mensaje = ''; verTodos = false;
+  cerrarCapas(); padres.clear(); largo = null; elegido = null; cercanos = null; apunte = null; nueva = null; dedo = null; recibido = null; traer = false; pega = false; hacer.anadir = hacer.nuevo = null; mensaje = ''; verTodos = false;
   panel = PESTANAS[k];
   if (k === 'mapa' && posicion && !destino) siguiendo = true;
   abrirHoja(); pintar(); cont.scrollTop = 0;
@@ -77,7 +77,7 @@ function vistaExplorar() {
 }
 function vistaEventos() {
   const hoy = hoyEn(tierra), l = eventos.filter((e) => e.hasta >= hoy);
-  return [cabecera('hora', 'Eventos', `En ${pais().nombre}, con fecha confirmada`), l.length ? tarjeta(l.map(filaEvento)) : el('p', { class: 'bloque' }, 'No tengo ninguno apuntado.'), nota('Solo están los que he encontrado en una fuente oficial. Habrá más.')];
+  return [cabecera('hora', 'Eventos', `En ${pais().nombre}, con fecha confirmada`), l.length ? tarjeta(l.map(filaEvento)) : vacio('No tengo ninguno apuntado con fecha confirmada.', 'Ver qué hacer cerca', () => abrirHacer('cerca'), 'sitios'), l.length > 0 && nota('Solo están los que he encontrado en una fuente oficial. Habrá más.')];
 }
 
 // ---------- Mi viaje ----------

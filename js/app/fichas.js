@@ -44,6 +44,20 @@ function porque(z) {
 }
 
 // ---------- carteles ----------
+// En las listas, el nivel sale solo si es peor que el de donde está la persona. El naranja y el rojo, siempre. Si no se sabe dónde está, sale también el amarillo.
+function nivelLista(z, m) {
+  const n = clase(z, m), mia = posicion && tierraDe(posicion.lat, posicion.lon) === tierra ? zonaEn(posicion.lat, posicion.lon) : undefined;
+  if (n === 3 || n === 2) return n;
+  if (n === 1) return mia !== undefined && nivel(mia, m) >= 1 ? 'yo' : 1;
+  // «Sin datos» no se calla, salvo que tampoco los haya donde está.
+  return n === 'sd' && (mia === undefined || clase(mia) !== 'sd') ? 'sd' : 'yo';
+}
+function avisoLista(z, m, nombre = true) {
+  const n = nivelLista(z, m);
+  return n === 'yo' ? null : el('span', { class: n === 'sd' ? 'menor' : 'aviso-corto' }, n === 'sd' ? 'Sin datos de la zona' : `${nombre ? `${z.properties.nombre}${m === 'noche' && momento !== 'noche' ? ', de noche' : ''}: ` : ''}${nombre ? NOMBRE[n].toLowerCase() : NOMBRE[n]}`);
+}
+// Una pantalla sin nada: una frase y un botón que dicen qué hacer.
+const vacio = (frase, texto, f, ic) => el('div', { class: 'vacio' }, el('p', {}, frase), boton(texto, f, 'gordo', ic));
 function cartel(n, donde, titulo, que, quitar) {
   return el('div', { class: 'cartel', n }, donde && el('p', { class: 'donde' }, donde), el('h2', {}, titulo), que && el('p', { class: 'que' }, que),
     quitar && el('button', { type: 'button', class: 'quitar', 'aria-label': 'Cerrar', onclick: quitar }, icono('cerrar')));

@@ -38,13 +38,13 @@ function graves(z) {
     l.length > 2 && el('p', { class: 'menor' }, `Y ${l.length - 2} más, en «En las noticias».`));
 }
 function vistaNoticias() {
-  if (!pais().medios) return [cabecera('noticia', 'Últimas noticias', pais().nombre), nota('Todavía no leo noticias de aquí. Las zonas y los avisos revisados a mano sí están en el mapa.')];
+  if (!pais().medios) return [cabecera('noticia', 'Últimas noticias', pais().nombre), vacio('Todavía no leo noticias de aquí; las zonas y los avisos revisados a mano están en el mapa.', 'Ver el mapa', () => irAPestana('mapa'), 'lugar')];
   const fallos = (prensa?.fallos || []).filter((f) => pais().medios.includes(f)), deAqui = noticias.filter((n) => n.r === tierra || n.zonas.some((x) => tierraZona.get(x) === tierra));
   const v = verTodos ? deAqui : deAqui.slice(0, 10), h = prensa && new Date(prensa.revisado), horas = h && (Date.now() - h) / 36e5;
   const cuando = h && `${h.toLocaleDateString('es', { day: 'numeric', month: 'short' })} a las ${h.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`;
   return [cabecera('noticia', 'Últimas noticias', 'Robos y violencia en las zonas del mapa'),
     !prensa ? reintento('noticias') || nota('Cargando las noticias…') : el('p', { class: 'menor bloque' }, `Revisado el ${cuando}.`, horas > 24 && el('b', {}, ' Hace más de un día: puede faltar algo reciente.'), fallos.length > 0 && ` No se pudo leer: ${fallos.join(', ')}.`),
-    prensa && !deAqui.length && el('p', { class: 'bloque' }, 'No hay noticias recientes. No significa que no pase nada.'),
+    prensa && !deAqui.length && vacio('No hay noticias recientes, pero no significa que no pase nada.', ...(avisa.si ? ['Ver el mapa', () => irAPestana('mapa'), 'lugar'] : ['Avisarme cuando haya', () => abrirPanel('avisos'), 'campana'])),
     v.length > 0 && el('ul', { class: 'noticias bloque' }, v.map((n) => filaNoticia(n, true))),
     deAqui.length > v.length && boton(`Ver las ${deAqui.length}`, () => { verTodos = true; pintar(); }, 'enlace'),
     el('p', { class: 'menor bloque' }, `Se leen solas varias veces al día en ${pais().medios}. ${pais().pocosMedios || ''}Puede haber errores o faltar noticias. No cambian el color de las zonas.`)];

@@ -5,13 +5,13 @@ const q = $('q'), sugeridos = { includes: (n) => pais().sugeridos.includes(n) };
 let espera, resultados = [];
 const CIUDADES = ['Montevideo', 'Palma']; // el nivel de su barrio del centro no vale para la ciudad entera
 function fila(r, accion) {
-  const ciudad = eligiendo === 'punto' && CIUDADES.includes(r.nombre) && r.tipo === 'lugar', z = r.yo || ciudad ? null : zonaEn(r.lat, r.lon), n = r.yo || ciudad ? 'yo' : clase(z);
+  const ciudad = eligiendo === 'punto' && CIUDADES.includes(r.nombre) && r.tipo === 'lugar', z = r.yo || ciudad ? null : zonaEn(r.lat, r.lon), n = r.yo || ciudad ? 'yo' : nivelLista(z);
   // El aviso sale ya en la lista, antes de elegir.
-  const corto = { 3: 'Evitar a pie', 2: 'Mucha precaución', 1: 'Atención, puedes ir', bien: 'Buena fama, puedes ir', gen: 'Sin alertas oficiales', 0: 'Sin avisos destacados', sd: 'Sin datos' };
-  const donde = r.yo ? '' : [...new Set([z && z.properties.nombre !== r.nombre && z.properties.nombre, r.detalle])].filter(Boolean).join(', ');
+  const corto = { 3: 'Evitar a pie', 2: 'Mucha precaución', 1: 'Atención, puedes ir' };
+  const donde = r.yo ? '' : [...new Set([z && z.properties.nombre !== r.nombre && z.properties.nombre, r.detalle])].filter(Boolean).join(', ') + (n !== 'sd' ? '' : ' · sin datos');
   return el('button', { type: 'button', class: 'fila', onclick: accion || (() => elegir(r)) },
     el('span', { class: 'ficho', n }, icono(r.yo ? 'aqui' : { zona: 'zona', lugar: 'lugar', reciente: 'hora' }[r.icono || r.tipo] || 'calle')),
-    el('span', {}, el('b', {}, r.nombre), donde && el('span', { class: 'menor' }, donde), el('span', { class: 'aviso-corto' }, r.yo ? 'Usa la ubicación del móvil' : ciudad ? 'Cada barrio tiene su aviso' : corto[n])));
+    el('span', {}, el('b', {}, r.nombre), donde && el('span', { class: 'menor' }, mayus(donde.replace(/^ · /, ''))), r.yo ? el('span', { class: 'menor' }, 'Usa la ubicación del móvil') : ciudad ? el('span', { class: 'menor' }, 'Cada barrio tiene su aviso') : corto[n] && el('span', { class: 'aviso-corto' }, corto[n])));
 }
 // ---------- parada de bus entre ciudades: se elige o se escribe ----------
 const filaParada = (r) => el('button', { type: 'button', class: 'fila', onclick: () => elegir(r) }, el('span', { class: 'ficho', n: 'yo' }, icono('bus')), el('span', {}, el('b', {}, r.titulo), el('span', { class: 'menor' }, r.sub)));
@@ -36,7 +36,7 @@ function listarParadas(t) {
   const justo = otros.filter((r) => r.justo && limpio(r.titulo) === limpio(t));
   otros.sort((a, b) => b.justo - a.justo);
   resultados = [...justo, ...resultados, ...otros.filter((r) => !justo.includes(r))];
-  l.replaceChildren(...(resultados.length ? resultados.map(filaParada) : [el('p', { class: 'menor', style: 'margin:18px 6px' }, 'No encuentro nada parecido. Prueba con el pueblo más cercano.')]));
+  l.replaceChildren(...(resultados.length ? resultados.map(filaParada) : [vacio('No encuentro nada parecido.', 'Ver todas las paradas', vaciarBusca, 'bus')]));
 }
 // ---------- un punto del viaje: pueblos de todo el país, y también calles y sitios ----------
 const PUNTOS = { uruguay: ['Montevideo', 'Colonia del Sacramento', 'Piriápolis', 'Punta del Este', 'José Ignacio', 'La Paloma', 'La Pedrera', 'Cabo Polonio', 'Punta del Diablo'], mallorca: ['Palma', 'Valldemossa', 'Deià', 'Sóller', 'Pollença', 'Alcúdia', 'Artà', 'Portocristo', 'Santanyí'] };
@@ -50,15 +50,15 @@ function listarPuntos(t) {
   const conDedo = el('button', { type: 'button', class: 'fila', id: 'con-dedo', onclick: () => { cerrarBusca(); marcar({ n: t.slice(0, 60) }); } }, el('span', { class: 'ficho', n: 'yo' }, icono('aqui')), el('span', {}, el('b', {}, 'Elegirlo en el mapa'), el('span', { class: 'menor' }, t.length > 1 ? `Pones «${t.slice(0, 40)}» donde tú toques` : 'Tocas el sitio con el dedo')));
   if (t.length < 2) {
     resultados = [];
-    return l.replaceChildren(conDedo, ...ks.flatMap((k) => { const todos = sitiosDeViaje(k); return [el('h3', {}, TIERRAS[k].nombre), ...PUNTOS[k].map((n) => todos.filter((x) => x.nombre === n).sort((a, b) => a.lat - b.lat)[0]).filter(Boolean).map((r) => fila(r))]; }),
-      el('p', { class: 'menor', style: 'margin:18px 6px' }, 'O escribe cualquier pueblo, playa, calle o sitio.'));
+    return l.replaceChildren(...ks.flatMap((k) => { const todos = sitiosDeViaje(k); return [el('h3', {}, TIERRAS[k].nombre), ...PUNTOS[k].map((n) => todos.filter((x) => x.nombre === n).sort((a, b) => a.lat - b.lat)[0]).filter(Boolean).map((r) => fila(r))]; }),
+      el('p', { class: 'menor', style: 'margin:18px 6px' }, 'O escribe cualquier pueblo, playa, calle o sitio.'), conDedo);
   }
   const claves = Rutas.claves(t), puntos = (n) => { const p = Rutas.puntua(claves, Rutas.claves(n)); return p !== null ? p : (Rutas.parecido(t, n) ?? NaN) + 5; };
   const l1 = ks.flatMap((k, j) => sitiosDeViaje(k).map((x) => ({ ...x, p: puntos(x.nombre) + x.p + j }))).filter((x) => x.p >= -9).sort((a, b) => a.p - b.p).slice(0, 7);
   const otros = ks.includes(tierra) ? buscarSitios(t).filter((r) => !l1.some((x) => Rutas.normal(x.nombre) === Rutas.normal(r.nombre) && Rutas.metrosEntre([x.lat, x.lon], [r.lat, r.lon]) < 12000)).slice(0, 6) : [];
   const limpio = (x) => Rutas.normal(x).replace(/^(la|el|las|los) /, ''), justo = otros.filter((r) => limpio(r.nombre) === limpio(t));
   resultados = [...(l1[0]?.p < 2 ? [...l1, ...otros] : [...justo, ...l1, ...otros.filter((r) => !justo.includes(r))])];
-  l.replaceChildren(conDedo, ...(resultados.length ? resultados.map((r) => fila(r)) : [el('p', { class: 'menor', style: 'margin:18px 6px' }, 'No encuentro nada con ese nombre. Tócalo tú en el mapa, o prueba con el pueblo más cercano.')]));
+  resultados.length ? l.replaceChildren(...resultados.map((r) => fila(r)), conDedo) : l.replaceChildren(vacio('No encuentro nada con ese nombre.', 'Elegirlo en el mapa', conDedo.onclick, 'aqui'));
 }
 // Estaciones y paradas por su nombre, una vez cada una.
 let paradasNombre = null;
@@ -98,6 +98,7 @@ function elegir(r) {
   }
   if (eligiendo.startsWith('largo')) { const k = eligiendo.slice(-1); cerrarBusca(); largo = { ...largo, [k]: r.i, ['nota' + k]: r.nota || '' }; verTodos = false; pintar(); return; }
   const para = eligiendo; cerrarBusca(); para === 'origen' ? salirDe(r) : irA(r); }
+const vaciarBusca = () => { q.value = ''; listar(); q.focus(); };
 function listar() {
   const l = $('lista'), t = q.value.trim();
   $('borrar').hidden = !q.value;
@@ -123,7 +124,7 @@ function listar() {
   const pal = Rutas.normal(t).replace(/^(un|una|el|la|los|las) /, '').replace(/ (cerca|cercan[oa]s?|aqui).*$/, ''), cat = eligiendo === 'destino' && pal.length > 2 ? CATS.findIndex(([, n]) => n.split(' y ').some((x) => { const y = Rutas.normal(x); return (y.startsWith(pal) && (n !== 'Casas de cambio' || pal.length > 8)) || pal === y.replace(/e?s$/, ''); }) || (pal.startsWith('supermercado') && n === 'Súper') || ((pal === 'comer' && n === 'Restaurantes') || (/^((casas? de )?cambi(o|ar)( (de )?(moneda|dinero|divisas?|dolares|euros|pesos))?|divisas?|moneda)$/.test(pal) && n === 'Casas de cambio'))) : -1;
   const atajo = cat >= 0 && el('button', { type: 'button', class: 'fila', onclick: () => { cerrarBusca(); if (destino) quitarDestino(); verLocales(cat); } }, el('span', { class: 'ficho', n: 'yo' }, icono(CATS[cat][2])), el('span', {}, el('b', {}, CATS[cat][1] + ' cerca'), el('span', { class: 'menor' }, 'Ver la lista y el mapa')));
   const faltan = pais().redes.some((r) => !Rutas.redes[r]);
-  l.replaceChildren(...(atajo ? [atajo] : []), ...resultados.map((r) => fila(r)), ...(tal ? [tal] : []), ...((resultados.length || atajo || tal) && !faltan ? [] : [el('p', { class: 'menor', style: 'margin:18px 6px' }, faltan ? 'Cargando el callejero…' : 'No encuentro nada con ese nombre. Prueba solo con la calle, o toca el punto en el mapa.')]));
+  l.replaceChildren(...(atajo ? [atajo] : []), ...resultados.map((r) => fila(r)), ...(tal ? [tal] : []), ...((resultados.length || atajo || tal) && !faltan ? [] : [faltan ? el('p', { class: 'menor', style: 'margin:18px 6px' }, 'Cargando el callejero…') : vacio('No encuentro nada con ese nombre.', ...(['destino', 'estancia'].includes(eligiendo) ? ['Tocarlo en el mapa', () => { cerrarBusca(); mensaje = 'Toca el sitio en el mapa.'; abrirHoja(); pintar(); }, 'aqui'] : ['Escribir otra cosa', vaciarBusca, 'lupa']))]));
 }
 function abrirBusca(para) {
   eligiendo = para; if (!para.startsWith('largo') && !['estancia', 'plan', 'punto'].includes(para)) panel = null;
