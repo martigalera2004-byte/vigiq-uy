@@ -34,6 +34,7 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 
 - **Montevideo:** `data/buses-montevideo.json`, horarios por parada de la Intendencia.
 - **Entre ciudades:** `data/buses-largos.json`, servicios de larga distancia de la Dirección Nacional de Transporte. Cada viaje lleva sus fechas de validez.
+- **La ficha de un sitio** (horario, teléfono, web, redes, dirección) sale de archivos de la app: `data/fichas-*.json` (OpenStreetMap, una vez al mes con `fichas.yml`) y `data/contacto-*.json` (Overture Maps, con `construir_locales.py`). Al abrirla no se pide nada a nadie.
 - **Uber y Google Maps** reciben la salida y el destino solo si se toca su botón.
 
 ## Antes de publicar

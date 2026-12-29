@@ -34,7 +34,18 @@ const Mapa = (() => {
     const ruta = ESTILO[momento], r = (await guardado(ruta)) || (await traer(ruta, AbortSignal.timeout?.(12000)));
     const s = JSON.parse((await r.text()).replaceAll(BASE, 'vigia://'));
     s.sources.openmaptiles = { type: 'vector', tiles: ['vigia://planet/{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 };
+    if (!s.layers.some((l) => l['source-layer'] === 'poi')) s.layers.push(...iconosDeNoche());
     return s;
+  }
+  // El estilo oscuro de OpenFreeMap no trae los dibujitos de tiendas y restaurantes. Son los mismos que los de día, con las letras claras.
+  function iconosDeNoche() {
+    const punto = ['match', ['geometry-type'], ['MultiPoint', 'Point'], true, false], rango = ['get', 'rank'];
+    const capa = (id, minzoom, filtro, icono, forma) => ({ id, type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom, filter: filtro,
+      layout: { 'icon-image': icono, 'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']], 'text-font': ['Noto Sans Italic'], 'text-max-width': 9, 'text-size': 12, ...forma },
+      paint: { 'text-color': '#c9c4dc', 'text-halo-color': '#17122c', 'text-halo-width': 1.2, 'icon-opacity': 0.85 } });
+    const dibujo = ['match', ['get', 'subclass'], ['florist', 'furniture'], ['get', 'subclass'], ['get', 'class']], debajo = { 'text-anchor': 'top', 'text-offset': [0, 0.6] };
+    return [capa('poi_r20', 17, ['all', punto, ['>=', rango, 20]], dibujo, debajo), capa('poi_r7', 16, ['all', punto, ['>=', rango, 7], ['<', rango, 20]], dibujo, debajo), capa('poi_r1', 15, ['all', punto, ['>=', rango, 1], ['<', rango, 7]], dibujo, debajo),
+      capa('poi_transit', 13, ['match', ['get', 'class'], ['airport', 'bus', 'rail'], true, false], ['to-string', ['get', 'class']], { 'icon-size': 0.7, 'text-anchor': 'left', 'text-offset': [0.9, 0] })];
   }
 
   // ---------- guardar para usar sin conexión ----------

@@ -91,6 +91,49 @@ const Plan = (() => {
     if (p1 >= 0) o.set(sec[p1], sinBase.length ? Math.max(0, (sec[p1] === q ? c : primera.desde) - quita) : 0);
     return { v: viaje(dePuntos(v, sec.map((i) => ({ ...l[i], o: Math.max(0, o.get(i)) })))), q: sec.indexOf(q) };
   }
+  // El punto q pasa a ir del día «a» al «b» (el mismo: solo a pasar el día) y los demás se recolocan. «a» puede ser negativo: el viaje empieza antes.
+  // Las demás estancias conservan sus noches, menos la de justo antes, que se estira o se encoge si hace falta para que no quede ningún hueco.
+  // Devuelve {v, q}, o {fallo} si algo no cabe.
+  function fechas(v, q, a, b) {
+    const l = porPuntos(v).map((x, i) => ({ ...x, i })), x = l[q], n = b - a, otras = l.filter((y) => y.noches && y !== x), primera = l.find((y) => y.noches);
+    let lleno = null;
+    const con = (y, k) => {
+      if (k === y.noches) return y;
+      const dias = y.dias.slice(0, k + 1), sobran = y.dias.slice(k + 1).flatMap((d) => d.p);
+      if (sobran.length) { if (dias[k].p.length + sobran.length > 12) lleno = y; dias[k] = { ...dias[k], p: [...dias[k].p, ...sobran].sort((c, d) => c.h.localeCompare(d.h)) }; }
+      return { ...y, noches: k, dias };
+    };
+    let T = primera ? primera.desde : 0, yo = con(x, n), orden = otras;
+    if (n) {
+      const S = [0]; for (const y of otras) S.push(S.at(-1) + y.noches);
+      const d = a - T, era = otras.filter((y) => y.i < q).length;
+      let k = 0;
+      // La primera estancia puede retrasar el viaje entero; las demás se meten donde menos haya que tocar.
+      if (d > 0 && otras.length && !(x === primera && (d <= S[1] / 2 || d > S.at(-1)))) for (let j = 1; j < S.length; j++) if (d > S[j - 1] && (!k || Math.abs(S[j] - d) < Math.abs(S[k] - d) || (Math.abs(S[j] - d) === Math.abs(S[k] - d) && j === era))) k = j;
+      if (!k) T = a;
+      orden = [...otras.slice(0, k).map((y, j) => (j === k - 1 ? con(y, d - S[j]) : y)), yo, ...otras.slice(k)];
+    }
+    if (lleno) return { fallo: `Antes quita algo de lo que tienes apuntado en ${lleno.n}: no cabe todo en menos días.` };
+    let c = T; const bases = orden.map((y) => { const r = { y, desde: c, hasta: c + y.noches, van: [] }; c = r.hasta; return r; });
+    // Las excursiones: las de cada estancia van con ella; la que cambia, donde caiga su día.
+    const sueltas = [], cuelga = (y, dia) => {
+      if (!bases.length || dia < bases[0].desde) return sueltas.push({ y, dia });
+      const r = bases.find((z) => z.y.i === y.casa && dia >= z.desde && dia <= z.hasta) || bases.findLast((z) => z.desde <= dia && dia < z.hasta) || bases.at(-1);
+      r.van.push({ y, o: Math.min(dia, r.hasta) - r.desde });
+    };
+    let casa = -1;
+    for (const y of l) {
+      if (y.noches) { casa = y.i; if (y !== x || n) continue; }
+      if (y === x) { if (!n) cuelga({ ...yo, casa }, a); continue; }
+      const r = y.base && bases.find((z) => z.y.i === casa);
+      if (r) r.van.push({ y, o: Math.min(y.o, r.y.noches) }); else cuelga({ ...y, casa: -1 }, y.base && casa === q ? a : y.desde);
+    }
+    sueltas.sort((c1, c2) => c1.dia - c2.dia);
+    const cero = Math.min(...sueltas.map((z) => z.dia), ...bases.slice(0, 1).map((z) => z.desde));
+    const sale = [...sueltas.map((z) => ({ ...z.y, o: z.dia - cero })), ...bases.flatMap((z, j) => [{ ...z.y, o: j ? 0 : z.desde - cero }, ...z.van.sort((c1, c2) => c1.o - c2.o).map((e) => ({ ...e.y, o: e.o }))])];
+    const w = dePuntos({ ...v, desde: v.desde && cero ? new Date(Date.parse(v.desde + 'T12:00:00Z') + cero * 864e5).toISOString().slice(0, 10) : v.desde }, sale);
+    return cuantos(w) > MAX_DIAS ? { fallo: `Caben ${MAX_DIAS} días como mucho.` } : { v: viaje(w), q: sale.findIndex((y) => y.i === q) };
+  }
   // De un enlace, o de un mensaje entero que lo lleve, al viaje. Se revisa todo: puede venir de cualquiera.
   function deEnlace(texto, conocidos) {
     const corto = /#v=([\w-]{6,20000})/.exec(texto || '');
@@ -115,7 +158,7 @@ const Plan = (() => {
   const guardar = () => { try { localStorage.setItem('plan', JSON.stringify(d)); return true; } catch { return false; } };
   const esta = (k, x) => d[k].some((y) => mismo(x, y));
   return {
-    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, deEnlace, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
+    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, fechas, deEnlace, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
     get guardados() { return d.guardados; }, get idos() { return d.idos; }, get viaje() { return d.viaje; }, get viajes() { return d.viajes; },
     get vacio() { return !d.guardados.length && !d.idos.length && !d.viaje && !d.viajes.length; },
     esta,

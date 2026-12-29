@@ -3,7 +3,8 @@
 Uso:  python3 -I herramientas/construir_locales.py CARPETA
   CARPETA  {mallorca,montevideo,maldonado,rocha}-place.parquet, recortados de overturemaps.org
 Escribe data/locales-{mallorca,uruguay}.json: {fuente, version, tipos: [nombre], l: [[categoría, nombre, lat·1e5, lon·1e5, tipo o -1, teléfono o 0], …]}
-No hay horarios ni opiniones en estos datos: la app no los inventa y enlaza a Google Maps.
+Y data/contacto-{mallorca,uruguay}.json, en el mismo orden que «l»: 0 o [dirección o 0, web o 0, Facebook o 0]. Va aparte porque solo hace falta al abrir una ficha.
+No hay horarios ni opiniones en estos datos: la app no los inventa. Los horarios que haya salen de construir_fichas.py.
 """
 import json, re, sys
 from pathlib import Path
@@ -30,6 +31,17 @@ MINIMO = {"mallorca": .77}
 CAJA = {"mallorca": (2.25, 39.2, 3.55, 40)}
 
 
+def contacto(x):
+    a = (x["addresses"] or [{}])[0]
+    d = " ".join((a.get("freeform") or "").split())
+    d = ", ".join(dict.fromkeys(t for t in (d, a.get("locality") or "") if t)) if d and len(d) <= 90 else 0
+    bien = lambda u, n=160: u if u and re.fullmatch(r"https?://[^\s<>\"'\\\\]{4,%d}" % n, u) and "." in u.split("/")[2] else 0
+    w = next((u for u in map(bien, x["websites"] or []) if u), 0)
+    w = re.sub(r"[?&](utm_|igsh|fbclid|gclid|y_source).*$", "", w) if w else 0
+    f = next((u for u in map(bien, x["socials"] or []) if u and "facebook.com/" in u), 0)
+    return [d, w, f.split("facebook.com/")[1].strip("/") if f else 0] if d or w or f else 0
+
+
 def casa(n):
     n = re.sub(r"^redpagos\s+|\s+redpagos?$|\s*,\s*montevideo$", "", n, flags=re.I)
     n = re.split(r"\s+[|]\s+|\s+-\s+Compro", n)[0].replace("Matríz", "Matriz")
@@ -44,12 +56,12 @@ def main(carpeta):
     for tierra, regiones in (("mallorca", ["mallorca"]), ("uruguay", ["montevideo", "maldonado", "rocha"])):
         tipos, l, vistos, casas = {}, [], set(), []
         for r in regiones:
-            for x in pq.read_table(carpeta / f"{r}-place.parquet", columns=["geometry", "names", "basic_category", "taxonomy", "operating_status", "confidence", "phones"]).to_pylist():
+            for x in pq.read_table(carpeta / f"{r}-place.parquet", columns=["geometry", "names", "basic_category", "taxonomy", "operating_status", "confidence", "phones", "websites", "socials", "addresses"]).to_pylist():
                 c, t, n = BASICA.get(x["basic_category"]), (x["taxonomy"] or {}).get("primary"), " ".join(((x["names"] or {}).get("primary") or "").split())
                 es = x["basic_category"] in ("financial_service", "bank_or_credit_union") or t in ("currency_exchange", "accountant", "financial_advising")
                 if es and (CAMBIO_ES if r == "mallorca" else CAMBIO).search(n):
                     if n not in MAL_PUESTAS and x["operating_status"] in (None, "open") and x["confidence"] >= (.77 if r == "mallorca" else .4):
-                        casas.append((x["confidence"], casa(n), *reversed(shapely.from_wkb(x["geometry"]).coords[0]), re.sub(r"[^\d+]", "", (x["phones"] or [""])[0]) or 0))
+                        casas.append((x["confidence"], casa(n), *reversed(shapely.from_wkb(x["geometry"]).coords[0]), re.sub(r"[^\d+]", "", (x["phones"] or [""])[0]) or 0, contacto(x)))
                     continue
                 c = 1 if t in ("bakery", "cafeteria", "ice_cream_shop") else c
                 if c is None or not n or len(n) > 70 or x["operating_status"] not in (None, "open") or x["confidence"] < MINIMO.get(r, .6) or t in FUERA or (c in SOLO and t not in SOLO[c]):
@@ -64,17 +76,19 @@ def main(carpeta):
                 vistos.add(k)
                 nombre = TIPOS.get(t)
                 tel = re.sub(r"[^\d+]", "", (x["phones"] or [""])[0]) or 0
-                l.append([c, n, round(la * 1e5), round(lo * 1e5), tipos.setdefault(nombre, len(tipos)) if nombre else -1, tel])
+                l.append([c, n, round(la * 1e5), round(lo * 1e5), tipos.setdefault(nombre, len(tipos)) if nombre else -1, tel, contacto(x)])
         # La misma casa sale varias veces, con nombres parecidos: se queda la ficha más segura, y el teléfono de la que lo tenga.
         puestas = []
-        for f, n, la, lo, tel in sorted(casas, key=lambda x: (-x[0], x[1])):
+        for f, n, la, lo, tel, con in sorted(casas, key=lambda x: (-x[0], x[1])):
             m = next((y for y in puestas if abs(y[2] - la) < .0008 and abs(y[3] - lo) < .001 and ((tel and tel == y[5]) or clave(n) == clave(y[1]))), None)
             if m:
-                m[5] = m[5] or tel
+                m[5], m[6] = m[5] or tel, m[6] or con
             else:
-                puestas.append([8, n, la, lo, -1, tel])
-        l += [[c, n, round(la * 1e5), round(lo * 1e5), t, tel] for c, n, la, lo, t, tel in puestas]
-        l.sort()
+                puestas.append([8, n, la, lo, -1, tel, con])
+        l += [[c, n, round(la * 1e5), round(lo * 1e5), t, tel, con] for c, n, la, lo, t, tel, con in puestas]
+        l.sort(key=lambda x: x[:4])
+        mas = RAIZ / f"data/contacto-{tierra}.json"
+        mas.write_text(json.dumps([x.pop() for x in l], ensure_ascii=False, separators=(",", ":")))
         p = RAIZ / f"data/locales-{tierra}.json"
         p.write_text(json.dumps({"fuente": "Overture Maps", "version": "2026-12-16", "cats": CATS, "tipos": list(tipos), "l": l}, ensure_ascii=False, separators=(",", ":")))
         print(p.name, p.stat().st_size // 1024, "KB", len(l), [sum(x[0] == i for x in l) for i in range(len(CATS))])
