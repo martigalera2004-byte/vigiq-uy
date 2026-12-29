@@ -21,7 +21,7 @@
   let destino = null, origen = null, viaje = null, eligiendo = 'destino', guia = null;
   let mensaje = '';
   // Transporte: pestaña abierta, buses calculados, hora de salida elegida (null = ahora) y panel del menú.
-  let modo = 'pie', elegidoModo = false, porLargo = false, quiere = null, buses = null, cual = 0, cuando = null, panel = null, largo = null, verTodos = false;
+  let modo = 'pie', elegidoModo = false, porLargo = false, porNoche = null, quiere = null, buses = null, cual = 0, cuando = null, panel = null, largo = null, verTodos = false;
   // Colores que se quieren ver (vacío = todos). No se guarda, para no abrir la app un día con las rojas ocultas.
   const soloColores = new Set();
   const seVe = (z) => !soloColores.size || soloColores.has(clase(z));
@@ -396,6 +396,7 @@
   };
   const credito = ([archivo, , , autor, lic, url]) => [enlace('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(archivo.replace(/ /g, '_')), autor), ' · ', url ? enlace(url, lic) : lic];
   // El sitio que corresponde a un destino buscado: mismo nombre, o a menos de 40 m.
+  const isla = (p) => (p && p.lat !== undefined && Object.values(TIERRAS).flatMap((t) => t.islas).find((x) => x.p.some((q) => Rutas.metrosEntre(q, [p.lat, p.lon]) < x.r))) || null;
   const sitioDe = (d) => sitios.find((s) => Math.hypot(s.lat - d.lat, (s.lon - d.lon) * 0.82) * 111320 < (Rutas.normal(s.n) === Rutas.normal(d.nombre) ? 2000 : 40));
   // Si una miniatura falla, se prueba una vez más en la dirección antigua de Wikimedia antes de darla por perdida.
   const otraVez = (alFallar) => (e) => {
@@ -549,7 +550,7 @@
   const nivelDe = (red) => { const m = new Map(zonas.map((z) => [z.properties.nombre, z])); return red.zonas.map((n) => m.get(n)); };
   function calcular() {
     calcularCamino();
-    if (porLargo) { modo = 'pie'; porLargo = false; }
+    if (porLargo || porNoche) { modo = 'pie'; porLargo = false; porNoche = null; }
     // Una caminata de más de 40 minutos se abre en el bus, salvo que se haya elegido otra cosa.
     if (viaje?.fallo === 'lejos' && modo === 'pie') modo = 'bus';
     else if (viaje && !viaje.fallo && modo === 'pie' && !elegidoModo && !guia && (minutos(actual().metros) > ANDAR_MAX || (destino.casa && momento === 'noche'))) { modo = 'bus'; porLargo = true; }
@@ -561,6 +562,7 @@
   }
   // El camino entre dos puntos, sin tocar la pantalla. Lo usan el destino y las propuestas de «Qué hacer».
   function trazar(de, destino) {
+    if (isla(de) || isla(destino)) { return { de, fallo: 'isla' }; }
     const ta = tierraDe(de.lat, de.lon), tb = tierraDe(destino.lat, destino.lon);
     if (tb && ta !== tb) { return { de, fallo: 'fuera' }; }
     const red = Rutas.redDe(de.lat, de.lon), otra = Rutas.redDe(destino.lat, destino.lon);
@@ -670,9 +672,10 @@
         el('h2', {}, destino.nombre), el('p', { class: 'que' }, recomienda(z)),
         el('button', { type: 'button', class: 'quitar', 'aria-label': 'Quitar destino', onclick: () => { const v = destino.deViaje; quitarDestino(); if (v) abrirHacer('viaje'); } }, icono('cerrar'))),
       graves(z),
+      isla(destino) && vistaModos(),
       sitio && tiraFotos(sitio, true),
-      destino.casa && momento === 'noche' && volverEnCoche(),
-      ...vistaModos(),
+      destino.casa && momento === 'noche' && modo !== 'coche' && !isla(destino) && volverEnCoche(),
+      ...(isla(destino) ? [] : vistaModos()),
       destino.casa && nota('Si tocas Uber o Google Maps, reciben la dirección de tu estancia.'),
       sitio && entradas(sitio),
       bloque('Precauciones', precauciones(z, peor)),
@@ -682,7 +685,7 @@
     ];
   }
   function irA(l) {
-    modo = quiere || 'pie'; elegidoModo = !!quiere; porLargo = false; quiere = null; panel = null; cual = 0; verTodos = false;
+    modo = quiere || 'pie'; elegidoModo = !!quiere; porLargo = false; porNoche = null; quiere = null; panel = null; cual = 0; verTodos = false;
     destino = { nombre: l.nombre, lat: l.lat, lon: l.lon, casa: !!l.casa };
     ponerTierra(tierraDe(l.lat, l.lon));
     elegido = null; mensaje = ''; guia = null; siguiendo = false;
@@ -711,26 +714,54 @@
     return false;
   }
   // Una parada en zona con aviso solo gana si ahorra bastante tiempo.
-  const castigo = (la, lo) => ({ 3: 8, 2: momento === 'noche' ? 6 : 2 }[nivel(zonaEn(la, lo))] || 0);
+  const castigo = (m) => (la, lo) => ({ 3: 8, 2: m === 'noche' ? 6 : 2 }[nivel(zonaEn(la, lo), m)] || 0);
   function calcularBuses() {
     buscarBuses();
     // Si no hay ningún bus que sirva, se queda en el camino a pie.
     if (porLargo && buses && (buses.tipo === 'local' || (buses.lista && !buses.lista.length))) { modo = 'pie'; porLargo = false; }
+    nocheEnCoche();
   }
+  // Si es de noche a esa hora. Lo que se ha puesto a mano como noche, también cuenta.
+  const momentoEn = (f, min) => (!cuando && momento === 'noche' ? 'noche' : aEsaHora(instante(f, '00:00', tierra) + min * 6e4, ...pais().centro));
+  // De noche, si el destino o el último tramo a pie está en zona naranja o roja, se abre en coche, salvo que se haya elegido otra cosa.
+  function nocheEnCoche() {
+    if (elegidoModo || guia || porNoche || !destino || !viaje || ['fuera', 'cargando', 'isla'].includes(viaje.fallo)) return;
+    const { fecha: f, min } = salidaBus(), z = zonaEn(destino.lat, destino.lon), malo = (y) => nivel(y, 'noche') >= 2;
+    const o = modo === 'bus' && buses?.lista?.[0], llega = o ? o.llega : min + (viaje.fallo ? 0 : minutos(actual().metros));
+    if (momentoEn(f, llega) !== 'noche') return;
+    if (malo(z)) porNoche = { z, final: false };
+    else if (o) {
+      const baja = o.tramos ? o.tramos[o.tramos.length - 1].baja : o.baja, pie = (o.tramos ? piesDe(o) : piernas(o)).slice(-1)[0];
+      const y = [zonaEn(baja.lat, baja.lon), ...(pie ? [...pie.zonas] : []).filter(([, d]) => d > 40).map(([n]) => zonas.find((x) => x.properties.nombre === n))].filter(malo).sort((p, q) => nivel(q, 'noche') - nivel(p, 'noche'))[0];
+      if (y) porNoche = { z: y, final: true };
+    } else if (modo === 'pie' && !viaje.fallo && actual().malasNoche.length) porNoche = { z: actual().malasNoche[0].z, final: true };
+    if (porNoche) { modo = 'coche'; porLargo = false; }
+  }
+  const avisoNoche = () => porNoche && `De noche, ${porNoche.final ? `el tramo final a pie pasa por ${porNoche.z.properties.nombre}` : `${porNoche.z.properties.nombre}`}: ${NOMBRE[nivel(porNoche.z, 'noche')].toLowerCase()}. Mejor en taxi o coche hasta la puerta.`;
+  // De noche no va primero un bus que te deja en zona roja o a más de 10 minutos a pie, si otro llega casi a la vez.
+  const ordenNoche = (f) => (l, clave) => {
+    const y = l.map((x) => {
+      const p = x.tramos ? x.tramos[x.tramos.length - 1].baja : x.baja, noche = momentoEn(f, x.llega) === 'noche', roja = noche && nivel(zonaEn(p.lat, p.lon), 'noche') === 3, lejos = noche && x.wb > 10;
+      return { x, malo: roja || lejos, k: clave(x) + (roja || lejos ? 15 : 0) + (roja ? 10 : 0) + (lejos ? x.wb - 10 : 0) };
+    }).sort((p, q) => p.k - q.k);
+    const i = y.length && y[0].malo ? y.findIndex((p) => !p.malo && p.x.llega <= y[0].x.llega + 15) : -1;
+    if (i > 0) y.unshift(...y.splice(i, 1));
+    return y.map((p) => p.x);
+  };
   function buscarBuses() {
     buses = null; cual = 0;
-    if (!destino || !viaje || viaje.fallo === 'fuera' || viaje.fallo === 'cargando') return;
+    if (!destino || !viaje || ['fuera', 'cargando', 'isla'].includes(viaje.fallo)) return;
     if (enMallorca()) {
       if (!pedirViajes()) return;
       const { fecha: f, min: m } = salidaBus();
-      buses = { tipo: 'viajes', min: m, fecha: f, lista: Viajes.buscar({ de: [viaje.de.lat, viaje.de.lon], a: [destino.lat, destino.lon], fecha: f, min: m, castigo }) };
+      buses = { tipo: 'viajes', min: m, fecha: f, lista: Viajes.buscar({ de: [viaje.de.lat, viaje.de.lon], a: [destino.lat, destino.lon], fecha: f, min: m, castigo: castigo(momentoEn(f, m)), orden: ordenNoche(f) }) };
       verVivo();
       return;
     }
     const { de } = viaje, ra = regionDe(de), rb = regionDe(destino), { fecha, min } = salidaBus();
     if (ra === 'montevideo' && rb === 'montevideo') {
       if (!pedirBuses('montevideo')) return;
-      buses = { tipo: 'urbano', min, lista: Transporte.directos({ de: [de.lat, de.lon], a: [destino.lat, destino.lon], fecha, min, castigo }) };
+      buses = { tipo: 'urbano', min, fecha, lista: Transporte.directos({ de: [de.lat, de.lon], a: [destino.lat, destino.lon], fecha, min, castigo: castigo(momentoEn(fecha, min)), orden: ordenNoche(fecha) }) };
       return;
     }
     if (!pedirBuses('largos')) return;
@@ -765,17 +796,17 @@
       el('input', { id: 'cuando', type: 'datetime-local', value: `${fecha}T${Transporte.hora(min)}`, onchange: (e) => {
         const [f, h] = e.target.value.split('T');
         cuando = h ? { fecha: f, min: Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5)) } : null;
-        verTodos = false; calcularBuses(); pintar();
+        verTodos = false; elegidoModo = true; calcularBuses(); pintar();
       } }),
       cuando && boton('Ahora', () => { cuando = null; verTodos = false; calcularBuses(); pintar(); }, 'enlace'));
   }
   function filaBus(x, i) {
-    const si = i === cual, zs = zonaEn(x.sube.lat, x.sube.lon), zb = zonaEn(x.baja.lat, x.baja.lon);
-    const cruzas = si ? piernas(x).map((p) => [...p.zonas].filter(([n, d]) => d > 40 && nivel(zonas.find((z) => z.properties.nombre === n)) >= 2).map(([n]) => n)) : [[], []];
+    const si = i === cual, zs = zonaEn(x.sube.lat, x.sube.lon), zb = zonaEn(x.baja.lat, x.baja.lon), ms = momentoEn(buses.fecha, x.sale), mb = momentoEn(buses.fecha, x.llega);
+    const cruzas = si ? piernas(x).map((p, k) => [...p.zonas].filter(([n, d]) => d > 40 && nivel(zonas.find((z) => z.properties.nombre === n), k ? mb : ms) >= 2).map(([n]) => n)) : [[], []];
     const ojo = [];
-    if (nivel(zs) >= 2) ojo.push([nivel(zs), `Esperas en ${zs.properties.nombre}: ${NOMBRE[nivel(zs)].toLowerCase()}.`]);
+    if (nivel(zs, ms) >= 2) ojo.push([nivel(zs, ms), `Esperas en ${zs.properties.nombre}: ${NOMBRE[nivel(zs, ms)].toLowerCase()}.`]);
     else if (cruzas[0].length) ojo.push([2, `Hasta la parada cruzas ${lista(cruzas[0])}.`]);
-    if (nivel(zb) >= 2) ojo.push([nivel(zb), `Te deja en ${zb.properties.nombre}: ${NOMBRE[nivel(zb)].toLowerCase()}.`]);
+    if (nivel(zb, mb) >= 2) ojo.push([nivel(zb, mb), `Te deja en ${zb.properties.nombre}: ${NOMBRE[nivel(zb, mb)].toLowerCase()}.`]);
     else if (cruzas[1].length) ojo.push([2, `Al bajar cruzas ${lista(cruzas[1])}.`]);
     return el('button', { type: 'button', class: 'bus', role: 'radio', 'aria-checked': String(si), onclick: () => { cual = i; pintar(); verCamino(); } },
       el('span', { class: 'linea' }, x.linea),
@@ -830,11 +861,11 @@
   function uberA() {
     const p = new URLSearchParams({ action: 'setPickup' }), de = origen || posicion;
     if (de && regionDe(de)) { p.set('pickup[latitude]', de.lat); p.set('pickup[longitude]', de.lon); if (origen) p.set('pickup[nickname]', origen.real || origen.nombre); } else p.set('pickup', 'my_location');
-    if (destino) { p.set('dropoff[latitude]', destino.lat); p.set('dropoff[longitude]', destino.lon); p.set('dropoff[nickname]', destino.real || destino.nombre); }
+    if (destino && !isla(destino)) { p.set('dropoff[latitude]', destino.lat); p.set('dropoff[longitude]', destino.lon); p.set('dropoff[nickname]', destino.real || destino.nombre); }
     return 'https://m.uber.com/ul/?' + p;
   }
   function servicios() {
-    const uber = uberA(), conDestino = destino ? `Se abre con el destino puesto: ${destino.nombre}` : 'Abre la app';
+    const uber = uberA(), conDestino = destino && !isla(destino) ? `Se abre con el destino puesto: ${destino.nombre}` : 'Abre la app';
     if (enMallorca()) return [
       filaServicio('coche', 'Taxi en Palma: 971 401 414', 'Taxis Palma Radio, por teléfono', 'tel:+34971401414'),
       filaServicio('coche', 'Taxis Palma', 'Su app, para pedirlo sin llamar', 'https://apps.apple.com/es/app/taxis-palma/id1225613772'),
@@ -850,14 +881,20 @@
       el('p', { class: 'menor servicio-nota' }, 'Antes de subir, comprueba la matrícula y el nombre. Montevideo aprobó que, desde el 1 de enero de 2027, los taxis no trabajen dentro de Uber ni Cabify; los coches particulares siguen. ', enlace(TAXIS.url, `El Observador, ${fecha(TAXIS.fecha)}`)),
     ];
   }
+  function vistaIsla() {
+    const a = isla(viaje?.de), b = isla(destino), x = b || a;
+    if (a && a === b) return [el('div', { class: 'bloque' }, el('h3', {}, 'Estás en la isla'), el('p', {}, 'De los caminos de dentro: sin datos.'))];
+    return [el('div', { class: 'bloque' }, el('h3', {}, b ? 'Hay que ir en barco' : `Estás en ${x.n}: se sale en barco`), el('p', {}, x.t, x.u && [' ', enlace(x.u, x.f)]))];
+  }
   function vistaModos() {
+    if (isla(destino) || isla(viaje?.de)) return vistaIsla();
     if (!viaje) return vistaCamino();
     const ok = !viaje.fallo, b = (buses?.tipo === 'urbano' || buses?.tipo === 'viajes') && buses.lista[0];
     const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', pais().bus, b ? duracion(b.dura ?? b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Coche', ((c) => (c ? aojo(c.min) : ''))(cocheAlDestino())]];
     return [
-      el('div', { class: 'modos', role: 'group', 'aria-label': 'Cómo ir' }, op.map(([k, n, t]) => el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': `${n} ${t}`, onclick: () => { modo = k; elegidoModo = true; porLargo = false; if (k === 'bus') buses ? verVivo() : calcularBuses(); pintar(); verCamino(); } }, icono(k), el('span', {}, t || n)))),
+      el('div', { class: 'modos', role: 'group', 'aria-label': 'Cómo ir' }, op.map(([k, n, t]) => el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': `${n} ${t}`, onclick: () => { modo = k; elegidoModo = true; porLargo = false; porNoche = null; if (k === 'bus') buses ? verVivo() : calcularBuses(); pintar(); verCamino(); } }, icono(k), el('span', {}, t || n)))),
       el('p', { class: 'salida' }, el('span', {}, 'Desde: ', el('b', {}, viaje.de.nombre)), boton('Cambiar', () => abrirBusca('origen'), '')),
-      ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [vistaCoche(), el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios()), el('div', { class: 'par' }, maps('driving'))]),
+      ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [porNoche && el('p', { class: 'cerca bloque' }, el('i', { n: nivel(porNoche.z, 'noche') }), el('span', {}, avisoNoche())), vistaCoche(), el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios()), el('div', { class: 'par' }, maps('driving'))]),
     ];
   }
 
@@ -942,7 +979,7 @@
     const si = i === cual, seq = [], pie = (m) => Math.round(m) > 0 && el('span', { class: 'anda' }, icono('pie'), String(Math.round(m)));
     seq.push(pie(o.wa)); o.tramos.forEach((t, k) => { seq.push(placa(t.linea)); if (k < o.tramos.length - 1) seq.push(pie(t.despues)); }); seq.push(pie(o.wb));
     const p = o.tramos[0], n = Viajes.cada(p), ojo = [];
-    for (const [k, q] of [['Esperas', p.sube], ...o.tramos.slice(1).map((t) => ['Cambias', t.sube]), ['Te deja', o.tramos[o.tramos.length - 1].baja]]) { const z = zonaEn(q.lat, q.lon), v = nivel(z); if (v >= 2) ojo.push([v, `${k} en ${z.properties.nombre}: ${NOMBRE[v].toLowerCase()}.`]); }
+    for (const [k, q, h] of [['Esperas', p.sube, o.sale], ...o.tramos.slice(1).map((t) => ['Cambias', t.sube, t.sale]), ['Te deja', o.tramos[o.tramos.length - 1].baja, o.llega]]) { const z = zonaEn(q.lat, q.lon), v = nivel(z, momentoEn(buses.fecha, h)); if (v >= 2) ojo.push([v, `${k} en ${z.properties.nombre}: ${NOMBRE[v].toLowerCase()}.`]); }
     // Con el retraso de ahora, ¿da tiempo al transbordo?
     o.tramos.forEach((t, k) => { const s = o.tramos[k + 1]; if (s && t.vivo?.real && t.llega + Math.max(0, t.vivo.h - t.sale) + t.despues > (s.vivo?.real ? s.vivo.h : s.sale)) ojo.push([1, `Con el retraso de ahora puedes perder el ${s.linea.n}.`]); });
     return el('div', { class: 'viaje', 'aria-current': String(si) },
@@ -956,7 +993,7 @@
   }
   function pasosViaje(o) {
     const l = [], pies = piesDe(o), anda = (m, k, hasta) => { if (Math.round(m) > 0) l.push(el('li', { class: 'paso-pie' }, icono('pie'), el('span', {}, `Andas ${Math.round(m)} min${hasta ? ` hasta ${hasta}` : ''}.`, cruce(pies[k])))); };
-    const cruce = (p) => { const x = p ? [...p.zonas].filter(([n, d]) => d > 40 && nivel(zonas.find((z) => z.properties.nombre === n)) >= 2).map(([n]) => n) : []; return x.length ? el('span', { class: 'ojo' }, el('i', { n: 2 }), `Cruzas ${lista(x)}.`) : null; };
+    const m = momentoEn(buses.fecha, o.llega), cruce = (p) => { const x = p ? [...p.zonas].filter(([n, d]) => d > 40 && nivel(zonas.find((z) => z.properties.nombre === n), m) >= 2).map(([n]) => n) : []; return x.length ? el('span', { class: 'ojo' }, el('i', { n: 2 }), `Cruzas ${lista(x)}.`) : null; };
     anda(o.wa, 0, 'la parada');
     o.tramos.forEach((t, k) => {
       const v = puntoVehiculo(t), n = t.paradas.length - 1;
@@ -1133,6 +1170,7 @@
     return el('div', { class: 'cerca vale' }, icono('divisas'), el('span', {}, el('b', {}, `1 € = ${v(cambio.eur)} pesos · 1 US$ = ${v(cambio.usd)} pesos`), el('span', { class: 'menor' }, `Precio medio del ${fecha(cambio.fecha)}, de `, enlace('https://www.exchangerate-api.com', 'Exchange Rate API'), '. En la casa te darán algo menos: pregunta antes cuántos pesos recibes en total.')));
   }
   // En la lista: si está abierto, cuando se sabe.
+  const estadoYa = (x) => { const f = Lugares.listo(tierra) && fichaDe(x); return (f && f.h && Horario.estado(f.h, ahoraEn(tierra))) || null; };
   function abiertoYa(x) { const f = Lugares.listo(tierra) && fichaDe(x), h = f && f.h && ahoraEn(tierra), e = h && Horario.estado(f.h, h); if (!e) return null; const t = textoEstado(e, h.fecha); return el('span', { class: 'menor' }, el('b', { class: e.abierto ? 'abierto' : '' }, t[0]), t[1] && ` · ${t[1]}`); }
   function vistaLocales() {
     const [, titulo, ic] = CATS[cercanos.cat], { ref, l } = cercanos, v = l && (verTodos ? l : l.slice(0, 10));
@@ -1206,7 +1244,7 @@
   function datosChat(x) { const f = Lugares.listo(tierra) && fichaDe(x), h = f && f.h && ahoraEn(tierra), e = h && Horario.estado(f.h, h); return { telefono: (f && f.tel) || x.tel || undefined, ahora: e ? textoEstado(e, h.fecha).filter(Boolean).join(', ') : undefined, horario: (f && f.h && Horario.crudo(f.h).slice(0, 120)) || undefined, direccion: (f && f.dir) || undefined }; }
   function vistaLocal() {
     const x = elegido.local || elegido.lugar, z = zonaEn(x.lat, x.lon), n = clase(z), donde = z ? z.properties.nombre.replace(/ \(.*/, '') : pais().nombre, lejos = posicion && Rutas.metrosEntre([posicion.lat, posicion.lon], [x.lat, x.lon]);
-    const volver = () => { const lista = elegido.local && cercanos; elegido = null; if (lista) panel = 'locales'; pintar(); acomodar(); };
+    const volver = () => { if (elegido.vuelve) return quitarElegido(); const lista = elegido.local && cercanos; elegido = null; if (lista) panel = 'locales'; pintar(); acomodar(); };
     return [cartel(n, `${x.tipo || CATS[x.c][1].replace(/s$/, '')}${lejos && lejos < 1e5 ? ` a ${metros(lejos)}` : ''} · ${z ? `${nombreEn(z, x.lat, x.lon)}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, x.n, recomienda(z), volver), graves(z),
       el('div', { class: 'par' }, boton('Ir aquí', () => irA({ nombre: x.n, lat: x.lat, lon: x.lon }), 'gordo', 'lugar')),
       datosDe(x),
@@ -1341,7 +1379,7 @@
   // ---------- qué hacer y modo viaje ----------
   let hacer = { vista: '', rato: 'tarde', tipo: '', cuantos: 4, l: null, clave: '', dia: 0, par: null, anadir: null, haciendo: '', antes: null, punto: null, tramos: new Set(), borro: null };
   let eventos = [], apunte = null, pueblos = { uruguay: [], mallorca: [] };
-  const RATOS = { hora: ['1 hora', 0, 1400], tarde: ['Media tarde', 0, 3600], dia: ['Todo el día', 4000, 75000] }; // metros en línea recta
+  const RATOS = { hora: ['1 hora', 0, 1400], tarde: ['2-3 horas', 0, 3600], dia: ['Todo el día', 4000, 75000] }; // metros en línea recta
   const GUSTOS = { playa: 'Playa', comer: 'Comer', paseo: 'Paseos', museo: 'Museos', historia: 'Historia', naturaleza: 'Naturaleza', faro: 'Miradores', noche: 'Salir de noche', raro: 'Poco conocidos' };
   const RITMOS = { tranquilo: 'Tranquilo', normal: 'Normal', tope: 'A tope' };
   const pausa = () => new Promise((ok) => setTimeout(ok));
@@ -1446,14 +1484,16 @@
     if (e) return { lat: e.lat, lon: e.lon, t: 'Cerca de tu estancia' };
     return { lat: pais().centro[0], lon: pais().centro[1], t: `Cerca d${pais().deCentro}` };
   }
-  // Las propuestas de la app: sin zonas rojas; de noche, tampoco playas, parques ni caminos por zonas naranjas. Claude sí puede proponer cualquiera, avisando.
+  // Las propuestas de la app: sin zonas rojas; de noche, solo lo que consta como abierto, y tampoco playas, parques ni caminos por zonas naranjas. Claude sí puede proponer cualquiera, avisando.
   async function proponer() {
     const o = desdeDonde(), noche = momento === 'noche', h = hacer, clave = [tierra, o.lat.toFixed(3), o.lon.toFixed(3), momento, h.rato, h.tipo, pais().redes.filter((r) => Rutas.redes[r]).length].join();
     if (clave === h.clave) return;
-    h.clave = clave; h.l = null; h.cuantos = 4;
+    h.clave = clave; h.l = null; h.sale = null; h.cuantos = 4;
+    // De noche hacen falta los horarios: para no proponer un museo cerrado ni un bar que ya ha cerrado.
+    if (noche) { await Promise.allSettled([cargarLocales(), Lugares.cargar(tierra)]); if (h.clave !== clave) return; if (!h.tipo) { await proponerNoche(o, clave); if (h.clave !== clave) return; } }
     const [, min, max] = RATOS[h.rato], por = {};
     let l = sitios.map((s, i) => ({ s, i, d: Rutas.metrosEntre([o.lat, o.lon], [s.lat, s.lon]) }))
-      .filter(({ s, d }) => tierraDe(s.lat, s.lon) === tierra && d >= min && d <= max && (!h.tipo || s.t === h.tipo) && nivel(s.zona) < (noche ? 2 : 3) && !(noche && ['playa', 'naturaleza', 'paseo', 'faro'].includes(s.t)) && !Plan.esta('idos', s))
+      .filter(({ s, d }) => tierraDe(s.lat, s.lon) === tierra && d >= min && d <= max && (!h.tipo || s.t === h.tipo) && nivel(s.zona) < (noche ? 2 : 3) && !(noche && ['playa', 'naturaleza', 'paseo', 'faro'].includes(s.t)) && !(noche && !estadoYa(s)?.abierto) && !Plan.esta('idos', s))
       .sort((a, b) => (h.rato === 'dia' ? a.i - b.i : a.d + a.i * 5 - b.d - b.i * 5));
     // Variado: los del mismo tipo se van alternando.
     if (!h.tipo) l = l.map((x) => ({ ...x, v: (por[x.s.t] = (por[x.s.t] || 0) + 1) })).sort((a, b) => Math.floor((a.v - 1) / 2) - Math.floor((b.v - 1) / 2));
@@ -1462,7 +1502,7 @@
     for (const x of l) {
       const v = h.rato === 'dia' ? null : trazar(o, x.s), c = v && !v.fallo ? v[v.cual] : null;
       if (noche && c && c.malas.length) continue;
-      r.push({ ...x, c, rodea: v?.distintos ? v.corto.malas.map((y) => y.z.properties.nombre) : [], m: c ? c.metros * (1 + 0.4 * nivel(x.s.zona)) + c.malas.length * 800 + x.i * 5 + (noche && x.s.t === 'museo' ? 6000 : 0) : x.d });
+      r.push({ ...x, c, rodea: v?.distintos ? v.corto.malas.map((y) => y.z.properties.nombre) : [], m: c ? c.metros * (1 + 0.4 * nivel(x.s.zona)) + c.malas.length * 800 + x.i * 5 : x.d });
       await pausa();
       if (h.clave !== clave) return;
     }
@@ -1470,13 +1510,36 @@
     h.l = r;
     if (panel === 'hacer' && h.vista === 'cerca') pintar();
   }
+  // Cenar y tomar algo: con el horario por delante, sin zonas naranjas ni rojas, y con un camino que tampoco las cruce.
+  async function proponerNoche(o, clave) {
+    const max = Math.min(3600, RATOS[hacer.rato][2]), sale = {};
+    for (const cat of [0, 2]) {
+      const l = !locales[tierra] ? [] : losMasCerca(cat, [o.lat, o.lon], 150).filter(({ x, d }) => d <= max && !/^(Desayunos|Dulces)/.test(x.tipo) && nivel(zonaEn(x.lat, x.lon)) < 2).map((y) => ({ ...y, e: estadoYa(y.x) })).filter(({ e }) => !e || e.abierto).sort((a, b) => !!b.e - !!a.e || a.d - b.d);
+      sale[cat] = [];
+      for (const y of l.slice(0, 8)) {
+        const v = trazar(o, y.x), c = v.fallo ? null : v[v.cual];
+        if (c && !c.malas.length) sale[cat].push({ ...y, c });
+        await pausa();
+        if (hacer.clave !== clave) return;
+        if (sale[cat].length === 3) break;
+      }
+    }
+    hacer.sale = sale;
+  }
+  function bloqueNoche(cat, titulo) {
+    const l = hacer.sale[cat], ic = CATS[cat][2];
+    return el('div', { class: 'bloque' }, el('h3', {}, titulo),
+      l.length ? l.map(({ x, c }) => { const z = zonaEn(x.lat, x.lon); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); elegido.vuelve = 'hacer'; verConmigo(x.lat, x.lon); } }, el('span', { class: 'ficho', n: clase(z) }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${tiempo(c.metros)} a pie`].filter(Boolean).join(' · ')), abiertoYa(x) || el('span', { class: 'menor' }, 'Horario: sin datos'), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); })
+        : el('p', {}, 'No te propongo ninguno: los que tengo cerca están cerrados, o en zona naranja o roja, o hay que cruzar una para llegar.'),
+      boton('Ver todos', () => verLocales(cat), 'enlace'));
+  }
   function porQue({ s, c, d, rodea }) {
-    const l = [c ? (minutos(c.metros) > ANDAR_MAX ? `A ${metros(c.metros)}, mejor en bus.` : `A ${tiempo(c.metros)} a pie.`) : `A ${metros(d)} en línea recta: bus o coche.`];
+    const l = [isla(s) ? `A ${metros(d)} en línea recta: hay que ir en barco.` : c ? (minutos(c.metros) > ANDAR_MAX ? `A ${metros(c.metros)}, mejor en bus.` : `A ${tiempo(c.metros)} a pie.`) : `A ${metros(d)} en línea recta: bus o coche.`];
     const cae = Sol.cambio(Date.now(), s.lat, s.lon);
     if (c?.malas.length) l.push(`El camino cruza ${lista(c.malas.slice(0, 2).map((x) => x.z.properties.nombre))}.`);
     else if (rodea.length) l.push(`El camino rodea ${lista([...new Set(rodea)].slice(0, 2))}.`);
     if (['playa', 'naturaleza', 'paseo', 'faro'].includes(s.t) && momento === 'dia' && cae - Date.now() < 5 * 36e5) l.push(`Mejor antes de las ${horaEn(cae, tierra)}, cuando anochece.`);
-    if (momento === 'noche') l.push('Mira si está abierto a estas horas.');
+    if (momento === 'noche') { const e = estadoYa(s); if (e?.abierto) l.push(textoEstado(e, hoyEn(tierra)).filter(Boolean).join(', ') + '.'); }
     else if (s.t === 'museo' && !enlaces.sitios[s.n]?.nota) l.push('Mira el horario antes de ir.');
     return l.join(' ');
   }
@@ -1485,18 +1548,20 @@
   const cuandoEs = (e) => (e.desde === e.hasta ? diaCorto(e.desde) : `${diaCorto(e.desde)} y ${diaCorto(e.hasta)}`);
   const filaEvento = (e) => el('div', { class: 'fila suelta' }, el('span', { class: 'ficho', n: 'yo' }, icono('hora')), el('span', {}, el('b', {}, e.n), el('span', { class: 'menor' }, `${mayus(cuandoEs(e))}. ${e.lugar}.`), el('span', { class: 'menor' }, 'Horas y cortes: ', enlace(e.url, 'web de la Intendencia'), '.')));
   function vistaCerca() {
-    const h = hacer, l = h.l, hoy = hoyEn(tierra), ev = proximos(hoy, sumaDias(hoy, 14));
+    const h = hacer, hoy = hoyEn(tierra), noche = momento === 'noche', deHoy = eventos.filter((e) => tierra === 'uruguay' && e.desde <= hoy && e.hasta >= hoy), ev = proximos(hoy, sumaDias(hoy, 14)).filter((e) => !noche || h.tipo || !deHoy.includes(e));
     proponer();
-    const pregunta = `Dime planes guays para ${{ hora: 'una hora', tarde: 'media tarde', dia: 'todo el día' }[h.rato]}${h.tipo ? `, de ${TIPOS[h.tipo].toLowerCase()}` : ''}, cerca de donde estoy. También ideas tuyas.`;
+    const l = h.l, salir = noche && !h.tipo && h.sale;
+    const pregunta = `Dime planes guays para ${{ hora: 'una hora', tarde: 'dos o tres horas', dia: 'todo el día' }[h.rato]}${h.tipo ? `, de ${TIPOS[h.tipo].toLowerCase()}` : ''}, cerca de donde estoy. También ideas tuyas.`;
     return [
       elige('Cuánto tiempo', Object.fromEntries(Object.entries(RATOS).map(([k, x]) => [k, x[0]])), (k) => h.rato === k, (k) => { h.rato = k; }),
-      !l ? el('p', { class: 'bloque' }, 'Buscando…') : el('div', { class: 'bloque' }, l.slice(0, h.cuantos).map((x) => filaSitio(x.s, porQue(x), () => abrirGuardado(x.s)))),
-      l && !l.length && el('p', { class: 'bloque' }, momento === 'noche' ? 'De noche no te propongo playas, parques, zonas rojas ni caminos por zonas naranjas, y no me queda nada cerca. Prueba con más tiempo, o pide ideas a Claude.' : 'No me queda nada de esto cerca. Prueba con más tiempo u otro tipo.'),
+      l && salir && [bloqueNoche(0, 'Cenar'), bloqueNoche(2, 'Tomar algo'), el('div', { class: 'bloque' }, el('h3', {}, 'Eventos de hoy'), deHoy.length ? deHoy.map(filaEvento) : el('p', {}, tierra === 'uruguay' ? 'Hoy no tengo ninguno apuntado.' : 'Sin datos de eventos en Mallorca.'))],
+      !l ? el('p', { class: 'bloque' }, 'Buscando…') : l.length > 0 && el('div', { class: 'bloque' }, salir && el('h3', {}, 'Otros sitios'), l.slice(0, h.cuantos).map((x) => filaSitio(x.s, porQue(x), () => abrirGuardado(x.s)))),
+      l && !l.length && !salir && el('p', { class: 'bloque' }, noche ? 'De noche solo te propongo sitios que sé que están abiertos, y nunca playas, parques, zonas rojas ni caminos por zonas naranjas. No me queda nada cerca: prueba con más tiempo, o pide ideas a Claude.' : 'No me queda nada de esto cerca. Prueba con más tiempo u otro tipo.'),
       l && l.length > h.cuantos && boton('Ver más ideas', () => { h.cuantos += 4; pintar(); }, 'enlace'),
       l && el('div', { class: 'bloque' }, el('h3', {}, 'Solo un tipo'), elige('Qué tipo', { '': 'De todo', ...TIPOS }, (k) => h.tipo === k, (k) => { h.tipo = k; cont.scrollTop = 0; }, 'saltos tira-elige')),
-      el('div', { class: 'par' }, boton('Pedir ideas a Claude', () => Chat.abrir(pregunta), 'gordo', 'chispa'), boton('Dónde comer cerca', () => verLocales(0), 'gordo claro', 'plato')),
+      el('div', { class: 'par' }, boton('Pedir ideas a Claude', () => Chat.abrir(pregunta), 'gordo', 'chispa'), !salir && boton('Dónde comer cerca', () => verLocales(0), 'gordo claro', 'plato')),
       ev.length > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Con fecha'), ev.map(filaEvento)),
-      nota('Ordenado por lo que se tarda, la hora y los avisos de la zona. No sé si están abiertos.'),
+      nota('Ordenado por lo que se tarda, la hora y los avisos de la zona. ' + (noche ? 'Los horarios son de OpenStreetMap: pueden haber cambiado.' : 'No sé si están abiertos.')),
     ];
   }
 
@@ -1914,14 +1979,14 @@
       const c = claveIr(a, b, m);
       if (recorridos.has(c) || !Rutas.redDe(a.lat, a.lon)) continue;
       const t = trazar(a, b);
-      recorridos.set(c, t.fallo ? { lejos: Rutas.metrosEntre([a.lat, a.lon], [b.lat, b.lon]) } : { metros: t[t.cual].metros });
+      recorridos.set(c, t.fallo === 'isla' ? { isla: true } : t.fallo ? { lejos: Rutas.metrosEntre([a.lat, a.lon], [b.lat, b.lon]) } : { metros: t[t.cual].metros });
       nuevo = true; await pausa();
     }
     if (nuevo && Plan.viaje === v && diaVisto()) pintar();
   }
   function comoLlega(a, b, m) {
     const r = a && b.lat !== undefined && recorridos.get(claveIr(a, b, m));
-    return !r ? '' : r.lejos !== undefined ? `a ${metros(r.lejos)} en línea recta, en bus o coche` : minutos(r.metros) > ANDAR_MAX ? `a ${metros(r.metros)}, mejor en bus` : `a ${tiempo(r.metros)} a pie`;
+    return !r ? '' : r.isla ? 'hay que ir en barco' : r.lejos !== undefined ? `a ${metros(r.lejos)} en línea recta, en bus o coche` : minutos(r.metros) > ANDAR_MAX ? `a ${metros(r.metros)}, mejor en bus` : `a ${tiempo(r.metros)} a pie`;
   }
   function vistaPunto(v, x) {
     const h = hacer, q = h.punto, z = zonaEn(x.lat, x.lon), l = Plan.porPuntos(v);
@@ -1992,12 +2057,12 @@
     const de = [a.lat, a.lon], hasta = [b.lat, b.lon];
     if (k === 'mallorca') {
       await Viajes.cargar();
-      const o = Viajes.buscar({ de, a: hasta, fecha: f, min, castigo })[0];
+      const o = Viajes.buscar({ de, a: hasta, fecha: f, min, castigo: castigo(aEsaHora(instante(f, Transporte.hora(min), k), ...de)) })[0];
       return o ? { t: aojo(o.dura), d: `${o.tramos.map((t) => `${TIPO_VIAJE[t.linea.tipo]} ${t.linea.n}`).join(' y ')}, a las ${Transporte.hora(o.tramos[0].sale)}. Cuenta lo que andas.` } : { t: '', d: `No encuentro bus ni tren. ${sale}.` };
     }
     if (urbano) {
       await Transporte.cargar('montevideo');
-      const o = Transporte.directos({ de, a: hasta, fecha: f, min, castigo })[0];
+      const o = Transporte.directos({ de, a: hasta, fecha: f, min, castigo: castigo(aEsaHora(instante(f, Transporte.hora(min), k), ...de)) })[0];
       return o ? { t: aojo(o.llega - o.sale + o.wa), d: `Línea ${o.linea}, a las ${Transporte.hora(o.sale)}. Cuenta lo que andas.` } : { t: '', d: `No encuentro bus directo. ${sale}.` };
     }
     await Transporte.cargar('largos');
@@ -2020,6 +2085,7 @@
   }
   function entrePuntos(v, i) {
     const c = claveTramo(v, i), abierto = (hacer.tramos ||= new Set()).has(c), r = tramosVistos.get(c) || hacer.fallidos?.[c] || {}, [a, b] = Plan.porPuntos(v).slice(i, i + 2);
+    if (isla(a) || isla(b)) return el('li', { class: 'entre' }, el('p', { class: 'menor' }, 'Hay que ir en barco.'));
     const tocar = () => { mensaje = ''; if (abierto) hacer.tramos.delete(c); else { hacer.tramos.add(c); if (hacer.fallidos) delete hacer.fallidos[c]; calcularTramo(v, i); } pintar(); };
     const falla = 'No se ha podido cargar. Comprueba la conexión y vuelve a abrirlo.', espera = () => puntitos(), fila = (ic, t, cuanto, ...d) => el('li', {}, icono(ic), el('div', {}, el('p', {}, el('b', {}, t), ' ', cuanto), ...d.filter(Boolean).map((x) => (typeof x === 'string' ? el('p', { class: 'menor' }, x) : x))));
     const co = r.coche, corta = co?.falta && [[a, co.falta[0]], [b, co.falta[1]]].filter(([, m]) => m).map(([x, m]) => `La carretera se queda a ${metros(m)} de ${x.n}.`).join(' '), t = r.taxi;
@@ -2032,16 +2098,16 @@
   // La tarifa cara: domingos y feriados todo el día (en Mallorca también los sábados), y siempre de noche.
   const FESTIVOS = { uruguay: Transporte.feriado, mallorca: (f) => ['01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25', '12-26'].includes(f.slice(5)) };
   const taxiCaro = (f, t) => { if (!f) return false; const d = new Date(f + 'T12:00:00Z').getUTCDay(), ma = t.moneda === 'eur'; return !d || (ma && d === 6) || FESTIVOS[ma ? 'mallorca' : 'uruguay'](f); };
-  function notasTaxi(t, m, f) {
+  function notasTaxi(t, m, f, noche) {
     const ma = t.moneda === 'eur', cual = ma ? 'de noche, en fin de semana o festivo' : 'de noche, domingo o feriado', horas = `(de ${t.noche[0]} a ${t.noche[1]} h)`;
-    return [taxiCaro(f, t) ? `Ese día es ${ma ? 'fin de semana o festivo' : 'domingo o feriado'}: vale la tarifa cara. Otro día, de día, unos ${dinero(t.dia, t.moneda)}.` : `${mayus(cual)} ${horas}, unos ${dinero(t.cara, t.moneda)}.`,
+    return [taxiCaro(f, t) ? `Ese día es ${ma ? 'fin de semana o festivo' : 'domingo o feriado'}: vale la tarifa cara. Otro día, de día, unos ${dinero(t.dia, t.moneda)}.` : noche ? `Es la tarifa de noche ${horas}. De día, unos ${dinero(t.dia, t.moneda)}.` : `${mayus(cual)} ${horas}, unos ${dinero(t.cara, t.moneda)}.`,
       `${m > 60000 ? 'Es un viaje largo: pacta el precio antes de subir. ' : ''}Solo cuento los kilómetros${t.extra ? ` y el suplemento de ${t.extra.toLocaleString('es', { minimumFractionDigits: 2 })} €` : ''}: con atascos sube.`,
       el('p', { class: 'menor' }, ma ? 'Tarifa oficial entre pueblos, ' : `Tarifa oficial máxima (${t.zona === 'resto' ? 'interior del país' : t.zona}), `, enlace(t.enlace, `publicada el ${fecha(t.fecha)}`), '.')];
   }
   // Lo mismo, para el destino que se ha buscado.
   let enCoche = { c: '' };
   function cocheAlDestino() {
-    if (!destino || !viaje?.de) return null;
+    if (!destino || !viaje?.de || viaje.fallo === 'isla') return null;
     const a = viaje.de, b = destino, k = tierraDe(a.lat, a.lon), c = [a.lat, a.lon, b.lat, b.lon].join();
     if (!k || tierraDe(b.lat, b.lon) !== k) return null;
     if (enCoche.c === c) return enCoche.r;
@@ -2052,9 +2118,9 @@
     return enCoche.r;
   }
   function vistaCoche() {
-    const x = cocheAlDestino(), f = hoyEn(tierra), t = x?.taxi;
+    const x = cocheAlDestino(), { fecha: f, min } = salidaBus(), t = x?.taxi, noche = !!t && (min / 60 >= t.noche[0] || min / 60 < t.noche[1]);
     return x && el('ul', { class: 'tramo bloque' }, el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En coche'), ` unos ${aojo(x.min)}`), el('p', { class: 'menor' }, `${enKm(x.metros)}, sin contar atascos. No esquiva las zonas con aviso.${x.falta[1] ? ` La carretera se queda a ${metros(x.falta[1])}.` : ''}`))),
-      t && el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En taxi'), ` unos ${dinero(taxiCaro(f, t) ? t.cara : t.dia, t.moneda)}`), notasTaxi(t, x.metros, f).map((n) => (typeof n === 'string' ? el('p', { class: 'menor' }, n) : n)))));
+      t && el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En taxi'), ` unos ${dinero(noche || taxiCaro(f, t) ? t.cara : t.dia, t.moneda)}`), notasTaxi(t, x.metros, f, noche).map((n) => (typeof n === 'string' ? el('p', { class: 'menor' }, n) : n)))));
   }
   function borrarViaje() { hacer.antes = Plan.viaje; Plan.ponerViaje(null); hacer.dia = 0; hacer.punto = null; mensaje = 'Viaje borrado.'; pintar(); }
   function tocarDia(i, f) {
@@ -3112,10 +3178,13 @@
       cuando = h ? { fecha: h[1], min: h[2] * 60 + Number(h[3]) } : null;
       origen = a.yo ? null : { nombre: a.corto || a.nombre, lat: a.lat, lon: a.lon };
       irA({ nombre: b.corto || b.nombre, lat: b.lat, lon: b.lon, parada: true });
+      const I = isla(b) || isla(a);
+      if (I) return { destino: b.nombre, desde: a.nombre, como: `${isla(b) ? 'Hay que ir en barco' : 'Se sale de la isla en barco'}: no hay camino a pie, en bici ni en coche. ${I.t}`, fuente: I.u };
       await hasta(() => viaje && viaje.fallo !== 'cargando' && (buses || viaje.fallo === 'fuera'), 12000);
       // El botón vuelve a poner esta ruta, aunque después se haya preguntado por otra.
       const deAqui = origen, aLas = cuando, verRuta = (m) => () => { origen = deAqui; cuando = aLas; quiere = m; irA({ nombre: b.corto || b.nombre, lat: b.lat, lon: b.lon, parada: true }); };
       const r = { destino: b.nombre, otras_coincidencias: b.otros, desde: a.nombre, zona_de_destino: { nombre: zonaCorta(b.lat, b.lon), recomienda: recomienda(zonaEn(b.lat, b.lon)) } };
+      if (porNoche) r.aviso_noche = avisoNoche();
       if (!viaje || viaje.fallo === 'fuera') return { ...r, error: `La salida está fuera de lo que cubre la app en ${pais().nombre}. Pregunta desde dónde sale.` };
       if (viaje.fallo) r.a_pie = { lejos: 'Demasiado lejos para ir andando.', sin: 'No encuentro un camino a pie.' }[viaje.fallo] || 'Sin datos';
       else {

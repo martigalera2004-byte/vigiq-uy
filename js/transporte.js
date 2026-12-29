@@ -22,7 +22,8 @@ const Transporte = (() => {
 
   // ---------- Montevideo: buses directos ----------
   // castigo(lat, lon) añade minutos a las paradas en zonas con aviso, para preferir otras.
-  function directos({ de, a, fecha, min, castigo }) {
+  // orden(lista, clave): por si hay que cambiar cuál va primero antes de quedarse con las mejores.
+  function directos({ de, a, fecha, min, castigo, orden = (l) => l }) {
     const { paradas, lineas } = datos.montevideo;
     const cerca = (p) => {
       const m = new Map();
@@ -61,8 +62,8 @@ const Transporte = (() => {
     }
     res.sort((x, y) => x.valor - y.valor);
     const pronto = res.filter((x) => x.sale <= min + 120);
-    return (pronto.length ? pronto.slice(0, 5) : res.slice(0, 2))
-      .map((r) => ({ ...r, sube: parada(r.sube), baja: parada(r.baja), paradas: r.paradas.map((p) => parada(p)) }));
+    const l = (pronto.length ? pronto : res).map((r) => ({ ...r, sube: parada(r.sube), baja: parada(r.baja), paradas: r.paradas.map((p) => parada(p)) }));
+    return orden(l, (x) => x.valor).slice(0, pronto.length ? 5 : 2);
   }
   const parada = (i) => { const [la, lo, nombre] = datos.montevideo.paradas[i]; return { nombre, lat: la / 1e5, lon: lo / 1e5 }; };
 

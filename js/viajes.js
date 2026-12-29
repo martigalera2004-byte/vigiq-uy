@@ -130,7 +130,7 @@ const Viajes = (() => {
 
   const hora = (v, k) => v[0] + v[1][k];
   // castigo(lat, lon): minutos que «cuesta» esperar en esa parada; 8 o más, no se hace transbordo ahí.
-  function buscar({ de, a, fecha, min, castigo }) {
+  function buscar({ de, a, fecha, min, castigo, orden = (l) => l }) {
     const tab = tabla(fecha);
     const cerca = (p) => {
       for (const radio of [ACCESO, 2500]) {
@@ -168,7 +168,7 @@ const Viajes = (() => {
     const l = [...res.values()].sort((x, y) => x.nota - y.nota);
     if (!l.length) return [];
     // Fuera las que no compensan de ninguna manera frente a la primera.
-    return l.filter((o) => o.dura <= l[0].dura * 3 + 40 && o.nota <= l[0].nota * 1.9 + 25 && !l.some((p) => p !== o && p.sale >= o.sale && p.llega <= o.llega && p.tramos.length <= o.tramos.length && p.wa + p.wb <= o.wa + o.wb && p.nota < o.nota)).slice(0, 6);
+    return orden(l.filter((o) => o.dura <= l[0].dura * 3 + 40 && o.nota <= l[0].nota * 1.9 + 25 && !l.some((p) => p !== o && p.sale >= o.sale && p.llega <= o.llega && p.tramos.length <= o.tramos.length && p.wa + p.wb <= o.wa + o.wb && p.nota < o.nota)), (o) => o.nota).slice(0, 6);
   }
   const sitio = (x, k) => { const p = D.paradas[x.ru.paradas[k]]; return [p.lat, p.lon]; };
   function vestir({ ru, x, i, j, despues }, tab) {

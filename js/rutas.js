@@ -214,10 +214,12 @@ const Rutas = (() => {
   function buscar(texto, { zonas, lugares, ref, redes: cuales }) {
     const ks = claves(texto).filter((w, i, a) => a.length === 1 || w !== 'calle'), res = [];
     if (!ks.length) return res;
+    // Un sitio que se llama justo así va antes que cualquier calle («Isla Gorriti» y la calle Isla de Gorriti), salvo que se escriba «calle».
+    const escrito = pegado(claves(texto)), justo = (n) => (escrito.length > 2 && escrito === pegado(claves(n)) ? 20 : 0);
     const lejos = (la, lo) => (ref ? Math.min(3, metrosEntre(ref, [la, lo]) / 40000) : 0);
     const mete = (r) => res.push({ ...r, p: r.p + lejos(r.lat, r.lon) * (r.tipo === 'zona' ? 0.3 : 1) });
-    for (const z of zonas) { const p = puntua(ks, claves(z.nombre)); if (p !== null) mete({ tipo: 'zona', nombre: z.nombre, detalle: z.detalle, lat: z.lat, lon: z.lon, p: p - 3 }); }
-    for (const [nombre, lat, lon, resta = 0] of lugares) { const p = puntuaLugar(ks, nombre); if (p !== null) mete({ tipo: 'lugar', nombre, detalle: '', lat, lon, p: p - 1.5 + resta }); }
+    for (const z of zonas) { const p = puntua(ks, claves(z.nombre)); if (p !== null) mete({ tipo: 'zona', nombre: z.nombre, detalle: z.detalle, lat: z.lat, lon: z.lon, p: p - 3 - justo(z.nombre) }); }
+    for (const [nombre, lat, lon, resta = 0] of lugares) { const p = puntuaLugar(ks, nombre); if (p !== null) mete({ tipo: 'lugar', nombre, detalle: '', lat, lon, p: p - 1.5 + resta - (resta ? 0 : justo(nombre)) }); }
     const todas = Object.values(redes).filter((r) => !cuales || cuales.includes(r.region));
     // «Calle y calle»: se prueba cada corte posible, porque hay calles con «y» en el nombre.
     const palabras = claves(texto.replace(/[&/]|\besq(uina)?\b\.?/gi, ' y '));

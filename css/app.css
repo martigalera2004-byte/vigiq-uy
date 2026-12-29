@@ -286,6 +286,7 @@ a.fila{color:inherit;text-decoration:none}
 .ficho[data-n="0"],.ficho[data-n=sd]{color:var(--tinta)}.ficho[data-n=sd]{background:none;box-shadow:inset 0 0 0 2px var(--linea)}
 .ficho[data-n=yo]{background:var(--cielo)}
 .fila b{display:block;font-size:18px;font-weight:600;line-height:1.2}
+.fila .menor b{display:inline;font-size:inherit;line-height:inherit}
 .fila span span{display:block}.aviso-corto{font-size:15px;font-weight:600}
 
 /* Ayuda */
