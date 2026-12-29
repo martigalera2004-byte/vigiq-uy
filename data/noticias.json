@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-28T13:10-03:00",
+ "revisado": "2026-12-28T21:38-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -36,6 +36,44 @@
    "titular": "La última foto de Facundo Goncalvez y cómo fue secuencia del asesinato en Punta del Este",
    "medio": "Montevideo Portal",
    "url": "https://www.montevideo.com.uy/Noticias/La-ultima-foto-de-Facundo-Goncalvez-y-como-fue-secuencia-del-asesinato-en-Punta-del-Este-uc986953",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Punta del Este"
+   ]
+  },
+  {
+   "titular": "Un hombre de 47 años fue asesinado a balazos en el barrio Colón",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/nacionales/un-hombre-47-anos-fue-asesinado-balazos-el-barrio-colon-n5409141",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Colón Centro y Noroeste",
+    "Colón Sureste, Abayubá"
+   ],
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/mataron-tiros-un-hombre-47-anos-la-zona-colon-n1027077",
+     "fecha": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "titular": "Homicidio en Conciliación: asesinaron de varios disparos a un hombre en la vía pública",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/Homicidio-en-Conciliacion-asesinaron-de-varios-disparos-a-un-hombre-en-la-via-publica-uc986976",
+   "tipo": "suceso",
+   "fecha": "2026-12-28",
+   "zonas": [
+    "Conciliación"
+   ]
+  },
+  {
+   "titular": "Artola respaldó a la Policía de Maldonado tras homicidio en Punta del Este: \"No debe opacar el excelente trabajo\"",
+   "medio": "FM Gente",
+   "url": "https://www.fmgente.com.uy/noticias/artola-respaldo-policia-maldonado-tras-85456.html",
    "tipo": "suceso",
    "fecha": "2026-12-28",
    "zonas": [
@@ -713,6 +751,13 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775593/misterioso-caso-bernat-albanil-lloret-acaba-secuestro-sospechosos.html": "2026-12-23",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775433/juzgan-abogada-llamo-prevaricador-juez-durante-guardia-palma.html": "2026-12-23",
   "https://www.montevideo.com.uy/auc.aspx?986953": "2026-12-28",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778271/intervencion-costa-soller-tras-caida-pescador-sobre-rocas.html": "2026-12-28"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778271/intervencion-costa-soller-tras-caida-pescador-sobre-rocas.html": "2026-12-28",
+  "https://www.telenoche.com.uy/nacionales/un-hombre-47-anos-fue-asesinado-balazos-el-barrio-colon-n5409141": "2026-12-28",
+  "https://www.subrayado.com.uy/mataron-tiros-un-hombre-47-anos-la-zona-colon-n1027077": "2026-12-28",
+  "https://www.elobservador.com.uy/nacional/homicidio-el-puerto-punta-del-este-se-entrego-uno-los-buscados-n6068525": "2026-12-28",
+  "https://www.montevideo.com.uy/auc.aspx?986956": "2026-12-28",
+  "https://www.montevideo.com.uy/auc.aspx?986976": "2026-12-28",
+  "https://www.fmgente.com.uy/noticias/artola-respaldo-policia-maldonado-tras-85456.html": "2026-12-28",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778295/menor-roba-ciclomotor-tiene-accidente-64mg-ser-interceptado.html": "2026-12-28"
  }
 }
