@@ -48,9 +48,7 @@ h2,h3,p{margin:0}
 .mandos{display:flex;gap:8px}
 .mandos button{height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;background:var(--papel);box-shadow:var(--sombra);font-weight:600}
 .mandos .i{width:21px;height:21px}
-#ver-sitios{padding:0 13px 0 11px}#ver-sitios[aria-pressed=true]:not(.lejos){background:var(--mar);color:#fff}
-#ver-sitios[aria-pressed=true] .i{fill:currentColor}
-#ver-sitios[aria-pressed=false]{color:var(--suave)}
+#ver-iconos{padding:0 13px 0 11px}#ver-iconos[aria-pressed=false]{background:var(--mar);color:#fff}
 .mandos .puesto{background:var(--tinta);color:var(--papel)}
 .techo.encima{z-index:20}
 .filtro{max-height:calc(100dvh - 140px);overflow-y:auto;width:min(340px,100%);padding:14px;border-radius:20px;background:var(--papel);box-shadow:var(--sombra)}
@@ -87,7 +85,7 @@ h2,h3,p{margin:0}
 .elige{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.elige button[aria-pressed=true]{background:var(--mar);color:#fff}
 .elige+.caja-texto{margin-top:8px}
 /* Qué hacer y modo viaje */
-.par.dos{grid-template-columns:1fr 1fr}.par.dos .gordo{padding-left:10px;padding-right:10px}.gordo.claro[aria-pressed=true]{color:var(--enlace)}
+.par.dos{display:grid;margin:12px 0 0;grid-template-columns:1fr 1fr}.par.dos .gordo{padding-left:10px;padding-right:10px}.gordo.claro[aria-pressed=true]{color:var(--enlace)}
 .pestanas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;padding:4px;border-radius:17px;background:var(--hundido)}
 .pestanas button{min-height:42px;border-radius:13px;font-weight:600;font-size:16px}.pestanas button[aria-pressed=true]{background:var(--papel);box-shadow:0 1px 4px #0003}
 .tira-elige button[aria-pressed=true],.dias button[aria-pressed=true]{background:var(--mar);color:#fff}
@@ -285,7 +283,8 @@ dialog p{margin:12px 0}
 .sitio.policia::before{width:26px;height:26px;border-radius:9px;background:var(--mar);border-color:#fff}.sitio.policia .i{color:#fff}
 :root[data-momento=noche] .sitio.policia .i{color:#fff}:root[data-momento=noche] .sitio.policia::before{border-color:#fff}
 .leyenda .sitio{position:relative;flex:none;width:28px;height:30px}
-.filtro .casilla{margin-top:8px;border-top:1px solid var(--linea);padding-top:8px;font-weight:600}
+.colores.iconos{grid-template-columns:repeat(2,minmax(0,1fr))}.colores.iconos button{justify-content:flex-start;padding:4px 10px;text-align:left;line-height:1.15}.colores.iconos .i{width:21px;height:21px;flex:none}.colores.iconos .gota .i{width:17px;height:17px}.colores.iconos button[aria-pressed=false]{color:var(--suave)}.colores.iconos button[aria-pressed=false]>*{opacity:.45}
+.filtro .par.dos{margin-top:10px}.filtro .par .gordo{min-height:46px;font-size:16px}
 .recorrido{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:none;box-shadow:none;overflow:hidden}
 .recorrido::backdrop{background:none}.recorrido.sin-foco::backdrop{background:#17122cb8}
 .recorrido .foco{position:absolute;border-radius:22px;box-shadow:0 0 0 3px #fff,0 0 0 200vmax #17122cb8;transition:left .3s,top .3s,width .3s,height .3s}

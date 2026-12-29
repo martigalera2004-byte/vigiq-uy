@@ -15,11 +15,13 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=bc9668dd5b">
+<link rel="stylesheet" href="css/app.css?v=c5b05c0cf3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.500L12 4.500l8 7M6 10v9.500h12V10M10 19.500v-5h4v5"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM4 20L20 4"/></symbol>
   <symbol id="i-viaje" viewBox="0 0 24 24"><path d="M4 8.500h16v11H4zM9 8.500v-3h6v3M4 13.500h16"/></symbol>
   <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM18.500 16v4M16.500 18h4"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
@@ -83,12 +85,12 @@
   </div>
   <div class="chips" id="chips" role="group" aria-label="Buscar cerca"></div>
   <div class="mandos">
-    <button type="button" id="ver-sitios" aria-pressed="true"><svg class="i"><use href="#i-sitios"/></svg><span>Sitios</span></button>
-    <button type="button" id="abrir-filtro" aria-label="Filtrar zonas por color" aria-expanded="false" aria-controls="filtro"><svg class="i"><use href="#i-filtro"/></svg></button>
+    <button type="button" id="ver-iconos" aria-pressed="true"><svg class="i"><use href="#i-ojo"/></svg><span>Iconos</span></button>
+    <button type="button" id="abrir-filtro" aria-label="Elegir iconos y colores" aria-expanded="false" aria-controls="filtro"><svg class="i"><use href="#i-filtro"/></svg></button>
     <button type="button" id="momento"><svg class="i"><use href="#i-sol"/></svg><span></span></button>
     <button type="button" id="abrir-ayuda" aria-label="Cómo leer el mapa"><svg class="i"><use href="#i-info"/></svg></button>
   </div>
-  <div class="filtro" id="filtro" role="group" aria-label="Filtrar zonas por color" hidden></div>
+  <div class="filtro" id="filtro" role="group" aria-label="Elegir iconos y colores" hidden></div>
   <button type="button" class="solo" id="solo" hidden></button>
   <button type="button" class="solo" id="sinred" hidden><svg class="i"><use href="#i-sinred"/></svg>Sin conexión</button>
   <button type="button" class="solo" id="nueva" hidden><svg class="i"><use href="#i-bajar"/></svg>Hay una versión nueva. Actualizar</button>
@@ -172,7 +174,7 @@
   <p><b>Qué hacer.</b> Te propone sitios cerca, según la hora, lo que se tarda y los avisos de la zona. Puedes guardar sitios, marcar a los que ya has ido y encender el modo viaje: Claude te hace un itinerario por días. Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú. Se guarda solo en este móvil.</p>
   <p><b>Mi estancia.</b> Toca el botón de la casa para guardar tu casa o tu hotel, y luego para volver con un toque. De noche te propone primero Uber o taxi. Puedes ocultarla en el mapa para hacer capturas. Solo se guarda en este móvil.</p>
   <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. La pantalla se oscurece poco a poco desde el atardecer hasta que es de noche del todo, y se aclara desde el alba hasta que sale el sol. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
-  <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. La estrella muestra u oculta los sitios. Las tres rayas de al lado filtran las zonas por color y los avisos por tipo. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
+  <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. El botón «Iconos» los quita todos de un toque, y con otro vuelven. En las tres rayas de al lado eliges qué iconos quieres ver y qué colores de zona. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
   <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos; los de borde a rayas están dibujados a mano. En Mallorca solo tienen color los barrios de los que hablan las fuentes: el resto es «sin datos».</p>
   <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
   <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían. En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras, no dónde estás. Si activas los avisos, las zonas elegidas y la dirección de avisos de tu móvil se guardan en un servicio privado en Netlify, sin tu nombre ni tu ubicación, y el aviso llega a través de Apple o Google. Al apagarlos se borran.</p>
@@ -194,10 +196,10 @@
 <script src="js/rutas.js?v=236425a272"></script>
 <script src="js/transporte.js?v=13741abfd7"></script>
 <script src="js/viajes.js?v=9ae6507e67"></script>
-<script src="js/recorrido.js?v=cc3132438e"></script>
+<script src="js/recorrido.js?v=72b39c54c4"></script>
 <script src="js/plan.js?v=e9cc212991"></script>
-<script src="js/estancia.js?v=39e6323d16"></script>
+<script src="js/estancia.js?v=41a5aa1d80"></script>
 <script src="js/chat.js?v=e25f030cdb"></script>
-<script src="js/app.js?v=bf44e6b142"></script>
+<script src="js/app.js?v=136c41d54b"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ window.Recorrido = (() => {
     { en: 'mapa', t: 'Los dibujos se pueden tocar', h: `<ul class="leyenda dos">${gota('disparos', 'Disparos o muertes')}${gota('robo', 'Robos')}${gota('queja', 'Quejas de vecinos')}<li><span class="sitio policia">${ic('policia')}</span><span>Comisaría</span></li></ul><p>Al acercar el mapa salen las comisarías y los sitios para visitar. En las alertas verás la fecha y el enlace a la noticia.</p>` },
     { en: '.busca', t: 'Busca a dónde vas', h: '<p>Te digo cómo es la zona y te dibujo un camino que rodea las zonas malas cuando se puede.</p>' },
     { en: 'ubicar', t: 'Mira dónde estás', h: '<p>Toca la flecha y da permiso. Con la app abierta, te sale en pantalla si tienes cerca una zona naranja o roja.</p>' },
-    { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('sitios', 'Mostrar u ocultar los sitios')}${mando('filtro', 'Elegir colores y tipos de aviso')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
+    { en: '.mandos', t: 'Cambia lo que ves', h: `<ul class="leyenda">${mando('ojo', 'Quitar o poner todos los iconos')}${mando('filtro', 'Elegir qué iconos y colores ves')}${mando('sol', 'Día o noche: de noche hay más avisos')}${mando('info', 'Ayuda, y volver a ver esto')}</ul>` },
     { en: 'abrir-menu', t: 'Lo demás está en el menú', h: '<p>La comisaría más cercana, qué hacer si te roban, transporte, taxis, avisos en el móvil y cómo usarla sin conexión.</p>' },
     { en: '.sos', t: () => `En peligro, llama al ${document.querySelector('.sos').textContent}`, h: '<p>Este botón llama a emergencias. Vigía ayuda a decidir, pero no lo sabe todo: fíate también de lo que ves.</p>' },
   ];

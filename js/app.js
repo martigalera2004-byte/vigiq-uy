@@ -25,8 +25,19 @@
   // Colores que se quieren ver (vacío = todos). No se guarda, para no abrir la app un día con las rojas ocultas.
   const soloColores = new Set();
   const seVe = (z) => !soloColores.size || soloColores.has(clase(z));
-  let verSitios = true, verPolicia = true, pintado = '';
-  try { verSitios = localStorage.getItem('sitios') !== 'no'; verPolicia = localStorage.getItem('policia') !== 'no'; } catch { /* navegación privada */ }
+  let pintado = '';
+  // Iconos del mapa: clave → [nombre, dibujo]. Se guardan los que se han quitado; «antes» es lo que había al quitarlos todos, para volver a ponerlos.
+  const ICONOS = { disparos: ['Disparos o muertes', 'a-disparos'], robo: ['Robos', 'a-robo'], queja: ['Quejas de vecinos', 'a-queja'], otro: ['Otros sucesos', 'a-otro'],
+    playa: ['Playas', 'playa'], museo: ['Museos', 'museo'], naturaleza: ['Naturaleza', 'naturaleza'], historia: ['Historia', 'historia'], faro: ['Faros', 'faro'], paseo: ['Paseos', 'paseo'],
+    policia: ['Comisarías', 'policia'], paradas: ['Bus, tren y metro', 'bus'], guardados: ['Mis guardados', 'sitios'], casa: ['Mi estancia', 'casa'], fondo: ['Tiendas y otros', 'carro'] };
+  const lasClaves = (l) => (Array.isArray(l) ? l.filter((k) => Object.hasOwn(ICONOS, k)) : []);
+  let ocultos = new Set(), antes = [];
+  try {
+    const g = JSON.parse(localStorage.getItem('iconos'));
+    if (g) { ocultos = new Set(lasClaves(g.no)); antes = lasClaves(g.antes); }
+    else { if (localStorage.getItem('sitios') === 'no') ['playa', 'museo', 'naturaleza', 'historia', 'faro', 'paseo'].forEach((k) => ocultos.add(k)); if (localStorage.getItem('policia') === 'no') ocultos.add('policia'); }
+  } catch { /* navegación privada */ }
+  const todosOcultos = () => ocultos.size === Object.keys(ICONOS).length;
   const dibujo = L.layerGroup();
 
   // ---------- utilidades ----------
@@ -106,6 +117,11 @@
     try { fondo?.capa?.remove(); } catch (e) { console.warn(e); }
     fondo = { clasico: true, capa: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM }).addTo(mapa) };
   }
+  // Los dibujitos de tiendas y demás que trae el mapa de fondo.
+  function iconosFondo() {
+    const g = fondo?.capa?.getMaplibreMap?.();
+    try { for (const l of g?.getStyle()?.layers || []) if (/^poi/.test(l.id)) g.setLayoutProperty(l.id, 'visibility', ocultos.has('fondo') ? 'none' : 'visible'); } catch (e) { console.warn(e); } // a medio cargar: se repite al acabar
+  }
   function ponerFondo(m) {
     if (fondo?.clasico || fondo?.m === m) return;
     if (fondo) {
@@ -120,7 +136,7 @@
       este.capa = c;
       let listo = false;
       g.on('style.load', () => {
-        listo = true;
+        listo = true; iconosFondo();
         if (fondo?.m !== 'dia') return;
         // Mar azul claro y calles blancas: el amarillo y el naranja se reservan para las zonas.
         for (const l of g.getStyle().layers) {
@@ -166,7 +182,6 @@
   const dias = (iso) => Math.floor((Date.now() - Date.parse(iso + 'T12:00:00-03:00')) / 864e5);
   // Qué pasó, según las palabras del titular (o del motivo, en los avisos hechos a mano). Si no está claro, «Otro suceso».
   const CLASES = [['disparos', 'Disparos o muertes'], ['robo', 'Robos'], ['queja', 'Quejas de vecinos'], ['otro', 'Otros sucesos']];
-  const soloClases = new Set(); // vacío = todas
   function claseAviso(a) {
     if (a.que) return a;
     const t = (a.titular || a.motivo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -184,7 +199,7 @@
     for (const a of avisos) {
       a.vigente = dias(a.fecha) <= CADUCA[a.tipo];
       const { k, que } = claseAviso(a);
-      if (!a.vigente || (soloClases.size && !soloClases.has(k))) continue;
+      if (!a.vigente || ocultos.has(k)) continue;
       L.marker([a.lat, a.lon], { icon: L.divIcon({ className: 'aviso', iconSize: [44, 44], html: pinAviso(k) }), title: `${que}: ${a.lugar}`, alt: `${que}: ${a.lugar}`, zIndexOffset: k === 'disparos' ? 200 : 0 })
         .addTo(marcas).on('click', () => { if (guia) return; panel = null; elegido = { aviso: a }; siguiendo = false; abrirHoja(); pintar(); });
     }
@@ -513,7 +528,7 @@
   function dibujar() {
     dibujo.clearLayers();
     if (elegido?.parada && enParada?.p === elegido.parada) for (const x of salidasDe(enParada.p, enParada.l).slice(0, 12)) if (x.vivo?.gps) marcaVehiculo(x.vivo.gps, x.linea).addTo(dibujo);
-    if (elegido && !elegido.aviso) pin(elegido.lat, elegido.lon, 'meta').addTo(dibujo);
+    if (elegido && (!elegido.aviso || ocultos.has(elegido.aviso.k))) pin(elegido.lat, elegido.lon, 'meta').addTo(dibujo);
     if (!destino || panel) return;
     pin(destino.lat, destino.lon, 'meta').addTo(dibujo);
     if (viaje && origen) pin(origen.lat, origen.lon, 'meta salida').addTo(dibujo);
@@ -907,7 +922,7 @@
   mapa.createPane('paradas').style.zIndex = 580;
   function colocarParadas() {
     capaParadas.clearLayers();
-    if (!Viajes.datos || !enMallorca() || guia || panel === 'locales' || elegido?.local || mapa.getZoom() < 15.5) return;
+    if (ocultos.has('paradas') || !Viajes.datos || !enMallorca() || guia || panel === 'locales' || elegido?.local || mapa.getZoom() < 15.5) return;
     const b = mapa.getBounds().pad(0.1);
     for (const p of Viajes.datos.paradas) {
       if (!p.rutas.length || !b.contains([p.lat, p.lon])) continue;
@@ -1051,7 +1066,7 @@
   const capaEstancias = L.layerGroup().addTo(mapa);
   let casasPintadas = '';
   function colocarEstancias() {
-    const p = panel === 'nueva' && nueva?.punto, l = p ? [{ ...p, borrador: true }] : Estancia.oculta ? [] : Estancia.lista.filter((e) => !(destino?.casa && destino.lat === e.lat && destino.lon === e.lon));
+    const p = panel === 'nueva' && nueva?.punto, l = p ? [{ ...p, borrador: true }] : Estancia.oculta || ocultos.has('casa') ? [] : Estancia.lista.filter((e) => !(destino?.casa && destino.lat === e.lat && destino.lon === e.lon));
     const ahora = JSON.stringify(l);
     if (ahora === casasPintadas) return;
     casasPintadas = ahora; capaEstancias.clearLayers();
@@ -1204,7 +1219,7 @@
   let planPintado = '';
   const diaVisto = () => (hacer.vista === 'viaje' && !hacer.edita && (panel === 'hacer' || panel === 'parada-viaje') && Plan.viaje?.dias[hacer.dia]) || null;
   function colocarPlan() {
-    const d = !guia && diaVisto(), l = d ? d.p.map((x, i) => ({ ...x, i })).filter((x) => x.lat !== undefined) : guia || Estancia.oculta || !verSitios || mapa.getZoom() < DE_CERCA ? [] : Plan.guardados.filter((x) => x.lat !== undefined);
+    const d = !guia && diaVisto(), l = d ? d.p.map((x, i) => ({ ...x, i })).filter((x) => x.lat !== undefined) : guia || Estancia.oculta || ocultos.has('guardados') || mapa.getZoom() < DE_CERCA ? [] : Plan.guardados.filter((x) => x.lat !== undefined);
     const ahora = JSON.stringify([!!d, l.map((x) => [x.n, x.lat, x.lon, x.i])]);
     if (ahora === planPintado) return;
     planPintado = ahora; capaPlan.clearLayers();
@@ -1335,21 +1350,21 @@
   }
   function vistaConfigurar() {
     const v = Plan.viaje, hoy = hoyEn(tierra);
-    const e = (hacer.edita ||= v ? { donde: [...v.donde], desde: v.desde, hasta: v.hasta, gustos: [...v.gustos], ritmo: v.ritmo } : { donde: [tierra === 'mallorca' ? 'mallorca' : 'montevideo'], desde: '', hasta: '', gustos: [], ritmo: 'normal' });
+    const e = (hacer.edita ||= v ? { donde: [...v.donde], desde: v.desde, hasta: v.hasta, gustos: [...v.gustos], ritmo: v.ritmo } : { donde: tierra === 'mallorca' ? ['mallorca'] : ['montevideo', 'costa'], desde: '', hasta: '', gustos: [], ritmo: 'normal' });
     const quita = (l, k) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]);
     const dia = (k, t, min) => el('label', {}, el('span', { class: 'menor' }, t), el('input', { type: 'date', value: e[k], min, id: 'viaje-' + k, onchange: (x) => { e[k] = x.target.value; if (k === 'desde' && e.hasta && e.hasta < e.desde) e.hasta = ''; pintar(); } }));
-    const falta = () => (!e.donde.length ? 'Falta decir a dónde vas.' : !e.desde || !e.hasta ? 'Faltan las fechas.' : e.hasta < e.desde ? 'La vuelta va antes que la llegada.' : cuantosDias(e) > 21 ? 'Puedo planear hasta 21 días de una vez.' : '');
+    const falta = () => (!e.desde || !e.hasta ? 'Faltan las fechas.' : e.hasta < e.desde ? 'La vuelta va antes que la llegada.' : cuantosDias(e) > 21 ? 'Puedo planear hasta 21 días de una vez.' : '');
     const poner = (dias) => { const n = Plan.ponerViaje({ on: true, ...e, dias }); hacer.edita = null; hacer.dia = 0; if (!n) mensaje = 'Este navegador no deja guardar datos (¿navegación privada?). Se perderá al cerrar la app.'; };
     const siVale = (f) => () => { const t = falta(); if (t) { mensaje = t; cont.scrollTop = 0; return pintar(); } mensaje = ''; f(); };
     const vacios = () => Array.from({ length: cuantosDias(e) }, () => ({ titulo: '', p: [] }));
     return [
-      el('div', { class: 'bloque' }, el('h3', {}, 'A dónde'), elige('A dónde', Object.fromEntries(Object.entries(DONDE).map(([k, x]) => [k, x[0]])), (k) => e.donde.includes(k), (k) => { e.donde = DONDE[k][1] === (e.donde[0] && DONDE[e.donde[0]][1]) && k !== 'mallorca' ? quita(e.donde, k) : [k]; })),
+      el('div', { class: 'bloque' }, el('h3', {}, 'A dónde'), elige('A dónde', { todo: 'Todo Uruguay', ...Object.fromEntries(Object.entries(DONDE).map(([k, x]) => [k, x[0]])) }, (k) => (e.donde.length > 1 ? 'todo' : e.donde[0]) === k, (k) => { e.donde = k === 'todo' ? ['montevideo', 'costa'] : [k]; }), e.donde.length > 1 && el('p', { class: 'menor' }, 'Montevideo y la costa de Maldonado y Rocha, que es de lo que tengo datos.')),
       el('div', { class: 'bloque' }, el('h3', {}, 'Fechas'), el('div', { class: 'fechas' }, dia('desde', 'Llego', hoy), dia('hasta', 'Me voy', e.desde || hoy))),
       el('div', { class: 'bloque' }, el('h3', {}, 'Qué te gusta'), elige('Qué te gusta', GUSTOS, (k) => e.gustos.includes(k), (k) => { e.gustos = quita(e.gustos, k); })),
       el('div', { class: 'bloque' }, el('h3', {}, 'Ritmo'), elige('Ritmo', RITMOS, (k) => e.ritmo === k, (k) => { e.ritmo = k; })),
       candado(),
       nota('A Claude (por Netlify y Anthropic) le llegan cuántos días son, en qué día de la semana caen, la época del año, tus gustos y una lista de sitios públicos. Ni las fechas, ni dónde duermes, ni lo que has guardado.'),
-      el('div', { class: 'par fija' }, boton(v?.dias.some((d) => d.p.length) ? 'Hacer otro itinerario' : 'Hacer mi itinerario', siVale(() => { const antes = Plan.viaje; poner(vacios()); hacer.antes = antes?.dias.some((d) => d.p.length) ? antes : null; generar(); }), 'gordo', 'chispa'),
+      el('div', { class: 'par' }, boton(v?.dias.some((d) => d.p.length) ? 'Hacer otro itinerario' : 'Hacer mi itinerario', siVale(() => { const antes = Plan.viaje; poner(vacios()); hacer.antes = antes?.dias.some((d) => d.p.length) ? antes : null; generar(); }), 'gordo', 'chispa'),
         !v && boton('Lo planeo yo', siVale(() => { poner(vacios()); pintar(); }), 'enlace'),
         v && boton('Dejarlo como estaba', () => { hacer.edita = null; mensaje = ''; pintar(); }, 'enlace')),
     ];
@@ -2216,12 +2231,11 @@
   // Solo se dibujan los que caben sin pisarse; los más conocidos van primero en la lista.
   function colocarSitios() {
     capaSitios.clearLayers();
-    $('ver-sitios').classList.toggle('lejos', mapa.getZoom() < DE_CERCA);
     if (guia || mapa.getZoom() < DE_CERCA) return; // de lejos, solo zonas y avisos
-    const zoom = mapa.getZoom(), puestos = [...vigentes(), destino].filter(Boolean).map((a) => mapa.project([a.lat, a.lon], zoom));
+    const zoom = mapa.getZoom(), puestos = [...vigentes().filter((a) => !ocultos.has(a.k)), destino].filter(Boolean).map((a) => mapa.project([a.lat, a.lon], zoom));
     const comisariasYa = () => {
       // Las comisarías sin dirección conocida no se dibujan: el punto sería inventado. De cerca salen todas, aunque se pisen con algo.
-      if (verPolicia && comisarias) for (const c of comisarias.lista) {
+      if (!ocultos.has('policia') && comisarias) for (const c of comisarias.lista) {
         const p = mapa.project([c.lat, c.lon], zoom);
         if (c.sin || (zoom < 14 && puestos.some((q) => Math.abs(q.x - p.x) < 30 && Math.abs(q.y - p.y) < 30))) continue;
         puestos.push(p);
@@ -2231,10 +2245,9 @@
       }
     };
     const sitiosYa = () => {
-      if (!verSitios) return;
       for (const s of sitios) {
         const p = mapa.project([s.lat, s.lon], zoom);
-        if (soloColores.size && !(s.zona && soloColores.has(clase(s.zona)))) continue;
+        if (ocultos.has(s.t) || (soloColores.size && !(s.zona && soloColores.has(clase(s.zona))))) continue;
         if (puestos.some((q) => Math.abs(q.x - p.x) < 38 && Math.abs(q.y - p.y) < 38)) continue;
         puestos.push(p);
         s.marca ||= L.marker([s.lat, s.lon], { pane: 'sitios', title: s.n, alt: `${TIPOS[s.t]}: ${s.n}`, icon: L.divIcon({ className: 'sitio', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${s.t}"/></svg>` }) })
@@ -2245,41 +2258,43 @@
     comisariasYa(); sitiosYa();
   }
   mapa.on('zoomend', colocarSitios);
-  function botonSitios() { $('ver-sitios').setAttribute('aria-pressed', String(verSitios)); $('ver-sitios').setAttribute('aria-label', verSitios ? 'Ocultar sitios para visitar' : 'Mostrar sitios para visitar'); }
-  $('ver-sitios').onclick = () => {
-    verSitios = !verSitios;
-    try { localStorage.setItem('sitios', verSitios ? 'si' : 'no'); } catch { /* navegación privada */ }
-    if (!verSitios && elegido?.sitio) { elegido = null; pintar(); }
-    else if (mapa.getZoom() < DE_CERCA) { mensaje = verSitios ? 'Acerca el mapa para ver los sitios.' : ''; pintar(); }
-    botonSitios(); colocarSitios();
-  };
-  botonSitios();
+  // El botón «Iconos» los quita todos de un toque; otro toque devuelve los que había.
+  function cambiarIconos(nuevos) {
+    ocultos = new Set(nuevos);
+    try { localStorage.setItem('iconos', JSON.stringify({ no: [...ocultos], antes })); } catch { /* navegación privada */ }
+    iconosFondo(); pintarAvisos(); colocarSitios(); colocarParadas(); colocarEstancias(); colocarPlan(); pintarFiltro();
+  }
+  function quitarIconos() { if (!todosOcultos()) antes = [...ocultos]; cambiarIconos(Object.keys(ICONOS)); }
+  $('ver-iconos').onclick = () => { if (todosOcultos()) cambiarIconos(antes.length < Object.keys(ICONOS).length ? antes : []); else quitarIconos(); };
   function cerrarFiltro() { $('filtro').hidden = true; $('filtro').parentNode.classList.remove('encima'); $('abrir-filtro').setAttribute('aria-expanded', 'false'); pintarFiltro(); }
   function pintarFiltro() {
-    const n = soloColores.size, m = soloClases.size, abierto = !$('filtro').hidden;
+    const n = soloColores.size, abierto = !$('filtro').hidden, foco = document.activeElement?.dataset?.icono, b = $('ver-iconos'), nada = todosOcultos();
+    b.setAttribute('aria-pressed', String(!nada)); b.setAttribute('aria-label', nada ? 'Volver a poner los iconos del mapa' : 'Quitar todos los iconos del mapa');
+    b.querySelector('use').setAttribute('href', nada ? '#i-ojo-no' : '#i-ojo');
     $('filtro').replaceChildren(
-      el('b', {}, 'Ver solo las zonas'),
+      el('b', {}, 'Iconos del mapa'),
+      el('p', { class: 'menor' }, 'Toca los que quieras ver.'),
+      el('div', { class: 'par dos' }, boton('Quitar todos', quitarIconos, 'gordo claro'), boton('Poner todos', () => cambiarIconos([]), 'gordo claro')),
+      el('div', { class: 'colores iconos' }, Object.entries(ICONOS).filter(([k]) => k !== 'paradas' || enMallorca()).map(([k, [t, ic]]) => {
+        const x = el('button', { type: 'button', 'aria-pressed': String(!ocultos.has(k)), onclick: () => { const s = new Set(ocultos); s.delete(k) || s.add(k); cambiarIconos(s); } }, ic.startsWith('a-') ? dibujoAviso(k) : icono(ic), t);
+        x.dataset.icono = k;
+        return x;
+      })),
+      el('p', { class: 'menor' }, 'Los sitios, las comisarías y las paradas salen al acercar el mapa. Aunque quites los avisos, los caminos los siguen contando.'),
+      el('b', { class: 'otro-filtro' }, 'Ver solo las zonas'),
       el('div', { class: 'colores' }, COLORES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), t)),
         el('button', { type: 'button', 'aria-pressed': String(!n), onclick: () => { soloColores.clear(); filtrar(); } }, 'Todas')),
-      el('p', { class: 'menor' }, 'También filtra los sitios.'),
-      el('b', { class: 'otro-filtro' }, 'Ver solo los avisos'),
-      el('div', { class: 'colores avisos' }, CLASES.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(soloClases.has(k)), onclick: () => { soloClases.has(k) ? soloClases.delete(k) : soloClases.add(k); filtrar(); } }, dibujoAviso(k), t))),
-      m > 0 && boton('Ver todos los avisos', () => { soloClases.clear(); filtrar(); }, 'enlace') || '',
-      el('p', { class: 'menor' }, 'Los caminos siguen contando todo.'),
-      el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: verPolicia, onchange: (e) => {
-        verPolicia = e.target.checked;
-        try { localStorage.setItem('policia', verPolicia ? 'si' : 'no'); } catch { /* navegación privada */ }
-        if (!verPolicia && elegido?.puesto) { elegido = null; pintar(); }
-        colocarSitios();
-      } }), 'Mostrar las comisarías al acercar el mapa'));
-    $('abrir-filtro').classList.toggle('puesto', n + m > 0);
-    $('solo').hidden = !(n + m) || abierto;
-    $('solo').replaceChildren(el('span', {}, 'Solo ' + lista([...COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]), ...CLASES.filter(([k]) => soloClases.has(k)).map((x) => x[1].toLowerCase())])), icono('cerrar'));
+      el('p', { class: 'menor' }, 'También filtra los sitios.'));
+    if (foco) $('filtro').querySelector(`[data-icono="${foco}"]`)?.focus({ preventScroll: true });
+    $('abrir-filtro').classList.toggle('puesto', n > 0 || (ocultos.size > 0 && !nada));
+    $('solo').hidden = !n || abierto;
+    $('solo').replaceChildren(el('span', {}, 'Solo ' + lista(COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]))), icono('cerrar'));
     $('solo').setAttribute('aria-label', 'Quitar el filtro y verlo todo');
   }
-  function filtrar() { capa?.setStyle(estilo); pintarAvisos(); colocarSitios(); pintarFiltro(); }
+  function filtrar() { capa?.setStyle(estilo); colocarSitios(); pintarFiltro(); }
   $('abrir-filtro').onclick = () => { const f = $('filtro'); f.hidden = !f.hidden; f.parentNode.classList.toggle('encima', !f.hidden); $('abrir-filtro').setAttribute('aria-expanded', String(!f.hidden)); pintarFiltro(); };
-  $('solo').onclick = () => { soloColores.clear(); soloClases.clear(); filtrar(); };
+  $('solo').onclick = () => { soloColores.clear(); filtrar(); };
+  pintarFiltro();
   mapa.on('click dragstart', () => { if (!$('filtro').hidden) cerrarFiltro(); });
 
   // ---------- lector de pantalla: solo se anuncian los cambios de zona ----------
