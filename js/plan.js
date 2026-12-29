@@ -8,7 +8,7 @@ const Plan = (() => {
   const parada = (x) => { const s = sitio(x); return s && { ...s, h: es(/^([01]\d|2[0-3]):[0-5]\d$/, x.h) || '12:00', por: texto(x.por, 220), z: texto(x.z, 60), ...(x.idea ? { idea: true } : {}), ...(x.mio ? { mio: true } : {}) }; };
   // Un punto del viaje: un sitio donde se duerme («noches») o solo se pasa el día (0 noches), y entonces «o» dice qué día.
   // Cada punto tiene sus días, el de llegada y el de salida incluidos; van todos seguidos en «dias», por orden de punto. Dos puntos pueden caer el mismo día del calendario.
-  const MAX_DIAS = 31, MAX_PUNTOS = 20, MAX_VIAJES = 8, unDia = (d) => ({ titulo: texto(d?.titulo, 60), p: lista(d?.p, 12, parada) }), vacio = () => ({ titulo: '', p: [] });
+  const MAX_DIAS = 31, MAX_PUNTOS = 20, MAX_VIAJES = 30, unDia = (d) => ({ titulo: texto(d?.titulo, 60), p: lista(d?.p, 12, parada) }), vacio = () => ({ titulo: '', p: [] });
   const entero = (x, max, si) => Math.max(0, Math.min(max, Math.round(num(x) ?? si)));
   const punto = (x) => { const s = sitio(x); return s && s.lat !== undefined ? { ...s, noches: entero(x.noches, MAX_DIAS - 1, 0), o: entero(x.o, MAX_DIAS - 1, 0), ...(x.noches === undefined ? { d: entero(x.d, MAX_DIAS, 1) } : {}) } : null; };
   const ANTES = { montevideo: ['Montevideo', -34.9059, -56.1913], costa: ['Punta del Este', -34.9632, -54.944], mallorca: ['Palma', 39.5696, 2.6501] };
@@ -48,7 +48,7 @@ const Plan = (() => {
     for (let q = 0; q < puntos.length; q++) { const p = colocar(puntos)[q]; if (p.desde + p.noches >= MAX_DIAS) puntos[q] = { ...puntos[q], noches: Math.max(0, MAX_DIAS - 1 - p.desde) }; }
     puntos = colocar(puntos).map(({ desde, base, ...x }) => x);
     dias = puntos.flatMap((x, q) => Array.from({ length: x.noches + 1 }, (_, j) => suyos[q][j] || vacio()));
-    return { ...(es(/^[a-z0-9]{4,12}$/, v.id) ? { id: v.id } : {}), on: v.on !== false, desde: es(DIA, v.desde), puntos, gustos: lista(v.gustos, 9, (x) => es(/^[a-z]{3,12}$/, x)), ritmo: ['tranquilo', 'normal', 'tope'].includes(v.ritmo) ? v.ritmo : 'normal', dias };
+    return { ...(es(/^[a-z0-9]{4,12}$/, v.id) ? { id: v.id } : {}), desde: es(DIA, v.desde), puntos, gustos: lista(v.gustos, 9, (x) => es(/^[a-z]{3,12}$/, x)), ritmo: ['tranquilo', 'normal', 'tope'].includes(v.ritmo) ? v.ritmo : 'normal', dias };
   }
   // Cada punto con lo suyo, para poder moverlo, alargarlo o quitarlo sin perder lo apuntado en los demás. «desde»: día del calendario; «i0»: su primer hueco en «dias»; «d»: cuántos días toca.
   const porPuntos = (v) => { let i = 0; return colocar(v.puntos).map((x) => ({ ...x, d: x.noches + 1, i0: i, dias: v.dias.slice(i, (i += x.noches + 1)) })); };
@@ -148,13 +148,23 @@ const Plan = (() => {
       return v.puntos.length ? v : null;
     } catch { return null; }
   }
-  const limpio = (x) => ({ guardados: lista(x?.guardados, MAX, sitio), idos: lista(x?.idos, MAX, sitio), viaje: viaje(x?.viaje), viajes: lista(x?.viajes, MAX_VIAJES, (y) => { const v = viaje(y); return v?.id && v.puntos.length ? v : null; }) });
-  let d = limpio(null);
-  try { d = limpio(JSON.parse(localStorage.getItem('plan'))); } catch { /* navegación privada */ }
+  const limpio = (x) => ({ guardados: lista(x?.guardados, MAX, sitio), idos: lista(x?.idos, MAX, sitio), viaje: viaje(x?.viaje), viajes: lista(x?.viajes, 2 * MAX_VIAJES, (y) => { const v = viaje(y); return v?.id && v.puntos.length ? v : null; }) });
   const normal = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   // El mismo sitio: igual nombre y, si se sabe dónde están los dos, a menos de unos 300 m.
   const mismo = (a, b) => normal(a.n) === normal(b.n) && (a.lat === undefined || b.lat === undefined || (Math.abs(a.lat - b.lat) < 0.003 && Math.abs(a.lon - b.lon) < 0.004));
   const igual = (a, b) => JSON.stringify([a.desde, a.puntos, a.dias]) === JSON.stringify([b.desde, b.puntos, b.dias]);
+  // Todos los viajes están en una sola lista, «viajes»; «viaje» es el que se ve, que es uno de ellos.
+  const nuevoId = (l) => { let n = Date.now(); while (l.some((x) => x.id === n.toString(36))) n++; return n.toString(36); };
+  // Antes había que guardarlos a mano. El que estaba a la vista entra en la lista; si se había cambiado después de guardarlo, los dos se quedan.
+  function enLista(g) {
+    const v = g.viaje, y = v?.puntos.length && g.viajes.find((x) => x.id === v.id);
+    if (!v?.puntos.length || (y && igual(v, y))) return g;
+    const id = y || !v.id ? nuevoId(g.viajes) : v.id;
+    return { ...g, viaje: { ...v, id }, viajes: [{ ...v, id }, ...g.viajes] };
+  }
+  const leido = (x) => enLista(limpio(x));
+  let d = limpio(null);
+  try { d = leido(JSON.parse(localStorage.getItem('plan'))); } catch { /* navegación privada */ }
   const guardar = () => { try { localStorage.setItem('plan', JSON.stringify(d)); return true; } catch { return false; } };
   const esta = (k, x) => d[k].some((y) => mismo(x, y));
   return {
@@ -171,38 +181,37 @@ const Plan = (() => {
       guardar();
       return !habia;
     },
-    ponerViaje(v) { d.viaje = v && viaje(v); return guardar(); },
-    // Itinerarios guardados aparte: copias del viaje, para tener varios.
-    get alDia() { const v = d.viaje, y = v?.id && d.viajes.find((x) => x.id === v.id); return !!y && igual(y, v); },
-    // Devuelve si se ha podido guardar. Si ya se había guardado, pone al día su copia.
-    guardarItinerario() {
-      if (!d.viaje?.puntos.length) return false;
-      const id = d.viaje.id || Date.now().toString(36), i = d.viajes.findIndex((x) => x.id === id);
-      if (i < 0 && d.viajes.length >= MAX_VIAJES) return false;
-      d.viaje = { ...d.viaje, id };
-      if (i < 0) d.viajes.unshift(d.viaje); else d.viajes[i] = d.viaje;
+    // Pone el viaje que se ve y lo guarda en la lista. Si se le quitan todos los puntos, sale de ella.
+    ponerViaje(v) {
+      const w = v && viaje(v);
+      if (w?.puntos.length) {
+        w.id ||= nuevoId(d.viajes);
+        const i = d.viajes.findIndex((x) => x.id === w.id);
+        d.viajes = i < 0 ? [w, ...d.viajes] : d.viajes.map((x) => (x.id === w.id ? w : x));
+      } else if (w?.id) d.viajes = d.viajes.filter((x) => x.id !== w.id);
+      d.viaje = w;
       return guardar();
     },
     // El mismo viaje, aunque el identificador o los gustos sean otros.
     esIgual(a, b) { const f = (v) => JSON.stringify([v.desde, v.puntos.map((x) => [x.n, x.lat.toFixed(3), x.lon.toFixed(3), x.noches, x.o]), v.dias.map((y) => y.p.map((s) => [s.n, s.h]))]); return !!a && !!b && f(a) === f(b); },
+    get lleno() { return d.viajes.length >= MAX_VIAJES; },
     // Guarda uno que no es el que se está viendo. Devuelve su identificador, o null si no caben más.
-    sumarItinerario(v) {
+    sumarViaje(v) {
       const ya = d.viajes.find((x) => this.esIgual(x, v));
       if (ya) return ya.id;
-      const suyo = d.viaje?.puntos.length && !d.viajes.some((x) => x.id === d.viaje.id) ? 1 : 0; // queda sitio para el que está puesto
-      if (d.viajes.length + suyo >= MAX_VIAJES) return null;
-      const id = Date.now().toString(36); d.viajes = [...d.viajes, { ...v, on: true, id }]; guardar(); return id;
+      if (this.lleno) return null;
+      const id = nuevoId(d.viajes); d.viajes = [...d.viajes, { ...v, id }]; guardar(); return id;
     },
-    abrirItinerario(id) { const v = d.viajes.find((x) => x.id === id); if (v) d.viaje = { ...v, on: true }; return guardar(); },
-    quitarItinerario(id) { d.viajes = d.viajes.filter((x) => x.id !== id); return guardar(); },
+    abrirViaje(id) { const v = d.viajes.find((x) => x.id === id); if (v) d.viaje = v; return guardar(); },
+    quitarViaje(id) { d.viajes = d.viajes.filter((x) => x.id !== id); if (d.viaje?.id === id) d.viaje = null; return guardar(); },
     copia: () => d,
     // Junta lo que llega de otro móvil con lo que hay. El viaje de aquí no se pisa.
     juntar(x) {
-      const n = limpio(x);
+      const n = leido(x);
       let c = 0;
       for (const k of ['guardados', 'idos']) for (const s of n[k]) if (!esta(k, s) && d[k].length < MAX) { d[k].push(s); c++; }
-      if (n.viaje && !d.viaje) { d.viaje = n.viaje; c++; }
       for (const v of n.viajes) if (d.viajes.length < MAX_VIAJES && !d.viajes.some((y) => y.id === v.id)) { d.viajes.push(v); c++; }
+      if (n.viaje && !d.viaje?.puntos.length) d.viaje = d.viajes.find((y) => y.id === n.viaje.id) || null;
       if (c) guardar();
       return c;
     },

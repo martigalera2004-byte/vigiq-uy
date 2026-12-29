@@ -26,18 +26,17 @@
   const soloColores = new Set();
   const seVe = (z) => !soloColores.size || soloColores.has(clase(z));
   let pintado = '', elegidoAntes = null, panelAntes = null;
-  // Iconos del mapa: clave → [nombre, dibujo]. Se guardan los que se han quitado; «antes» es lo que había al quitarlos todos, para volver a ponerlos.
-  const ICONOS = { disparos: ['Disparos o muertes', 'a-disparos'], robo: ['Robos', 'a-robo'], queja: ['Quejas de vecinos', 'a-queja'], otro: ['Otros sucesos', 'a-otro'],
-    playa: ['Playas', 'playa'], museo: ['Museos', 'museo'], naturaleza: ['Naturaleza', 'naturaleza'], historia: ['Historia', 'historia'], faro: ['Faros', 'faro'], paseo: ['Paseos', 'paseo'],
-    policia: ['Comisarías', 'policia'], paradas: ['Bus, tren y metro', 'bus'], guardados: ['Mis guardados', 'sitios'], casa: ['Mi estancia', 'casa'], fondo: ['Tiendas y otros', 'carro'] };
-  const lasClaves = (l) => (Array.isArray(l) ? l.filter((k) => Object.hasOwn(ICONOS, k)) : []);
-  let ocultos = new Set(), antes = [];
+  // Lo que se quiere ver en el mapa: cuatro interruptores. Se guardan los apagados.
+  const CAPAS = { avisos: ['Avisos', 'Robos, disparos y quejas', 'robo'], sitios: ['Sitios', 'Qué ver, guardados y paradas', 'playa'], comercios: ['Comercios', 'Tiendas, bares y demás', 'carro'], comisarias: ['Comisarías', 'Dónde están', 'policia'] };
+  const sinVer = new Set();
   try {
-    const g = JSON.parse(localStorage.getItem('iconos'));
-    if (g) { ocultos = new Set(lasClaves(g.no)); antes = lasClaves(g.antes); }
-    else { if (localStorage.getItem('sitios') === 'no') ['playa', 'museo', 'naturaleza', 'historia', 'faro', 'paseo'].forEach((k) => ocultos.add(k)); if (localStorage.getItem('policia') === 'no') ocultos.add('policia'); }
+    // Antes se quitaban los iconos de uno en uno: un grupo queda apagado si se habían quitado todos los suyos.
+    const DE_ANTES = { avisos: ['disparos', 'robo', 'queja', 'otro'], sitios: ['playa', 'museo', 'naturaleza', 'historia', 'faro', 'paseo'], comercios: ['fondo'], comisarias: ['policia'] };
+    const g = JSON.parse(localStorage.getItem('iconos')), no = Array.isArray(g?.no) ? g.no : [...(localStorage.getItem('sitios') === 'no' ? DE_ANTES.sitios : []), ...(localStorage.getItem('policia') === 'no' ? ['policia'] : [])];
+    for (const k in CAPAS) if (no.includes(k) || DE_ANTES[k].every((x) => no.includes(x))) sinVer.add(k);
+    // La estancia que se había quitado del mapa sigue sin verse: ahora se cambia en «Mi estancia».
+    if (no.includes('casa')) { if (sinVer.size < 4) Estancia.ocultar(true); localStorage.setItem('iconos', JSON.stringify({ no: [...sinVer] })); }
   } catch { /* navegación privada */ }
-  const todosOcultos = () => ocultos.size === Object.keys(ICONOS).length;
   const dibujo = L.layerGroup();
 
   // ---------- utilidades ----------
@@ -107,7 +106,7 @@
   const vigentes = () => avisos.filter((a) => a.vigente);
 
   // ---------- mapa ----------
-  const mapa = L.map('mapa', { zoomControl: false, minZoom: 3, zoomSnap: 0.5, worldCopyJump: true }).fitBounds(Object.values(pais().vistas)[0]);
+  const mapa = L.map('mapa', { zoomControl: false, minZoom: 3, zoomSnap: 0.5, worldCopyJump: true }).fitBounds(pais().vista);
   mapa.attributionControl.setPrefix(false);
   const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
   let fondo = null;
@@ -120,7 +119,7 @@
   // Los dibujitos de tiendas y demás que trae el mapa de fondo.
   function iconosFondo() {
     const g = fondo?.capa?.getMaplibreMap?.();
-    try { for (const l of g?.getStyle()?.layers || []) if (/^poi/.test(l.id)) g.setLayoutProperty(l.id, 'visibility', ocultos.has('fondo') ? 'none' : 'visible'); } catch (e) { console.warn(e); } // a medio cargar: se repite al acabar
+    try { for (const l of g?.getStyle()?.layers || []) if (/^poi/.test(l.id)) g.setLayoutProperty(l.id, 'visibility', sinVer.has('comercios') ? 'none' : 'visible'); } catch (e) { console.warn(e); } // a medio cargar: se repite al acabar
   }
   function ponerFondo(m) {
     if (fondo?.clasico || fondo?.m === m) return;
@@ -212,23 +211,23 @@
   function acomodar() { acomoda ||= requestAnimationFrame(() => { acomoda = 0; acomodarYa(); }); }
   function candidatos(z) {
     const l = [], pon = (x) => l.push(x);
-    if (guia) for (const a of vigentes()) { if (!ocultos.has(a.k)) pon({ capa: 'avisos', x: a, r: 14, dibujo: a.k === 'disparos' ? 0 : 12 }); }
+    if (guia) for (const a of vigentes()) { if (!sinVer.has('avisos')) pon({ capa: 'avisos', x: a, r: 14, dibujo: a.k === 'disparos' ? 0 : 12 }); }
     else {
       const locs = panel === 'locales' || elegido?.local ? cercanos?.l : null;
       if (locs && !destino) for (const { x } of locs) pon({ capa: 'locales', x, r: 15, dibujo: 0, nombre: x.n });
-      for (const a of vigentes().filter((a) => !ocultos.has(a.k)).sort((a, b) => ORDEN[a.k] - ORDEN[b.k])) pon({ capa: 'avisos', x: a, r: 14, dibujo: a.k === 'disparos' ? 0 : 12 });
+      if (!sinVer.has('avisos')) for (const a of vigentes().sort((a, b) => ORDEN[a.k] - ORDEN[b.k])) pon({ capa: 'avisos', x: a, r: 14, dibujo: a.k === 'disparos' ? 0 : 12 });
       // Las comisarías sin dirección conocida no se dibujan: el punto sería inventado.
-      if (z >= 12.5 && !ocultos.has('policia') && comisarias) for (const c of comisarias.lista) if (!c.sin) pon({ capa: 'sitios', x: c, r: 13, dibujo: DE_CERCA });
-      if (z >= 12) sitios.forEach((s, i) => { if (!ocultos.has(s.t) && !(soloColores.size && !(s.zona && soloColores.has(clase(s.zona))))) pon({ capa: 'sitios', x: s, r: 15, dibujo: i < 30 ? 12.5 : DE_CERCA, nombre: s.n }); });
-      if (z >= 15 && !locs && !ocultos.has('paradas') && Viajes.datos && enMallorca()) { const b = mapa.getBounds().pad(0.3); for (const p of Viajes.datos.paradas) if (p.rutas.length && b.contains([p.lat, p.lon])) pon({ capa: 'paradas', x: p, r: 12, dibujo: 16 }); }
+      if (z >= 12.5 && !sinVer.has('comisarias') && comisarias) for (const c of comisarias.lista) if (!c.sin) pon({ capa: 'sitios', x: c, r: 13, dibujo: DE_CERCA });
+      if (z >= 12 && !sinVer.has('sitios')) sitios.forEach((s, i) => { if (!(soloColores.size && !(s.zona && soloColores.has(clase(s.zona))))) pon({ capa: 'sitios', x: s, r: 15, dibujo: i < 30 ? 12.5 : DE_CERCA, nombre: s.n }); });
+      if (z >= 15 && !locs && !sinVer.has('sitios') && Viajes.datos && enMallorca()) { const b = mapa.getBounds().pad(0.3); for (const p of Viajes.datos.paradas) if (p.rutas.length && b.contains([p.lat, p.lon])) pon({ capa: 'paradas', x: p, r: 12, dibujo: 16 }); }
     }
     return l;
   }
   const MARCAS = {
     sitios: (x) => (TIPOS[x.t] ? L.marker([x.lat, x.lon], { pane: 'sitios', title: x.n, alt: `${TIPOS[x.t]}: ${x.n}`, icon: L.divIcon({ className: 'sitio', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${x.t}"/></svg>` }) })
-      .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { sitio: x, lat: x.lat, lon: x.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); })
+      .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { sitio: x, lat: x.lat, lon: x.lon }; siguiendo = false; cerrarCapas(); abrirHoja(); pintar(); })
       : L.marker([x.lat, x.lon], { pane: 'sitios', title: 'Comisaría: ' + x.n, alt: 'Comisaría: ' + x.n, icon: L.divIcon({ className: 'sitio policia', iconSize: [36, 36], html: '<svg class="i" aria-hidden="true"><use href="#i-policia"/></svg>' }) })
-        .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { puesto: x, lat: x.lat, lon: x.lon }; siguiendo = false; cerrarFiltro(); abrirHoja(); pintar(); })),
+        .on('click', () => { if (guia) return; panel = null; mensaje = ''; elegido = { puesto: x, lat: x.lat, lon: x.lon }; siguiendo = false; cerrarCapas(); abrirHoja(); pintar(); })),
     locales: (x) => L.marker([x.lat, x.lon], { title: x.n, alt: x.n, icon: L.divIcon({ className: 'local', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${CATS[x.c][2]}"/></svg>` }) }).on('click', () => abrirLocal(x)),
     paradas: (x) => { const t = Math.max(...x.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo))); return L.marker([x.lat, x.lon], { pane: 'paradas', title: 'Parada: ' + x.nombre, alt: 'Parada: ' + x.nombre, icon: L.divIcon({ className: 'parada', iconSize: [34, 34], html: `<svg class="i" aria-hidden="true"><use href="#i-${ICONO_VIAJE[t]}"/></svg>` }) }).on('click', () => { if (!guia) abrirParada(x); }); },
   };
@@ -236,7 +235,7 @@
     const z = mapa.getZoom(), e = tamano(z), en = (x) => mapa.project([x.lat, x.lon], z), suyo = elegido && (elegido.aviso || elegido.sitio || elegido.puesto || elegido.parada || elegido.local);
     $('mapa').style.setProperty('--e', e.toFixed(3));
     // Lo que no se mueve: tu casa, a dónde vas y los puntos del viaje.
-    const cajas = [destino, ...(Estancia.oculta || ocultos.has('casa') ? [] : Estancia.lista), ...capaPlan.getLayers().filter((m) => m.getLatLng).map((m) => ({ lat: m.getLatLng().lat, lon: m.getLatLng().lng }))].filter(Boolean).map((x) => { const p = en(x); return [p.x - 15, p.y - 15, p.x + 15, p.y + 15]; });
+    const cajas = [destino, ...(Estancia.oculta ? [] : Estancia.lista), ...capaPlan.getLayers().filter((m) => m.getLatLng).map((m) => ({ lat: m.getLatLng().lat, lon: m.getLatLng().lng }))].filter(Boolean).map((x) => { const p = en(x); return [p.x - 15, p.y - 15, p.x + 15, p.y + 15]; });
     const libre = (c) => !cajas.some((b) => c[0] < b[2] && c[2] > b[0] && c[1] < b[3] && c[3] > b[1]), caja = (p, r) => [p.x - r, p.y - r, p.x + r, p.y + r];
     let l = candidatos(z);
     const suya = l.find((c) => c.x === suyo) || (elegido?.local ? { capa: 'locales', x: suyo, r: 15, dibujo: 0 } : elegido?.sitio || elegido?.puesto ? { capa: 'sitios', x: suyo, r: 15, dibujo: 0 } : elegido?.aviso?.marca ? { capa: 'avisos', x: suyo, r: 14, dibujo: 0 } : elegido?.parada ? { capa: 'paradas', x: suyo, r: 12, dibujo: 0 } : null);
@@ -483,23 +482,8 @@
       el('p', { class: 'menor bloque solo-abierta' }, `Se quita solo ${CADUCA[a.tipo]} días después del último hecho.`),
     ];
   }
-  function escena() {
-    const d = el('div', { class: 'escena' });
-    // Dibujo fijo, sin datos de fuera.
-    d.innerHTML = `<svg viewBox="0 0 360 96" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs>
-        <radialGradient id="v-cono" gradientUnits="userSpaceOnUse" cx="280" cy="138" r="122"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></radialGradient>
-        <mask id="v-forma"><path d="M280 138L214.2 47.4A112 112 0 0 1 345.8 47.4z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/></mask>
-        <radialGradient id="v-sombra"><stop offset="0" stop-color="#1a1060" stop-opacity=".45"/><stop offset="1" stop-color="#1a1060" stop-opacity="0"/></radialGradient></defs>
-      <g transform="translate(142 -1) scale(.56)"><g class="cono"><path d="M170 10h220v140H170z" fill="url(#v-cono)" mask="url(#v-forma)"/></g>
-      <circle cx="280" cy="145" r="24" fill="url(#v-sombra)"/><circle cx="280" cy="138" r="17" fill="#fff"/><circle cx="280" cy="138" r="10.500" class="punto-v"/></g></svg>`;
-    d.append(el('div', {}, el('h2', {}, 'Mira por dónde vas'), el('p', {}, 'Busca un sitio y te digo si conviene rodear algo.')));
-    return d;
-  }
   function vistaInicio() {
-    return [escena(),
-      el('div', { class: 'par' }, boton('Ver dónde estoy', ubicar, 'gordo', 'aqui')),
-      el('div', { class: 'saltos solo-abierta' }, Object.entries(pais().vistas).map(([v, c]) => boton(v, () => encuadrar(c), '')), Object.keys(TIERRAS).filter((k) => k !== tierra).map((k) => boton('Ver ' + TIERRAS[k].nombre, () => viajarA(k), ''))),
-    ];
+    return [el('div', { class: 'par' }, boton('Ver dónde estoy', ubicar, 'gordo', 'aqui'))];
   }
 
   // Cambia de tierra: teléfono de emergencias, callejero, reloj y textos.
@@ -512,7 +496,7 @@
     if (enMallorca()) pedirViajes();
     if (!destino && !guia) pintar();
   }
-  function viajarA(k) { panel = null; elegido = null; siguiendo = false; if (destino) quitarDestino(); ponerTierra(k); pintar(); encuadrar(Object.values(pais().vistas)[0]); }
+  function viajarA(k) { panel = null; elegido = null; siguiendo = false; if (destino) quitarDestino(); ponerTierra(k); pintar(); encuadrar(pais().vista); }
   // El botón de emergencias mira dónde estás de verdad, no qué mapa ves.
   const dondeEstoy = () => (posicion && tierraDe(posicion.lat, posicion.lon)) || tierra;
   const sos = () => TIERRAS[dondeEstoy()].sos;
@@ -1117,8 +1101,8 @@
   mapa.on('moveend', () => { const b = $('en-esta-zona'); if (b && cercanos) b.hidden = Rutas.metrosEntre(cercanos.ref.p, referencia(true).p) < 350; });
   function abrirLocal(x) { panel = null; mensaje = ''; elegido = { local: x, lat: x.lat, lon: x.lon }; siguiendo = false; abrirHoja(); pintar(); acomodar(); }
   // ---------- calculadora de divisas ----------
-  // Las que se quieran, de las que da Exchange Rate API. La lista de cada persona se queda en su móvil.
-  const cuenta = { de: 'EUR', t: '100', busca: null }, HABITUALES = ['UYU', 'EUR', 'USD', 'ARS', 'BRL', 'GBP', 'CHF', 'CLP', 'PYG', 'MXN'];
+  // A la vista, la del destino, euros y dólares. Las demás, en «Otra moneda», de las que da Exchange Rate API. La lista de cada persona se queda en su móvil.
+  const cuenta = { de: 'EUR', t: '100', busca: '', otra: false }, HABITUALES = ['UYU', 'EUR', 'USD', 'ARS', 'BRL', 'GBP', 'CHF', 'CLP', 'PYG', 'MXN'];
   const PAISES = { EUR: 'españa europa mallorca', USD: 'estados unidos eeuu', UYU: 'uruguay', ARS: 'argentina', BRL: 'brasil', CLP: 'chile', PYG: 'paraguay', BOB: 'bolivia', PEN: 'peru', COP: 'colombia', VES: 'venezuela', MXN: 'mexico', CUP: 'cuba', DOP: 'republica dominicana', CRC: 'costa rica', GBP: 'reino unido inglaterra gran bretaña', CHF: 'suiza', SEK: 'suecia', NOK: 'noruega', DKK: 'dinamarca', ISK: 'islandia', PLN: 'polonia', CZK: 'chequia', HUF: 'hungria', RON: 'rumania', TRY: 'turquia', MAD: 'marruecos', EGP: 'egipto', ZAR: 'sudafrica', JPY: 'japon', CNY: 'china', KRW: 'corea', INR: 'india', THB: 'tailandia', IDR: 'indonesia bali', VND: 'vietnam', PHP: 'filipinas', SGD: 'singapur', HKD: 'hong kong', AUD: 'australia', NZD: 'nueva zelanda', CAD: 'canada', AED: 'emiratos dubai', ILS: 'israel', RUB: 'rusia', UAH: 'ucrania' };
   let monedas = ['UYU', 'EUR', 'USD'], nombresMoneda = null;
   try { const l = JSON.parse(localStorage.getItem('monedas')); if (Array.isArray(l) && l.length > 1 && l.length <= 12 && l.every((x) => /^[A-Z]{3}$/.test(x))) monedas = [...new Set(l)]; } catch { /* navegación privada */ }
@@ -1134,30 +1118,40 @@
     const v = n / r[cuenta.de] * r[k], d = decimales(k);
     return v.toLocaleString('es', { useGrouping: 'always', ...(v && v < 0.1 ? { maximumSignificantDigits: 2 } : { minimumFractionDigits: d, maximumFractionDigits: d }) });
   }
-  function abrirDivisas() { pedirCambio(); cuenta.busca = null; abrirPanel('divisas'); }
+  const aLaVista = () => [...new Set([pais().moneda, 'EUR', 'USD'])];
+  function abrirDivisas() { pedirCambio(); otraMoneda(false); abrirPanel('divisas'); }
+  // Al cerrar «Otra moneda», la cantidad pasa a una de las que se ven.
+  function otraMoneda(si) {
+    const [k] = aLaVista();
+    if (!si && cambio && !aLaVista().includes(cuenta.de)) { const t = enOtra(k); cuenta.de = k; cuenta.t = t; }
+    cuenta.otra = si; cuenta.busca = '';
+  }
   function quitarMoneda(k) {
-    if (cuenta.de === k) { const otra = monedas.find((x) => x !== k), t = enOtra(otra); cuenta.de = otra; cuenta.t = t; }
+    if (cuenta.de === k) { const [otra] = aLaVista(), t = enOtra(otra); cuenta.de = otra; cuenta.t = t; }
     monedas = monedas.filter((x) => x !== k); guardarMonedas(); pintar();
   }
   function buscaMoneda() {
     const caja = el('div', { class: 'locales-moneda' }), poner = () => {
-      const r = tasas(), w = Rutas.normal(cuenta.busca).trim(), libres = Object.keys(r).filter((k) => !monedas.includes(k) && moneda(k));
+      const r = tasas(), w = Rutas.normal(cuenta.busca).trim(), libres = Object.keys(r).filter((k) => !monedas.includes(k) && !aLaVista().includes(k) && moneda(k));
       const l = w ? libres.filter((k) => Rutas.normal(`${k} ${moneda(k)} ${PAISES[k] || ''}`).split(' ').some((t, i, a) => a.slice(i).join(' ').startsWith(w))).sort((a, b) => moneda(a).localeCompare(moneda(b), 'es')).slice(0, 12) : HABITUALES.filter((k) => libres.includes(k));
-      caja.replaceChildren(...(l.length ? l.map((k) => el('button', { type: 'button', class: 'fila', onclick: () => { monedas.push(k); guardarMonedas(); cuenta.busca = null; mensaje = ''; pintar(); $('divisa-' + k.toLowerCase())?.scrollIntoView({ block: 'nearest' }); } }, el('span', { class: 'ficho', n: 'yo' }, el('b', {}, k)), el('span', {}, el('b', {}, moneda(k))))) : [el('p', { class: 'bloque' }, 'No la encuentro. Prueba con el nombre de la moneda o del país.')]));
+      caja.replaceChildren(...(l.length ? l.map((k) => el('button', { type: 'button', class: 'fila', onclick: () => { monedas.push(k); guardarMonedas(); cuenta.busca = ''; mensaje = ''; pintar(); $('divisa-' + k.toLowerCase())?.scrollIntoView({ block: 'nearest' }); } }, el('span', { class: 'ficho', n: 'yo' }, el('b', {}, k)), el('span', {}, el('b', {}, moneda(k))))) : [el('p', { class: 'bloque' }, 'No la encuentro. Prueba con el nombre de la moneda o del país.')]));
     };
     poner();
-    return el('div', { class: 'bloque' }, el('h3', {}, 'Qué divisa añades'), el('input', { class: 'caja-texto', id: 'busca-moneda', type: 'search', autocomplete: 'off', placeholder: 'Moneda o país', 'aria-label': 'Buscar una divisa', value: cuenta.busca, oninput: (e) => { cuenta.busca = e.target.value; poner(); } }), caja, boton('Cancelar', () => { cuenta.busca = null; pintar(); }, 'enlace'));
+    return el('div', { class: 'bloque' }, el('h3', {}, 'Añadir una moneda'), el('input', { class: 'caja-texto', id: 'busca-moneda', type: 'search', autocomplete: 'off', placeholder: 'Moneda o país', 'aria-label': 'Buscar una moneda', value: cuenta.busca, oninput: (e) => { cuenta.busca = e.target.value; poner(); } }), caja);
   }
   function vistaDivisas() {
     const cab = cabecera('divisas', 'Calculadora', 'Pon la cantidad en la que quieras', () => { panel = cercanos?.cat === 8 && !destino ? 'locales' : null; mensaje = ''; pintar(); });
     if (!cambio) return [cab, el('p', { class: 'bloque' }, navigator.onLine === false ? 'Hace falta conexión la primera vez, para saber a cuánto está cada moneda.' : 'Mirando a cuánto está cada moneda…'), el('div', { class: 'par' }, boton('Probar otra vez', () => { pedirCambio(); pintar(); }, 'gordo claro'))];
-    const casillas = {}, poner = () => { for (const k in casillas) if (k !== cuenta.de) casillas[k].value = enOtra(k); }, r = tasas(), l = monedas.filter((k) => r[k]);
-    if (!r[cuenta.de] || !l.includes(cuenta.de)) { cuenta.de = l[0]; cuenta.t = '100'; }
+    const casillas = {}, poner = () => { for (const k in casillas) if (k !== cuenta.de) casillas[k].value = enOtra(k); }, r = tasas(), l = aLaVista().filter((k) => r[k]), otras = monedas.filter((k) => r[k] && !l.includes(k));
+    if (!l.includes(cuenta.de) && !(cuenta.otra && otras.includes(cuenta.de))) { cuenta.de = l[0]; cuenta.t = '100'; }
     const viejo = Date.now() - new Date(cambio.fecha + 'T12:00:00Z') > 3 * 864e5;
-    return [cab, el('div', { class: 'divisas' }, l.map((k) => el('div', { class: 'divisa' }, el('label', {}, el('span', {}, moneda(k) || k, el('span', { class: 'menor' }, k)), casillas[k] = el('input', { class: 'caja-texto', id: 'divisa-' + k.toLowerCase(), type: 'text', inputMode: 'decimal', autocomplete: 'off', maxLength: 18, value: k === cuenta.de ? cuenta.t : enOtra(k), onfocus: (e) => { const x = e.target; setTimeout(() => x.select()); }, oninput: (e) => { cuenta.de = k; cuenta.t = e.target.value; poner(); } })),
-      l.length > 2 && el('button', { type: 'button', class: 'papelera', 'aria-label': `Quitar ${moneda(k) || k}`, onclick: () => quitarMoneda(k) }, icono('cerrar'))))),
-      cuenta.busca !== null ? buscaMoneda() : monedas.length < 12 && el('div', { class: 'par' }, boton('Añadir otra divisa', () => { cuenta.busca = ''; if (!cambio.r) pedirCambio(); pintar(); $('busca-moneda')?.focus(); }, 'gordo claro', 'anadir')),
+    const casilla = (k, sobra) => el('div', { class: 'divisa' }, el('label', {}, el('span', {}, moneda(k) || k, el('span', { class: 'menor' }, k)), casillas[k] = el('input', { class: 'caja-texto', id: 'divisa-' + k.toLowerCase(), type: 'text', inputMode: 'decimal', autocomplete: 'off', maxLength: 18, value: k === cuenta.de ? cuenta.t : enOtra(k), onfocus: (e) => { const x = e.target; setTimeout(() => x.select()); }, oninput: (e) => { cuenta.de = k; cuenta.t = e.target.value; poner(); } })),
+      sobra && el('button', { type: 'button', class: 'papelera', 'aria-label': `Quitar ${moneda(k) || k}`, onclick: () => quitarMoneda(k) }, icono('cerrar')));
+    return [cab, el('div', { class: 'divisas' }, l.map((k) => casilla(k))),
       l.includes('UYU') && el('div', { class: 'saltos elige', role: 'group', 'aria-label': 'Cantidades en pesos' }, [100, 500, 1000, 2000, 5000].map((n) => boton(`${n.toLocaleString('es', { useGrouping: 'always' })} pesos`, () => { cuenta.de = 'UYU'; cuenta.t = String(n); pintar(); }, ''))),
+      el('div', { class: 'par' }, el('button', { type: 'button', class: 'gordo claro', id: 'otra-moneda', 'aria-expanded': String(cuenta.otra), onclick: () => { otraMoneda(!cuenta.otra); if (cuenta.otra && !cambio.r) pedirCambio(); pintar(); } }, icono(cuenta.otra ? 'cerrar' : 'anadir'), cuenta.otra ? 'Ocultar las otras' : 'Otra moneda')),
+      cuenta.otra && otras.length > 0 && el('div', { class: 'divisas' }, otras.map((k) => casilla(k, true))),
+      cuenta.otra && monedas.length < 12 && buscaMoneda(),
       viejo && nota(`Ojo: este cambio es del ${fecha(cambio.fecha)}. Con conexión se pone al día.`),
       nota(`Cambio medio del ${fecha(cambio.fecha)}, de `, enlace('https://www.exchangerate-api.com', 'Exchange Rate API'), '. Es aproximado: la casa de cambio, el cajero o tu banco te darán algo menos. En Argentina y otros países con varios cambios, puede ser muy distinto. Funciona sin conexión con el último cambio guardado.'),
       el('div', { class: 'par' }, boton('Casas de cambio cerca', () => verLocales(8), 'gordo claro', 'lugar'))];
@@ -1226,7 +1220,7 @@
   // Los dibujitos del mapa de fondo también se tocan. Devuelve el más cercano al dedo, si tiene nombre.
   function dibujitoEn(ll) {
     const g = fondo?.capa?.getMaplibreMap?.();
-    if (!g || ocultos.has('fondo') || !tierraDe(ll.lat, ll.lng)) return null;
+    if (!g || sinVer.has('comercios') || !tierraDe(ll.lat, ll.lng)) return null;
     try {
       const c = g.project([ll.lng, ll.lat]), capasPoi = g.getStyle().layers.filter((l) => l['source-layer'] === 'poi').map((l) => l.id), lejos = (q) => { const p = g.project(q.geometry.coordinates); return Math.hypot(p.x - c.x, p.y - c.y); };
       return g.queryRenderedFeatures([[c.x - 12, c.y - 12], [c.x + 12, c.y + 12]], { layers: capasPoi }).filter((q) => q.properties.name && q.geometry.type === 'Point').sort((a, b) => lejos(a) - lejos(b))[0] || null;
@@ -1255,14 +1249,14 @@
   // Chips debajo del buscador, solo en la pantalla principal.
   $('chips').replaceChildren(el('button', { type: 'button', class: 'pregunta', onclick: () => Chat.abrir() }, icono('chat'), 'Preguntar'), el('button', { type: 'button', id: 'chip-hacer', onclick: () => { if (panel === 'hacer') { panel = null; mensaje = ''; pintar(); } else abrirHacer(); } }), ...EN_FILA.map((i) => [i, ...CATS[i]]).map(([i, , t, ic]) => el('button', { type: 'button', onclick: () => (esteLocal(i) ? cerrarLocales() : verLocales(i)) }, icono(ic), t)));
   const esteLocal = (i) => cercanos?.cat === i && (panel === 'locales' || !!elegido?.local);
-  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && !['locales', 'hacer'].includes(panel))); const on = !!Plan.viaje?.on, b = $('chip-hacer'); if (b.dataset.on !== String(on)) { b.dataset.on = on; b.replaceChildren(icono(on ? 'viaje' : 'sitios'), on ? 'Mi viaje' : 'Qué hacer'); } b.setAttribute('aria-pressed', String(panel === 'hacer')); [...$('chips').children].slice(2).forEach((b, i) => b.setAttribute('aria-pressed', String(esteLocal(EN_FILA[i])))); }
+  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && !['locales', 'hacer'].includes(panel))); const on = Plan.viaje?.puntos.length > 0, b = $('chip-hacer'); if (b.dataset.on !== String(on)) { b.dataset.on = on; b.replaceChildren(icono(on ? 'viaje' : 'sitios'), on ? 'Mi viaje' : 'Qué hacer'); } b.setAttribute('aria-pressed', String(panel === 'hacer')); [...$('chips').children].slice(2).forEach((b, i) => b.setAttribute('aria-pressed', String(esteLocal(EN_FILA[i])))); }
 
   // ---------- mi estancia ----------
   let nueva = null, traer = false; // nueva: {punto, dir, nombre, otro, vieja}
   const capaEstancias = L.layerGroup().addTo(mapa);
   let casasPintadas = '';
   function colocarEstancias() {
-    const p = panel === 'nueva' && nueva?.punto, l = p ? [{ ...p, borrador: true }] : Estancia.oculta || ocultos.has('casa') ? [] : Estancia.lista.filter((e) => !(destino?.casa && destino.lat === e.lat && destino.lon === e.lon));
+    const p = panel === 'nueva' && nueva?.punto, l = p ? [{ ...p, borrador: true }] : Estancia.oculta ? [] : Estancia.lista.filter((e) => !(destino?.casa && destino.lat === e.lat && destino.lon === e.lon));
     const ahora = JSON.stringify(l);
     if (ahora === casasPintadas) return;
     casasPintadas = ahora; capaEstancias.clearLayers();
@@ -1307,7 +1301,7 @@
         el('div', { class: 'punta', style: 'display:block' }, el('button', { type: 'button', id: 'buscar-estancia', style: 'width:100%', onclick: () => abrirBusca('estancia') }, icono('lupa'), el('span', {}, n.dir || 'Buscar calle y número'))),
         el('p', { class: 'menor', style: 'margin:8px 2px 0' }, n.punto ? 'Mira la casa en el mapa. Si no es ahí, toca el punto bueno.' : `O toca el punto en el mapa. Si no sale tu hotel, pon su calle y número. Ahora buscas en ${pais().nombre}.`),
         el('div', { class: 'saltos elige', style: 'margin-top:8px' }, posicion && boton('Es donde estoy ahora', () => { ponerPunto(posicion.lat, posicion.lon); encuadrar([[posicion.lat, posicion.lon]], 17); if (posicion.precision > 100) { mensaje = `Tu ubicación puede fallar unos ${metros(posicion.precision)}. Comprueba el punto en el mapa.`; pintar(); } }, ''),
-          !n.punto && boton(`Buscar en ${TIERRAS[otra].nombre}`, () => { ponerTierra(otra); encuadrar(Object.values(pais().vistas)[0]); pintar(); }, ''))),
+          !n.punto && boton(`Buscar en ${TIERRAS[otra].nombre}`, () => { ponerTierra(otra); encuadrar(pais().vista); pintar(); }, ''))),
       el('div', { class: 'bloque' }, el('h3', {}, 'Cómo la llamas'), el('div', { class: 'saltos elige', role: 'group', 'aria-label': 'Nombre' }, llamar('Casa'), llamar('Hotel'), llamar('Otro nombre', true)),
         n.otro && el('input', { class: 'caja-texto', id: 'nombre-estancia', type: 'text', maxLength: 40, autocomplete: 'off', placeholder: 'Escribe el nombre', value: n.nombre, 'aria-label': 'Nombre de la estancia', oninput: (e) => { n.nombre = e.target.value; } })),
       candado(),
@@ -1331,7 +1325,7 @@
   function vistaMios() {
     const l = Estancia.lista, algo = l.length > 0 || !Plan.vacio;
     return [cabecera('casa', 'Mi estancia', 'Todo está solo en este móvil', () => { panel = null; traer = false; pintar(); }, () => [
-        algo && { ic: 'enviar', t: 'Enviar el código', s: 'Para pasarlo a otro móvil. Lleva la dirección, tus sitios y tu viaje con sus fechas: mándalo solo a quien quieras', f: enviarCodigo },
+        algo && { ic: 'enviar', t: 'Enviar el código', s: 'Para pasarlo a otro móvil. Lleva la dirección, tus sitios y tus viajes con sus fechas: mándalo solo a quien quieras', f: enviarCodigo },
         { ic: 'cambio', t: 'Tengo un código', s: 'El que has enviado desde el otro móvil', f: () => { traer = true; pintar(); $('codigo-estancia').focus(); } },
         { ic: 'cerrar', t: 'Borrar todos mis datos', rojo: true, f: () => abrirPanel('borrar') }]),
       l.length ? l.map((e) => el('button', { type: 'button', class: 'fila', onclick: () => { abrirEstancia(e); encuadrar([[e.lat, e.lon]], 16); } }, el('span', { class: 'ficho', n: 'yo' }, icono('casa')), el('span', {}, el('b', {}, e.nombre), el('span', { class: 'menor' }, dondeCae(e))))) : el('p', { class: 'bloque' }, 'Aún no has puesto ninguna. Guarda tu casa o tu hotel para volver con un toque.'),
@@ -1356,7 +1350,7 @@
     $('contenido').scrollTop = 0; pintar();
   }
   const vistaBorrar = () => [cabecera('candado', 'Borrar todos mis datos', 'De este móvil. No se puede deshacer'),
-    el('p', { class: 'bloque' }, 'Se borran tus estancias, tus sitios guardados, tu viaje, tus búsquedas, tus ajustes y los avisos en el móvil. El mapa guardado sin conexión se queda: no dice nada de ti.'),
+    el('p', { class: 'bloque' }, 'Se borran tus estancias, tus sitios guardados, tus viajes, tus búsquedas, tus ajustes y los avisos en el móvil. El mapa guardado sin conexión se queda: no dice nada de ti.'),
     el('div', { class: 'par' }, boton('Sí, borrar todo', borrarTodo, 'gordo claro rojo'), boton('No, dejarlo como está', () => { panel = null; pintar(); }))];
   async function borrarTodo() {
     avisa.si = false; Estancia.borrarTodo();
@@ -1376,7 +1370,7 @@
         : cerca && el('a', { ...fuera, href: 'https://apps.apple.com/uy/app/id1524856142' }, icono('coche'), 'Pedir un taxi (app Taxi 141)'));
   }
 
-  // ---------- qué hacer y modo viaje ----------
+  // ---------- qué hacer y mi viaje ----------
   let hacer = { vista: '', rato: 'tarde', tipo: '', cuantos: 4, l: null, clave: '', dia: 0, par: null, anadir: null, haciendo: '', antes: null, punto: null, tramos: new Set(), borro: null };
   let eventos = [], apunte = null, pueblos = { uruguay: [], mallorca: [] };
   const RATOS = { hora: ['1 hora', 0, 1400], tarde: ['2-3 horas', 0, 3600], dia: ['Todo el día', 4000, 75000] }; // metros en línea recta
@@ -1404,25 +1398,25 @@
 
   function abrirHacer(vista) {
     const v = Plan.viaje;
-    hacer = { ...hacer, vista: vista || (v?.on ? 'viaje' : 'cerca'), punto: null, anadir: null, par: null, cuantos: 4 };
+    hacer = { ...hacer, vista: vista || (v?.puntos.length ? 'viaje' : 'cerca'), punto: null, anadir: null, par: null, cuantos: 4 };
     // Durante el viaje se abre por el día de hoy.
-    if (hacer.vista === 'viaje' && v?.on && v.desde && !vista) { const i = Math.round((Date.parse(hoyEn(tierraViaje(v))) - Date.parse(v.desde)) / 864e5); const l = Plan.porPuntos(v), q = l.findLastIndex((x) => i >= x.desde && i < x.desde + x.d); if (q >= 0) { hacer.dia = l[q].i0 + i - l[q].desde; hacer.punto = q; } }
+    if (hacer.vista === 'viaje' && v?.desde && !vista) { const i = Math.round((Date.parse(hoyEn(tierraViaje(v))) - Date.parse(v.desde)) / 864e5); const l = Plan.porPuntos(v), q = l.findLastIndex((x) => i >= x.desde && i < x.desde + x.d); if (q >= 0) { hacer.dia = l[q].i0 + i - l[q].desde; hacer.punto = q; } }
     if (hacer.vista === 'cerca') vigilar();
     if (destino) quitarDestino();
     abrirPanel('hacer');
-    if (hacer.vista === 'viaje' && v?.on) verDia();
+    if (hacer.vista === 'viaje' && v) verDia();
   }
   // Dibuja en el mapa los sitios del día del viaje, con su número, y los guardados con una estrella.
   const capaPlan = L.layerGroup().addTo(mapa);
   let planPintado = '';
-  const enViaje = () => hacer.vista === 'viaje' && (panel === 'marcar' || (['hacer', 'parada-viaje', 'compartir'].includes(panel) && !!Plan.viaje?.on));
+  const enViaje = () => hacer.vista === 'viaje' && (panel === 'marcar' || (['hacer', 'parada-viaje', 'compartir'].includes(panel) && !!Plan.viaje));
   const diaVisto = () => (enViaje() && panel !== 'marcar' && hacer.punto !== null && Plan.viaje.dias[hacer.dia]) || null;
   const situados = (d) => (d ? d.p.map((x, i) => ({ ...x, i })).filter((x) => x.lat !== undefined) : []);
   // En «Mi viaje», la línea que une los puntos; dentro de un punto, los sitios del día si ya hay alguno.
   function colocarPlan() {
     const llega = panel === 'recibido' && recibido ? recibido.puntos : null;
     const d = guia || llega ? [] : situados(diaVisto()), ruta = guia ? [] : llega ? llega : !enViaje() || d.length ? [] : panel === 'marcar' ? conMarca() : Plan.viaje.puntos;
-    const l = d.length ? d : ruta.length ? ruta.map((x, i) => ({ ...x, i })) : guia || enViaje() || Estancia.oculta || ocultos.has('guardados') || mapa.getZoom() < DE_CERCA ? [] : Plan.guardados.filter((x) => x.lat !== undefined);
+    const l = d.length ? d : ruta.length ? ruta.map((x, i) => ({ ...x, i })) : guia || enViaje() || Estancia.oculta || sinVer.has('sitios') || mapa.getZoom() < DE_CERCA ? [] : Plan.guardados.filter((x) => x.lat !== undefined);
     const ahora = JSON.stringify([d.length, ruta.length, panel === 'marcar', hacer.punto, tema, l.map((x) => [x.n, x.lat, x.lon, x.i, x.noches])]);
     if (ahora === planPintado) return;
     planPintado = ahora; capaPlan.clearLayers();
@@ -1451,7 +1445,7 @@
   }
   function abrirGuardado(x) {
     const s = sitios.find((y) => Plan.mismo(x, y));
-    panel = null; mensaje = ''; siguiendo = false; cerrarFiltro(); elegido = { ...(s ? { sitio: s } : { apunte: x }), lat: x.lat, lon: x.lon, vuelve: 'hacer' };
+    panel = null; mensaje = ''; siguiendo = false; cerrarCapas(); elegido = { ...(s ? { sitio: s } : { apunte: x }), lat: x.lat, lon: x.lon, vuelve: 'hacer' };
     abrirHoja(); pintar(); if (x.lat !== undefined) verConmigo(x.lat, x.lon);
   }
   function vistaApunte() {
@@ -1577,7 +1571,7 @@
     ];
   }
 
-  // ---------- modo viaje ----------
+  // ---------- mi viaje ----------
   const mesDe = (iso) => iso.slice(0, 7), fechaCorta = (iso, mes) => diaCorto(iso, { weekday: 'short', day: 'numeric', ...(mes ? { month: 'short' } : {}) }).replace(',', '');
   const fechasDe = (v, x) => {
     const a = x.desde, b = x.desde + x.noches;
@@ -1588,11 +1582,11 @@
   function vistaHacer() {
     const h = hacer, v = Plan.viaje, viajando = h.vista === 'viaje';
     if (h.punto !== null && !v?.puntos[h.punto]) h.punto = null;
-    const x = viajando && v?.on && h.punto !== null && Plan.porPuntos(v)[h.punto], n = v?.puntos.length || 0;
+    const x = viajando && v && h.punto !== null && Plan.porPuntos(v)[h.punto], n = v?.puntos.length || 0;
     const titulo = x ? x.n : viajando ? 'Mi viaje' : 'Qué hacer';
     const sub = x ? `Punto ${h.punto + 1} · ${mayus(fechasDe(v, x)).replace(/ · .*/, '')}` : viajando ? (n ? `${n === 1 ? '1 punto' : n + ' puntos'} · ${conDias(Plan.cuantos(v))}` : 'Tu ruta, punto a punto') : h.vista === 'guardados' ? 'Tus sitios' : desdeDonde().t;
     return [cabecera(viajando ? 'viaje' : 'sitios', titulo, sub, null, x ? () => opcionesPunto(h.punto) : viajando ? opcionesViaje : null),
-      !x && elige('Qué ver', { cerca: 'Cerca, ahora', viaje: 'Mi viaje', guardados: 'Guardados' }, (k) => h.vista === k, (k) => { h.vista = k; if (k === 'cerca') vigilar(); h.anadir = null; h.punto = null; mensaje = ''; cont.scrollTop = 0; if (k === 'viaje' && v?.on) setTimeout(verDia); }, 'pestanas'),
+      !x && elige('Qué ver', { cerca: 'Cerca, ahora', viaje: 'Mi viaje', guardados: 'Guardados' }, (k) => h.vista === k, (k) => { h.vista = k; if (k === 'cerca') vigilar(); h.anadir = null; h.punto = null; mensaje = ''; cont.scrollTop = 0; if (k === 'viaje' && v) setTimeout(verDia); }, 'pestanas'),
       h.haciendo && pensando(h.haciendo),
       ...(viajando ? (x ? vistaPunto(v, x) : vistaRuta()) : h.vista === 'guardados' ? vistaGuardados() : vistaCerca())];
   }
@@ -1614,15 +1608,15 @@
     if (piensa.que.textContent !== t) piensa.que.textContent = t;
     return piensa.e;
   }
-  const viajeNuevo = () => ({ on: true, desde: '', puntos: [], gustos: [], ritmo: 'normal', dias: [] });
+  const viajeNuevo = () => ({ desde: '', puntos: [], gustos: [], ritmo: 'normal', dias: [] });
   function guardarViaje(v) { if (!Plan.ponerViaje(v)) mensaje = 'Este navegador no deja guardar datos (¿navegación privada?). Se perderá al cerrar la app.'; }
   function nuevoPunto(r) {
     const v = Plan.viaje || viajeNuevo(), n = r.nombre.replace(/ \(.*?\)$/, ''), ult = v.puntos[v.puntos.length - 1];
     hacer.vista = 'viaje'; hacer.punto = null; hacer.antes = null; mensaje = '';
-    if (v.puntos.length && tierraDe(r.lat, r.lon) !== tierraViaje(v)) mensaje = `Este viaje es por ${TIERRAS[tierraViaje(v)].nombre}. Para otro sitio, borra antes este.`;
+    if (v.puntos.length && tierraDe(r.lat, r.lon) !== tierraViaje(v)) mensaje = `Este viaje es por ${TIERRAS[tierraViaje(v)].nombre}. Para otro sitio, empieza otro en «Mis viajes».`;
     else if (v.puntos.length >= Plan.MAX_PUNTOS) mensaje = `Caben ${Plan.MAX_PUNTOS} puntos como mucho.`;
     else if (ult && Plan.mismo(ult, { n, lat: r.lat, lon: r.lon })) mensaje = `${n} ya es tu último punto.`;
-    else { const l = Plan.porPuntos(v); const cabe = Plan.cuantos(v) < Plan.MAX_DIAS; guardarViaje({ ...Plan.dePuntos(v, [...l, { n, lat: r.lat, lon: r.lon, noches: cabe ? 1 : 0, o: cabe ? 0 : Plan.MAX_DIAS, dias: [] }]), on: true }); hacer.abre = l.length; }
+    else { const l = Plan.porPuntos(v); const cabe = Plan.cuantos(v) < Plan.MAX_DIAS; guardarViaje({ ...Plan.dePuntos(v, [...l, { n, lat: r.lat, lon: r.lon, noches: cabe ? 1 : 0, o: cabe ? 0 : Plan.MAX_DIAS, dias: [] }]) }); hacer.abre = l.length; }
     panel = 'hacer'; elegido = null; abrirHoja(); pintar(); verDia();
     if (!mensaje) $('ruta-fin')?.scrollIntoView({ block: 'nearest' });
   }
@@ -1634,7 +1628,7 @@
     hacer.vista = 'viaje'; abrirPanel('marcar');
     if (v?.puntos.length && tierra !== tierraViaje(v)) ponerTierra(tierraViaje(v));
     if (dedo.lat !== undefined) encuadrar([[dedo.lat, dedo.lon]], 16);
-    else encuadrar(v?.puntos.length ? v.puntos.map((x) => [x.lat, x.lon]) : tierra === 'mallorca' ? pais().vistas['Toda la isla'] : [[-34.98, -58], [-33.7, -53.4]], 11);
+    else encuadrar(v?.puntos.length ? v.puntos.map((x) => [x.lat, x.lon]) : pais().entera, 11);
   }
   function marcarEn(lat, lon) {
     const v = Plan.viaje, k = tierraDe(lat, lon), otros = (v?.puntos.length || 0) - (dedo.i === null ? 0 : 1);
@@ -1663,7 +1657,7 @@
       nuevo && el('div', { class: 'par' }, boton('Buscar por nombre', () => abrirBusca('punto'), 'gordo claro', 'lupa')), candado()];
   }
   // Para añadirlo desde el mapa, cuando ya se está preparando un viaje.
-  const alViaje = (n, lat, lon) => (Plan.viaje?.on || hacer.vista === 'viaje') && accion('viaje', 'A mi viaje', () => nuevoPunto({ nombre: n, lat, lon }), { 'aria-label': 'Añadir a mi viaje' });
+  const alViaje = (n, lat, lon) => (Plan.viaje?.puntos.length || hacer.vista === 'viaje') && accion('viaje', 'A mi viaje', () => nuevoPunto({ nombre: n, lat, lon }), { 'aria-label': 'Añadir a mi viaje' });
   function cercaDe(lat, lon, z) {
     if (z && z.properties.nombre !== 'Palma (otras zonas)') return z.properties.nombre;
     const p = (pueblos[tierraDe(lat, lon)] || []).map((x) => [x[0], Rutas.metrosEntre([lat, lon], [x[1], x[2]])]).sort((a, b) => a[1] - b[1])[0];
@@ -1835,7 +1829,7 @@
   const enlaceDe = (v, que = comparte) => { const x = Enlace.hacer(v, conocidos(), que); return { url: `${location.origin}${location.pathname.replace(/index\.html$/, '')}?v=1#v=${x.t}`, cortado: x.cortado }; };
   function textoViaje(v) {
     const l = Plan.porPuntos(v), sin = comparte.fechas ? v : { ...v, desde: '' };
-    const t = [`Mi itinerario por ${TIERRAS[tierraViaje(v)].nombre}: ${nombreViaje(v)} (${conDias(Plan.cuantos(v))})`, '', 'Ábrelo en Vigía:', enlaceDe(v).url];
+    const t = [`Mi viaje por ${TIERRAS[tierraViaje(v)].nombre}: ${nombreViaje(v)} (${conDias(Plan.cuantos(v))})`, '', 'Ábrelo en Vigía:', enlaceDe(v).url];
     if (!comparte.lista) return t.join('\n');
     l.forEach((x, i) => {
       t.push('', `${i + 1}. ${x.n}: ${fechasDe(sin, x)}`);
@@ -1848,81 +1842,51 @@
     const v = Plan.viaje, volver = () => { panel = 'hacer'; mensaje = ''; pintar(); }, t = textoViaje(v), planes = v.dias.some((d) => d.p.length), casilla = (k, n) => el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: comparte[k], onchange: (e) => { comparte[k] = e.target.checked; mensaje = ''; pintar(); } }), n);
     const copiarlo = () => copiar(t, () => { mensaje = 'Copiado. Pégalo en un mensaje.'; cont.scrollTop = 0; pintar(); });
     const enviar = () => (navigator.share ? navigator.share({ text: t }).catch((e) => { if (e.name !== 'AbortError') copiarlo(); }) : copiarlo());
-    return [cabecera('compartir', 'Compartir el itinerario', 'Quien toque el enlace lo abre en Vigía', volver),
-      el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'compartir'), boton('Copiar', copiarlo, 'gordo claro')), el('div', { class: 'par' }, boton('Mejor en PDF', abrirPdf, 'gordo claro', 'hoja')),
+    return [cabecera('compartir', 'Compartir el viaje', 'Quien toque el enlace lo abre en Vigía', volver),
+      el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'compartir'), boton('Copiar', copiarlo, 'gordo claro')),
       el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), planes && casilla('planes', 'Incluir lo apuntado cada día (alarga el enlace)'), casilla('lista', 'Añadirlo también escrito')),
       planes && comparte.planes && enlaceDe(v).cortado && nota('Tienes mucho apuntado y no cabe en el enlace: ahí van solo los puntos. Si quieres enviarlo, marca «Añadirlo también escrito».'),
       el('div', { class: 'bloque' }, el('h3', {}, 'Esto es lo que recibe'), el('p', { class: 'mensaje-viaje' }, t.replace(/https?:\S+#v=\S+/, '(enlace que abre Vigía)').replace(/https:\/\/www\.google\S+/, '(enlace a la ruta)'))),
-      nota('El enlace lleva dentro el itinerario: quien lo tenga puede verlo. Tu estancia y tus sitios guardados no van.')];
+      nota('El enlace lleva dentro el viaje: quien lo tenga puede verlo. Tu estancia y tus sitios guardados no van.')];
   }
-  // ---------- la ruta en un PDF, hecho en el móvil ----------
-  const enPdf = { fechas: true, planes: true, listo: false };
-  function abrirPdf() {
-    const k = tierraViaje(Plan.viaje); enPdf.listo = false; abrirPanel('pdf');
-    Promise.race([Coche.cargar(k), new Promise((s) => setTimeout(s, 6000))]).catch((e) => console.warn(e)).then(() => { enPdf.listo = true; if (panel === 'pdf') pintar(); }); // sin carreteras sale igual, sin tiempos
-  }
-  function hacerPdf(v) {
-    const k = tierraViaje(v), con = enPdf.fechas ? v : { ...v, desde: '' }, l = Plan.porPuntos(con), n = Plan.cuantos(v), hay = Coche.listo(k), ultimo = l[l.length - 1], noches = l.reduce((s, x) => s + x.noches, 0);
-    const dia = (i) => (con.desde ? mayus(diaCorto(fechaDia(con, i))) : `Día ${i + 1}`);
-    const tramo = (a, b) => { const c = hay && Coche.ruta(k, a, b); return c ? `En coche hasta ${b.n}: unos ${aojo(c.min)}, ${enKm(c.metros)}${c.falta.some((m) => m) ? '. La carretera no llega hasta el punto' : ''}` : ''; };
-    return Pdf.itinerario({
-      titulo: `Mi ruta por ${TIERRAS[k].nombre}`, sub: [l.length === 1 ? '1 punto' : `${l.length} puntos`, conDias(n), conNoches(noches), con.desde && `${diaCorto(con.desde)} – ${diaCorto(fechaDia(con, ultimo.desde + ultimo.noches), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`].filter(Boolean).join(' · '),
-      puntos: l.map((x, i) => ({ n: x.n, cuando: fechasDe(con, x), lat: x.lat, lon: x.lon, mapa: `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`, tramo: l[i + 1] ? tramo(x, l[i + 1]) : '', dias: enPdf.planes ? x.dias.map((d, j) => ({ t: dia(x.desde + j), l: d.p.map((s) => ({ h: s.h, n: s.n })) })).filter((d) => d.l.length) : [] })),
-      carreteras: hay ? Coche.lineas(k) : [], pie: `Emergencias: ${k === 'mallorca' ? '112' : '911'}. ${hay && l.length > 1 ? 'Los tiempos en coche son aproximados y no cuentan los atascos. ' : ''}Mira horarios y precios antes de ir.`, credito: hay ? 'Hecho con Vigía. Carreteras: © OpenStreetMap' : 'Hecho con Vigía',
-    });
-  }
-  function vistaPdf() {
-    const v = Plan.viaje, planes = v.dias.some((d) => d.p.length), casilla = (k, n) => el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: enPdf[k], onchange: (e) => { enPdf[k] = e.target.checked; mensaje = ''; pintar(); } }), n);
-    const bajarlo = (f) => { const u = URL.createObjectURL(f), a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); mensaje = 'PDF guardado en tus descargas.'; cont.scrollTop = 0; pintar(); };
-    const guardar = () => {
-      let f; mensaje = '';
-      try { f = new File([hacerPdf(v)], `ruta-${tierraViaje(v)}.pdf`, { type: 'application/pdf' }); } catch (e) { console.error(e); mensaje = 'No se ha podido hacer el PDF.'; return pintar(); }
-      if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch((e) => { if (e.name !== 'AbortError') bajarlo(f); }); else bajarlo(f);
-    };
-    return [cabecera('hoja', 'Tu ruta en PDF', 'Para guardarla, enviarla o imprimirla', () => { panel = 'hacer'; mensaje = ''; pintar(); }),
-      enPdf.listo ? el('div', { class: 'par' }, boton('Guardar o enviar el PDF', guardar, 'gordo', 'bajar')) : el('p', { class: 'bloque' }, 'Preparándolo ', puntitos()),
-      (v.desde || planes) && el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), planes && casilla('planes', 'Incluir lo apuntado cada día')),
-      nota('Lleva los puntos en orden, los días y las noches, un dibujo de la ruta y lo que se tarda en coche. Se hace en tu móvil: no se manda a nadie.')];
-  }
-  // ---------- un itinerario que llega por enlace: se guarda solo. Si la persona ya tiene uno puesto, el suyo no se pisa ----------
+  // ---------- un viaje que llega por enlace: se guarda solo. Si la persona ya tiene uno puesto, el suyo no se pisa ----------
   let recibido = null, llegado = null, pega = false; // «llegado»: el que se acaba de guardar solo, porque aún no había ninguno
   const MAL_ENLACE = 'Ese enlace no vale o está cortado. Pide que te lo envíen otra vez.';
   function recibirViaje(texto) {
     const v = Plan.deEnlace(texto, conocidos());
     document.querySelector('dialog[open]')?.close();
-    if (!v || !tierraDe(v.puntos[0].lat, v.puntos[0].lon)) { if (panel !== 'itinerarios') { panel = null; elegido = null; } mensaje = MAL_ENLACE; abrirHoja(); cont.scrollTop = 0; return pintar(); }
-    pega = false; cerrarFiltro();
+    if (!v || !tierraDe(v.puntos[0].lat, v.puntos[0].lon)) { if (panel !== 'viajes') { panel = null; elegido = null; } mensaje = MAL_ENLACE; abrirHoja(); cont.scrollTop = 0; return pintar(); }
+    pega = false; cerrarCapas();
     const mio = Plan.viaje?.puntos.length > 0, puesto = mio && Plan.esIgual(Plan.viaje, v);
     if (!mio || puesto) {
-      if (!puesto) { Plan.ponerViaje({ ...v, on: true }); llegado = Plan.viaje; } else if (!Plan.viaje.on) Plan.ponerViaje({ ...Plan.viaje, on: true });
+      if (!puesto) { Plan.ponerViaje(v); llegado = Plan.viaje; }
       Object.assign(hacer, { vista: 'viaje', punto: null, abre: null, antes: null, nombra: null, dia: 0, tramos: new Set() }); recibido = null;
-      abrirPanel('hacer'); cont.scrollTop = 0; mensaje = puesto ? 'Este itinerario ya lo tienes.' : 'Itinerario guardado en este móvil. Ya es tuyo: puedes cambiarlo.';
+      abrirPanel('hacer'); cont.scrollTop = 0; mensaje = puesto ? 'Este viaje ya lo tienes.' : 'Viaje guardado en este móvil. Ya es tuyo: puedes cambiarlo.';
       if (tierra !== tierraViaje(v)) ponerTierra(tierraViaje(v));
       pintar(); return verDia();
     }
-    recibido = { ...v, guardado: Plan.sumarItinerario(v) };
+    recibido = { ...v, guardado: Plan.sumarViaje(v) };
     abrirPanel('recibido'); cont.scrollTop = 0;
     if (tierra !== tierraViaje(v)) ponerTierra(tierraViaje(v));
     encuadrar(v.puntos.map((y) => [y.lat, y.lon]), 11);
   }
   function vistaRecibido() {
     const v = recibido, l = Plan.porPuntos(v), volver = () => { recibido = null; panel = null; mensaje = ''; pintar(); };
-    const quedar = () => cambiarDeViaje(() => { if (v.guardado) Plan.abrirItinerario(v.guardado); else Plan.ponerViaje({ ...v, on: true }); recibido = null; mensaje = 'Ya es tu viaje. El que tenías está en «Mis itinerarios».'; });
-    return [cabecera('viaje', 'Te han pasado un itinerario', `${l.length === 1 ? '1 punto' : l.length + ' puntos'} · ${conDias(Plan.cuantos(v))}`, volver),
-      el('div', { class: 'par' }, boton(v.guardado ? 'Usarlo ahora' : 'Quedármelo', quedar, 'gordo', v.guardado ? 'viaje' : 'bajar')),
+    const quedar = () => cambiarDeViaje(() => { Plan.abrirViaje(v.guardado); recibido = null; mensaje = 'Es el que ves ahora. El que tenías está en «Mis viajes».'; });
+    return [cabecera('viaje', 'Te han pasado un viaje', `${l.length === 1 ? '1 punto' : l.length + ' puntos'} · ${conDias(Plan.cuantos(v))}`, volver),
+      el('div', { class: 'par' }, v.guardado ? boton('Verlo ahora', quedar, 'gordo', 'viaje') : boton('Ir a «Mis viajes»', () => abrirPanel('viajes'), 'gordo', 'viaje')),
       el('ol', { class: 'ruta sola' }, l.map((x, i) => el('li', { class: 'tarjeta' }, el('span', { class: 'num', 'aria-hidden': 'true' }, i + 1), el('div', { class: 'cual' }, el('b', {}, x.n), el('span', { class: 'menor' }, mayus(fechasDe(v, x))),
         x.dias.map((d, j) => d.p.length > 0 && el('span', { class: 'menor' }, `${v.desde ? mayus(fechaCorta(fechaDia(v, x.desde + j))) : `Día ${x.desde + j + 1}`}: ${d.p.map((s) => s.n).join(', ')}`)))))),
-      nota(v.guardado ? 'Ya está guardado en «Mis itinerarios». Tu viaje sigue como estaba.' : `Tienes ${Plan.MAX_VIAJES} itinerarios guardados y no caben más: este aún no está guardado.`), alIcono(v)];
+      nota(v.guardado ? 'Ya está guardado en «Mis viajes». El que tenías sigue como estaba.' : `Tienes ${Plan.MAX_VIAJES} viajes y no caben más: este no está guardado. Borra alguno y vuelve a tocar el enlace.`), alIcono(v)];
   }
   // Safari y el icono del iPhone guardan cada uno lo suyo.
   function alIcono(v) {
     return !instalada && (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && el('div', { class: 'bloque' }, el('h3', {}, '¿Tienes Vigía en la pantalla de inicio?'), el('p', { class: 'menor' }, 'En el iPhone, los enlaces se abren en Safari, y lo que guardas aquí no pasa al icono. Copia el enlace, abre Vigía desde el icono y pégalo en «Mi viaje», los tres puntos, «Tengo un enlace».'),
         el('div', { class: 'par' }, boton('Copiar el enlace', () => copiar(enlaceDe(v, { fechas: true, planes: true }).url, () => { mensaje = 'Copiado. Ahora ábrelo desde el icono.'; cont.scrollTop = 0; pintar(); }), 'gordo claro')));
   }
-  const tengoEnlace = () => { pega = true; abrirPanel('itinerarios'); $('enlace-viaje')?.focus(); };
+  const tengoEnlace = () => { pega = true; abrirPanel('viajes'); $('enlace-viaje')?.focus(); };
   function vistaRuta() {
     const v = Plan.viaje || viajeNuevo(), l = Plan.porPuntos(v), n = l.length;
-    if (!v.on) return [el('p', { class: 'bloque' }, 'El modo viaje está apagado. Tu ruta sigue guardada.'), el('div', { class: 'par' }, boton('Encender el modo viaje', () => { Plan.ponerViaje({ ...v, on: true }); pintar(); verDia(); }, 'gordo', 'viaje'))];
     const anotado = (x) => { const c = x.dias.reduce((a, d) => a + d.p.length, 0); return c > 0 && el('span', { class: 'menor' }, c === 1 ? '1 sitio apuntado' : `${c} sitios apuntados`); };
     return [
       !n && el('p', { class: 'bloque' }, 'Añade los sitios a los que vas a ir. Los uno con una línea en el mapa y tú dices si duermes allí o solo pasas el día.'),
@@ -1938,23 +1902,20 @@
       ])),
       hacer.antes && el('div', { class: 'par' }, boton('Dejarlo como estaba', () => { Plan.ponerViaje(hacer.antes); hacer.antes = null; hacer.abre = null; mensaje = ''; pintar(); verDia(); }, 'gordo claro', 'cambio')),
       el('div', { class: 'par', id: 'ruta-fin' }, boton(n ? 'Añadir otro punto' : 'Añadir el primer punto', () => { mensaje = ''; abrirBusca('punto'); }, 'gordo', 'lugar')),
-      nota(n > 1 ? 'Mantén pulsada una tarjeta y arrástrala para cambiarla de día. Tócala para apuntar qué ver.' : n ? 'Toca la tarjeta para apuntar qué ver allí.' : 'También puedes tocar el mapa y darle a «Añadir a mi viaje».'),
+      nota(n ? `Se guarda solo, en «Mis viajes». ${n > 1 ? 'Mantén pulsada una tarjeta y arrástrala para cambiarla de día. Tócala para apuntar qué ver.' : 'Toca la tarjeta para apuntar qué ver allí.'}` : 'También puedes tocar el mapa y darle a «Añadir a mi viaje».'),
       n > 0 && llegado && alIcono(v),
-      !n && Plan.viajes.length > 0 && el('div', { class: 'par' }, boton('Mis itinerarios', () => abrirPanel('itinerarios'), 'gordo claro', 'viaje')),
+      !n && Plan.viajes.length > 0 && el('div', { class: 'par' }, boton('Mis viajes', () => abrirPanel('viajes'), 'gordo claro', 'viaje')),
     ];
   }
   // Los tres puntos de «Mi viaje».
   function opcionesViaje() {
     const v = Plan.viaje || viajeNuevo(), l = v.puntos, n = l.length;
     return [
-      n > 0 && { ic: Plan.alDia ? 'ok' : 'bajar', t: Plan.alDia ? 'Guardado' : 'Guardar itinerario', s: Plan.alDia ? 'Tal como lo ves, en «Mis itinerarios»' : 'Para tener varios y volver a este', f: guardarItinerario },
       n > 0 && { ic: 'compartir', t: 'Compartir', s: 'Con un enlace que lo abre en Vigía', f: () => abrirPanel('compartir') },
-      n > 0 && { ic: 'hoja', t: 'Mi ruta en PDF', s: 'Con los días y las noches, para guardar o enviar', f: abrirPdf },
-      { ic: 'viaje', t: 'Mis itinerarios', s: Plan.viajes.length ? `${Plan.viajes.length} guardado${Plan.viajes.length === 1 ? '' : 's'}` : 'Aún no has guardado ninguno', f: () => abrirPanel('itinerarios') },
-      { ic: 'enviar', t: 'Tengo un enlace', s: 'De un itinerario que te han pasado', f: tengoEnlace },
+      { ic: 'viaje', t: 'Mis viajes', s: Plan.viajes.length ? `${Plan.viajes.length} guardado${Plan.viajes.length === 1 ? '' : 's'} en este móvil` : 'Aún no tienes ninguno', f: () => abrirPanel('viajes') },
+      { ic: 'enviar', t: 'Tengo un enlace', s: 'De un viaje que te han pasado', f: tengoEnlace },
       n > 1 && { ic: 'zona', t: 'Ver en el mapa', f: () => { ponerHoja(false); verDia(); } },
       n > 1 && { ic: 'coche', t: 'Abrir en Google Maps', s: 'Le llegan los puntos de tu ruta, sin fechas', url: rutaGoogle(Plan.porPuntos(v)) },
-      n > 0 && v.on && { ic: 'ojo-no', t: 'Apagar modo viaje', s: 'Tu ruta no se borra', f: () => { Plan.ponerViaje({ ...v, on: false }); hacer.vista = 'cerca'; mensaje = 'Modo viaje apagado. Tu ruta sigue en «Mi viaje».'; cont.scrollTop = 0; pintar(); } },
       n > 0 && { ic: 'cerrar', t: 'Borrar el viaje', rojo: true, f: borrarViaje },
     ];
   }
@@ -2019,26 +1980,19 @@
       d.p.some((y) => !y.mio) && nota('Los horarios y los precios no los sé: míralo antes de ir. Las ideas de Claude son de memoria y puede equivocarse o proponerte algo que ya cerró.'),
     ];
   }
-  // ---------- itinerarios guardados: en este móvil, para tener varios ----------
+  // ---------- mis viajes: todos, guardados solos en este móvil ----------
   const nombreViaje = (v) => { const l = v.puntos.map((x) => x.n); return l.length < 3 ? l.join(' y ') : `${l[0]}, ${l[1]} y ${l.length - 2} más`; };
-  function guardarItinerario() {
-    const ya = Plan.viajes.some((x) => x.id === Plan.viaje.id);
-    mensaje = Plan.guardarItinerario() ? `${ya ? 'Cambios guardados' : 'Itinerario guardado'} en este móvil. Lo tienes en los tres puntos, «Mis itinerarios».` : Plan.viajes.length >= Plan.MAX_VIAJES && !ya ? `Caben ${Plan.MAX_VIAJES} itinerarios. Borra antes alguno en «Mis itinerarios».` : 'Este navegador no deja guardar datos (¿navegación privada?).';
-    pintar();
-  }
-  // Antes de abrir otro o empezar de cero, el que está a la vista se guarda solo.
+  // Pasar a otro viaje. El que estaba a la vista ya está en la lista.
   function cambiarDeViaje(f) {
-    if (Plan.viaje?.puntos.length && !Plan.alDia && !Plan.guardarItinerario()) { mensaje = `Caben ${Plan.MAX_VIAJES} itinerarios. Borra antes alguno.`; return pintar(); }
     f(); panel = 'hacer'; hacer.vista = 'viaje'; hacer.abre = null; hacer.punto = null; hacer.dia = 0; hacer.antes = null; hacer.tramos = new Set(); cont.scrollTop = 0; pintar(); if (Plan.viaje?.puntos.length) verDia();
   }
-  function vistaItinerarios() {
-    const v = Plan.viaje || viajeNuevo(), l = Plan.viajes, hay = v.puntos.length > 0;
-    return [cabecera('viaje', 'Mis itinerarios', 'Solo en este móvil', () => { panel = 'hacer'; pega = false; mensaje = ''; pintar(); }),
-      pega && el('div', { class: 'bloque' }, el('h3', {}, 'Pega el enlace'), el('div', { class: 'par', style: 'margin-top:6px' }, el('input', { class: 'caja-texto', id: 'enlace-viaje', type: 'text', autocomplete: 'off', placeholder: 'Pega aquí el mensaje o el enlace', 'aria-label': 'Enlace del itinerario' }), boton('Ver el itinerario', () => recibirViaje($('enlace-viaje').value), 'gordo', 'ok'))),
-      l.length ? el('ul', { class: 'itinerarios' }, l.map((x) => { const este = x.id === v.id; return el('li', {}, el('button', { type: 'button', class: 'cual', disabled: este, onclick: () => cambiarDeViaje(() => { Plan.abrirItinerario(x.id); mensaje = ''; }) }, el('b', {}, nombreViaje(x)), el('span', { class: 'menor' }, [este ? (Plan.alDia ? 'Es el que ves' : 'Es el que ves, con cambios sin guardar') : `${x.puntos.length === 1 ? '1 punto' : x.puntos.length + ' puntos'} · ${conDias(Plan.cuantos(x))}`, x.desde && `desde el ${fechaCorta(x.desde, true)}`].filter(Boolean).join(' · '))),
-        el('button', { type: 'button', class: 'papelera', 'aria-label': `Borrar ${nombreViaje(x)}${hacer.borro === x.id ? ', confirmar' : ''}`, onclick: () => { if (hacer.borro !== x.id) hacer.borro = x.id; else { Plan.quitarItinerario(x.id); hacer.borro = null; } pintar(); } }, hacer.borro === x.id ? '¿Borrar?' : icono('cerrar'))); })) : el('p', { class: 'bloque' }, 'Aún no has guardado ninguno. Puedes tener varios y pasar de uno a otro.'),
-      hay && !Plan.alDia && el('div', { class: 'par' }, boton(l.some((x) => x.id === v.id) ? 'Guardar los cambios' : 'Guardar el que ves', guardarItinerario, 'gordo', 'bajar')),
-      hay && el('div', { class: 'par' }, boton('Empezar otro itinerario', () => cambiarDeViaje(() => { Plan.ponerViaje(viajeNuevo()); mensaje = 'El de antes está guardado en «Mis itinerarios».'; }), 'gordo claro', 'viaje'))];
+  function vistaViajes() {
+    const v = Plan.viaje || viajeNuevo(), l = Plan.viajes;
+    return [cabecera('viaje', 'Mis viajes', 'Se guardan solos, en este móvil', () => { panel = 'hacer'; pega = false; mensaje = ''; pintar(); }),
+      pega && el('div', { class: 'bloque' }, el('h3', {}, 'Pega el enlace'), el('div', { class: 'par', style: 'margin-top:6px' }, el('input', { class: 'caja-texto', id: 'enlace-viaje', type: 'text', autocomplete: 'off', placeholder: 'Pega aquí el mensaje o el enlace', 'aria-label': 'Enlace del viaje' }), boton('Ver el viaje', () => recibirViaje($('enlace-viaje').value), 'gordo', 'ok'))),
+      l.length ? el('ul', { class: 'mis-viajes' }, l.map((x) => { const este = x.id === v.id; return el('li', {}, el('button', { type: 'button', class: 'cual', onclick: () => cambiarDeViaje(() => { Plan.abrirViaje(x.id); mensaje = ''; }) }, el('b', {}, nombreViaje(x)), el('span', { class: 'menor' }, [este && 'El que ves', `${x.puntos.length === 1 ? '1 punto' : x.puntos.length + ' puntos'} · ${conDias(Plan.cuantos(x))}`, x.desde && `desde el ${fechaCorta(x.desde, true)}`].filter(Boolean).join(' · '))),
+        el('button', { type: 'button', class: 'papelera', 'aria-label': `Borrar ${nombreViaje(x)}${hacer.borro === x.id ? ', confirmar' : ''}`, onclick: () => { if (hacer.borro !== x.id) hacer.borro = x.id; else { Plan.quitarViaje(x.id); hacer.borro = null; } pintar(); } }, hacer.borro === x.id ? '¿Borrar?' : icono('cerrar'))); })) : el('p', { class: 'bloque' }, 'Aún no tienes ninguno.'),
+      Plan.lleno ? nota(`Caben ${Plan.MAX_VIAJES} viajes. Para empezar otro, borra antes alguno.`) : el('div', { class: 'par' }, boton(l.length ? 'Empezar otro viaje' : 'Empezar un viaje', () => cambiarDeViaje(() => { Plan.ponerViaje(viajeNuevo()); mensaje = ''; }), 'gordo claro', 'viaje'))];
   }
 
   // ---------- de un punto al siguiente: coche, bus y taxi ----------
@@ -2122,7 +2076,7 @@
     return x && el('ul', { class: 'tramo bloque' }, el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En coche'), ` unos ${aojo(x.min)}`), el('p', { class: 'menor' }, `${enKm(x.metros)}, sin contar atascos. No esquiva las zonas con aviso.${x.falta[1] ? ` La carretera se queda a ${metros(x.falta[1])}.` : ''}`))),
       t && el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En taxi'), ` unos ${dinero(noche || taxiCaro(f, t) ? t.cara : t.dia, t.moneda)}`), notasTaxi(t, x.metros, f, noche).map((n) => (typeof n === 'string' ? el('p', { class: 'menor' }, n) : n)))));
   }
-  function borrarViaje() { hacer.antes = Plan.viaje; Plan.ponerViaje(null); hacer.dia = 0; hacer.punto = null; mensaje = 'Viaje borrado.'; pintar(); }
+  function borrarViaje() { hacer.antes = Plan.viaje; Plan.quitarViaje(Plan.viaje.id); hacer.dia = 0; hacer.punto = null; mensaje = 'Viaje borrado.'; pintar(); }
   function tocarDia(i, f) {
     const v = Plan.viaje;
     if (!v?.dias[i]) return;
@@ -2280,8 +2234,7 @@
     if (panel === 'divisas') return vistaDivisas();
     if (panel === 'marcar') return vistaMarcar();
     if (panel === 'compartir') return vistaCompartir();
-    if (panel === 'pdf') return vistaPdf();
-    if (panel === 'itinerarios') return vistaItinerarios();
+    if (panel === 'viajes') return vistaViajes();
     if (panel === 'recibido') return vistaRecibido();
     if (panel === 'borrar') return vistaBorrar();
     if (panel === 'hacer') return vistaHacer();
@@ -2309,8 +2262,8 @@
     $('menu-cuerpo').replaceChildren(
       filaServicio('chat', 'Preguntar', 'Cómo llegar, dónde comer, qué ver…', null, () => { m.close(); Chat.abrir(); }),
       filaServicio('casa', 'Mi estancia', Estancia.lista.length ? 'Volver, cambiarla u ocultarla' : 'Pon tu casa o tu hotel, para volver con un toque', null, () => abrirPanel('mios')),
-      filaServicio('viaje', 'Qué hacer y modo viaje', Plan.viaje?.on ? 'Tu ruta por puntos, tus sitios e ideas cerca' : 'Ideas cerca, tus sitios y tu ruta por puntos', null, () => abrirHacer()),
-      filaServicio('divisas', 'Calculadora de divisas', 'Pesos, euros, dólares y las que quieras', null, abrirDivisas),
+      filaServicio('viaje', 'Qué hacer y mi viaje', Plan.viaje?.puntos.length ? 'Tu ruta por puntos, tus sitios e ideas cerca' : 'Ideas cerca, tus sitios y tu ruta por puntos', null, () => abrirHacer()),
+      filaServicio('divisas', 'Calculadora de divisas', enMallorca() ? 'Euros, dólares y otras monedas' : 'Pesos, euros, dólares y otras monedas', null, abrirDivisas),
       filaServicio('zona', `Ir a ${TIERRAS[otra].nombre}`, `Ahora ves ${pais().nombre}`, null, () => { m.close(); viajarA(otra); abrirHoja(); }),
       filaServicio('noticia', 'Últimas noticias', 'Robos y violencia, con fecha y enlace', null, () => abrirPanel('noticias')),
       el('h3', {}, 'Si pasa algo'),
@@ -2981,52 +2934,41 @@
   setInterval(mirarSol, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) mirarSol(); });
 
-  // ---------- sitios y filtro por color ----------
+  // ---------- sitios, capas y filtro por color ----------
   const TIPOS = { playa: 'Playa', museo: 'Museo', naturaleza: 'Naturaleza', historia: 'Historia', faro: 'Faro', paseo: 'Paseo' };
   const COLORES = [[3, 'Rojas', 'rojas'], [2, 'Naranjas', 'naranjas'], [1, 'Amarillas', 'amarillas'], ['bien', 'Verdes', 'verdes'], ['gen', 'Azules', 'azules'], [0, 'Grises', 'grises']];
   const DE_CERCA = 13.5;
   mapa.createPane('sitios').style.zIndex = 590; // debajo de los avisos
   capas.sitios = L.layerGroup().addTo(mapa); capas.avisos = L.layerGroup().addTo(mapa);
   mapa.on('zoomend', acomodar);
-  // El botón «Iconos» los quita todos de un toque; otro toque devuelve los que había.
-  function cambiarIconos(nuevos) {
-    ocultos = new Set(nuevos);
-    try { localStorage.setItem('iconos', JSON.stringify({ no: [...ocultos], antes })); } catch { /* navegación privada */ }
-    iconosFondo(); acomodar(); colocarEstancias(); colocarPlan(); pintarFiltro();
+  function cambiarCapa(k) {
+    sinVer.delete(k) || sinVer.add(k);
+    try { localStorage.setItem('iconos', JSON.stringify({ no: [...sinVer] })); } catch { /* navegación privada */ }
+    iconosFondo(); acomodar(); colocarPlan(); pintarCapas();
   }
-  function quitarIconos() { if (!todosOcultos()) antes = [...ocultos]; cambiarIconos(Object.keys(ICONOS)); }
-  $('ver-iconos').onclick = () => { if (todosOcultos()) cambiarIconos(antes.length < Object.keys(ICONOS).length ? antes : []); else quitarIconos(); };
-  function cerrarFiltro() { $('filtro').hidden = true; $('filtro').parentNode.classList.remove('encima'); $('abrir-filtro').setAttribute('aria-expanded', 'false'); pintarFiltro(); }
-  function pintarFiltro() {
-    const n = soloColores.size, abierto = !$('filtro').hidden, foco = document.activeElement?.dataset?.icono, b = $('ver-iconos'), nada = todosOcultos();
-    b.setAttribute('aria-pressed', String(!nada)); b.setAttribute('aria-label', nada ? 'Volver a poner los iconos del mapa' : 'Quitar todos los iconos del mapa');
-    b.querySelector('use').setAttribute('href', nada ? '#i-ojo-no' : '#i-ojo');
-    $('filtro').replaceChildren(
-      el('b', {}, 'Iconos del mapa'),
-      el('p', { class: 'menor' }, 'Toca los que quieras ver.'),
-      el('div', { class: 'par dos' }, boton('Quitar todos', quitarIconos, 'gordo claro'), boton('Poner todos', () => cambiarIconos([]), 'gordo claro')),
-      el('div', { class: 'colores iconos' }, Object.entries(ICONOS).filter(([k]) => k !== 'paradas' || enMallorca()).map(([k, [t, ic]]) => {
-        const x = el('button', { type: 'button', 'aria-pressed': String(!ocultos.has(k)), onclick: () => { const s = new Set(ocultos); s.delete(k) || s.add(k); cambiarIconos(s); } }, ic.startsWith('a-') ? dibujoAviso(k) : icono(ic), t);
-        x.dataset.icono = k;
-        return x;
-      })),
-      el('ul', { class: 'puntitos-mapa' }, [['disparos', 'Disparos'], ['robo', 'Robos'], ['queja', 'Quejas y otros'], ['sitio', 'Sitios y comisarías'], ...(enMallorca() ? [['parada', 'Paradas']] : [])].map(([k, t]) => { const i = el('i'); i.dataset.p = k; return el('li', {}, i, t); })),
-      el('p', { class: 'menor' }, 'Los puntitos son estos mismos iconos vistos de lejos. Al acercar el mapa salen los dibujos y los nombres. Aunque quites los avisos, los caminos los siguen contando.'),
-      el('b', { class: 'otro-filtro' }, 'Ver solo las zonas'),
-      el('div', { class: 'colores' }, COLORES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), t)),
-        el('button', { type: 'button', 'aria-pressed': String(!n), onclick: () => { soloColores.clear(); filtrar(); } }, 'Todas')),
-      el('p', { class: 'menor' }, 'También filtra los sitios.'));
-    if (foco) $('filtro').querySelector(`[data-icono="${foco}"]`)?.focus({ preventScroll: true });
-    $('abrir-filtro').classList.toggle('puesto', n > 0 || (ocultos.size > 0 && !nada));
-    $('solo').hidden = !n || abierto;
+  function verCapas(si) { const c = $('capas'); c.hidden = !si; c.parentNode.classList.toggle('encima', si); $('abrir-capas').setAttribute('aria-expanded', String(si)); pintarCapas(); }
+  const cerrarCapas = () => verCapas(false);
+  function pintarCapas() {
+    const n = soloColores.size, c = $('capas'), abiertas = c.querySelector('details')?.open, foco = document.activeElement?.dataset?.capa;
+    c.replaceChildren(
+      el('b', {}, 'Qué ves en el mapa'),
+      ...Object.entries(CAPAS).map(([k, [t, s, ic]]) => el('button', { type: 'button', class: 'interruptor', role: 'switch', 'aria-checked': String(!sinVer.has(k)), 'data-capa': k, onclick: () => cambiarCapa(k) }, k === 'avisos' ? dibujoAviso(ic) : icono(ic), el('span', {}, el('b', {}, t), el('span', { class: 'menor' }, s)), el('i', { 'aria-hidden': 'true' }))),
+      el('details', { open: !!abiertas }, el('summary', {}, 'Más opciones'),
+        el('b', {}, 'Ver solo las zonas'),
+        el('div', { class: 'colores' }, COLORES.map(([c, t]) => el('button', { type: 'button', 'aria-pressed': String(soloColores.has(c)), onclick: () => { soloColores.has(c) ? soloColores.delete(c) : soloColores.add(c); filtrar(); } }, el('i', { n: c }), t)),
+          el('button', { type: 'button', 'aria-pressed': String(!n), onclick: () => { soloColores.clear(); filtrar(); } }, 'Todas')),
+        el('p', { class: 'menor' }, 'También filtra los sitios. Los caminos cuentan siempre todas las zonas y todos los avisos, aunque no los veas.')));
+    if (foco) c.querySelector(`[data-capa="${foco}"]`)?.focus({ preventScroll: true });
+    $('abrir-capas').classList.toggle('puesto', n > 0 || sinVer.size > 0);
+    $('solo').hidden = !n || !c.hidden;
     $('solo').replaceChildren(el('span', {}, 'Solo ' + lista(COLORES.filter(([c]) => soloColores.has(c)).map((x) => x[2]))), icono('cerrar'));
     $('solo').setAttribute('aria-label', 'Quitar el filtro y verlo todo');
   }
-  function filtrar() { capa?.setStyle(estilo); acomodar(); pintarFiltro(); }
-  $('abrir-filtro').onclick = () => { const f = $('filtro'); f.hidden = !f.hidden; f.parentNode.classList.toggle('encima', !f.hidden); $('abrir-filtro').setAttribute('aria-expanded', String(!f.hidden)); pintarFiltro(); };
+  function filtrar() { capa?.setStyle(estilo); acomodar(); pintarCapas(); }
+  $('abrir-capas').onclick = () => verCapas($('capas').hidden);
   $('solo').onclick = () => { soloColores.clear(); filtrar(); };
-  pintarFiltro();
-  mapa.on('click dragstart', () => { if (!$('filtro').hidden) cerrarFiltro(); });
+  pintarCapas();
+  mapa.on('click dragstart', () => { if (!$('capas').hidden) cerrarCapas(); });
 
   // ---------- lector de pantalla: solo se anuncian los cambios de zona ----------
   let zonaDicha = null, esperaVoz;
@@ -3108,8 +3050,9 @@
   $('ubicar').onclick = () => { pedirBrujula(); ubicar(); };
   hoja.addEventListener('click', () => { if (vigilando !== null || destino) pedirBrujula(); });
   $('abrir-ayuda').onclick = () => { $('ayuda').showModal(); $('ayuda').scrollTop = 0; };
+  $('abrir-acerca').onclick = () => { $('ayuda').close(); $('acerca').showModal(); $('acerca').scrollTop = 0; };
   $('ver-recorrido').onclick = () => {
-    $('ayuda').close(); cerrarFiltro();
+    $('ayuda').close(); cerrarCapas();
     panel = null; mensaje = ''; ponerHoja(true); pintar();
     Recorrido.empezar();
   };
@@ -3300,7 +3243,7 @@
     pintarAvisos(); pedirComisarias(true);
     ponerMomento(momento);
     if (posicion && !destino) { ponerTierra(tierraDe(posicion.lat, posicion.lon)); encuadrar([[posicion.lat, posicion.lon]], 16); } // el GPS ha contestado antes que los datos
-    else if (!destino) encuadrar(Object.values(pais().vistas)[0]);
+    else if (!destino) encuadrar(pais().vista);
     cargarRedes();
     if (enMallorca()) pedirViajes();
     pedirCambio();

@@ -18,13 +18,11 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=f7e5f84c61">
+<link rel="stylesheet" href="css/app.css?v=26436dc4f6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-casa" viewBox="0 0 24 24"><path d="M4 11.500L12 4.500l8 7M6 10v9.500h12V10M10 19.500v-5h4v5"/></symbol>
-  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM4 20L20 4"/></symbol>
   <symbol id="i-viaje" viewBox="0 0 24 24"><path d="M4 8.500h16v11H4zM9 8.500v-3h6v3M4 13.500h16"/></symbol>
   <symbol id="i-chispa" viewBox="0 0 24 24"><path d="M11 4l1.800 5.200L18 11l-5.200 1.800L11 18l-1.800-5.200L4 11l5.200-1.800zM18.500 16v4M16.500 18h4"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
@@ -40,6 +38,7 @@
   <symbol id="i-lugar" viewBox="0 0 24 24"><path d="M12 21c4.500-4.800 6.700-8.300 6.700-11.200a6.700 6.700 0 0 0-13.400 0C5.300 12.700 7.500 16.200 12 21z"/><circle cx="12" cy="9.800" r="2.300"/></symbol>
   <symbol id="i-calle" viewBox="0 0 24 24"><path d="M7.500 4 4.500 20M16.500 4l3 16M12 5v2.500M12 11v2.500M12 17v2.500"/></symbol>
   <symbol id="i-sitios" viewBox="0 0 24 24"><path d="m12 3.800 2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/></symbol>
+  <symbol id="i-capas" viewBox="0 0 24 24"><path d="m12 4 8.500 4.500L12 13 3.500 8.500zM4 12.500l8 4.200 8-4.200M4 16.300l8 4.200 8-4.200"/></symbol>
   <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M4 6.500h16M7 12h10M10 17.500h4"/></symbol>
   <symbol id="i-playa" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 15.500-2.700zM11.500 10.500 14.500 19M4 20c2-1.500 4-1.500 6 0s4 1.500 6 0 3-1.200 4-.8"/></symbol>
   <symbol id="i-museo" viewBox="0 0 24 24"><path d="M4 9.500 12 4l8 5.500zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/></symbol>
@@ -63,7 +62,6 @@
   <symbol id="i-bajar-uno" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol>
   <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19z M14 6.500l3.500 3.500"/></symbol>
-  <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.600 3.800 5.600 3.800 9s-1.300 6.400-3.800 9c-2.500-2.600-3.800-5.600-3.800-9s1.300-6.400 3.800-9z"/></symbol>
   <symbol id="i-camara" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></symbol>
   <symbol id="i-gente" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></symbol>
@@ -102,12 +100,11 @@
   </div>
   <div class="chips" id="chips" role="group" aria-label="Buscar cerca"></div>
   <div class="mandos">
-    <button type="button" id="ver-iconos" aria-pressed="true"><svg class="i"><use href="#i-ojo"/></svg><span>Iconos</span></button>
-    <button type="button" id="abrir-filtro" aria-label="Elegir iconos y colores" aria-expanded="false" aria-controls="filtro"><svg class="i"><use href="#i-filtro"/></svg></button>
+    <button type="button" id="abrir-capas" aria-expanded="false" aria-controls="capas"><svg class="i"><use href="#i-capas"/></svg><span>Capas</span></button>
     <button type="button" id="momento"><svg class="i"><use href="#i-sol"/></svg><span></span></button>
-    <button type="button" id="abrir-ayuda" aria-label="Cómo leer el mapa"><svg class="i"><use href="#i-info"/></svg></button>
+    <button type="button" id="abrir-ayuda" aria-label="Ayuda"><svg class="i"><use href="#i-info"/></svg></button>
   </div>
-  <div class="filtro" id="filtro" role="group" aria-label="Elegir iconos y colores" hidden></div>
+  <div class="capas" id="capas" role="group" aria-label="Qué ves en el mapa" hidden></div>
   <button type="button" class="solo" id="solo" hidden></button>
   <button type="button" class="solo" id="sinred" hidden><svg class="i"><use href="#i-sinred"/></svg>Sin conexión</button>
   <button type="button" class="solo" id="nueva" hidden><svg class="i"><use href="#i-bajar"/></svg>Hay una versión nueva. Actualizar</button>
@@ -166,56 +163,72 @@
   </div>
 </dialog>
 
-<dialog id="ayuda">
-  <h2 tabindex="-1" autofocus>Cómo leer el mapa</h2>
-  <button type="button" class="gordo claro ver-recorrido" id="ver-recorrido">Ver cómo funciona la app</button>
-  <ul class="leyenda">
-    <li><i data-n="3"></i><span><b>Evitar.</b> Lo dice la Embajada, vecinos o guías.</span></li>
-    <li><i data-n="2"></i><span><b>Mucha precaución.</b> Muchas denuncias de robos con violencia, o mala fama.</span></li>
-    <li><i data-n="1"></i><span><b>Atención.</b> Tirones, quejas de vecinos o bastantes robos con violencia.</span></li>
-    <li><i data-n="bien"></i><span><b>Buena fama.</b> Alguna fuente habla bien de ese sitio en concreto y nada lo contradice.</span></li>
-    <li><i data-n="gen"></i><span><b>Sin alertas oficiales.</b> Ninguna fuente oficial la señala, pero lo bueno que se dice es del país o de la costa en general. No significa que sea segura.</span></li>
-    <li><i data-n="0"></i><span><b>Sin avisos destacados.</b> No está entre las que más robos tienen. No significa que sea segura.</span></li>
+<dialog id="ayuda" class="ayuda" aria-labelledby="ayuda-titulo">
+  <h2 id="ayuda-titulo" tabindex="-1" autofocus>Cómo leer el mapa</h2>
+  <ul class="leyenda dos">
+    <li><i data-n="3"></i><span>Evitar</span></li>
+    <li><i data-n="bien"></i><span>Buena fama</span></li>
+    <li><i data-n="2"></i><span>Mucha precaución</span></li>
+    <li><i data-n="gen"></i><span>Sin alertas oficiales</span></li>
+    <li><i data-n="1"></i><span>Atención</span></li>
+    <li><i data-n="0"></i><span>Sin avisos destacados</span></li>
   </ul>
-  <h3>Avisos en una calle</h3>
-  <ul class="leyenda">
-    <li><span class="gota" data-k="disparos"><svg class="i" aria-hidden="true"><use href="#i-a-disparos"/></svg></span><span><b>Disparos o muertes.</b> Balaceras, homicidios o ataques graves.</span></li>
-    <li><span class="gota" data-k="robo"><svg class="i" aria-hidden="true"><use href="#i-a-robo"/></svg></span><span><b>Robos.</b> Un robo o un intento, con o sin violencia.</span></li>
-    <li><span class="gota" data-k="queja"><svg class="i" aria-hidden="true"><use href="#i-a-queja"/></svg></span><span><b>Quejas de vecinos.</b> Dicen que allí pasa a menudo.</span></li>
-    <li><span class="gota" data-k="otro"><svg class="i" aria-hidden="true"><use href="#i-a-otro"/></svg></span><span><b>Otros sucesos.</b> El titular no deja claro qué fue.</span></li>
+  <p>Sin color es <b>sin datos</b>. Ningún color quiere decir «segura».</p>
+  <ul class="leyenda dos">
+    <li><span class="gota" data-k="disparos"><svg class="i" aria-hidden="true"><use href="#i-a-disparos"/></svg></span><span>Disparos o muertes</span></li>
+    <li><span class="gota" data-k="robo"><svg class="i" aria-hidden="true"><use href="#i-a-robo"/></svg></span><span>Robos</span></li>
+    <li><span class="gota" data-k="queja"><svg class="i" aria-hidden="true"><use href="#i-a-queja"/></svg></span><span>Quejas de vecinos</span></li>
+    <li><span class="gota" data-k="otro"><svg class="i" aria-hidden="true"><use href="#i-a-otro"/></svg></span><span>Otros sucesos</span></li>
   </ul>
-  <p>Todos los avisos son de algo malo: no hay avisos buenos. Lo bueno se ve en el color verde de la zona. La app elige el dibujo por las palabras de la noticia, así que puede equivocarse. Se borran con el tiempo.</p>
-  <h3>Los puntitos</h3>
-  <p>Son los mismos iconos, vistos de lejos, para que no se amontonen. Al acercar el mapa se convierten en dibujos. También los puedes tocar.</p>
-  <ul class="leyenda puntitos-mapa">
-    <li><i data-p="disparos"></i><span>Disparos o muertes</span></li>
-    <li><i data-p="robo"></i><span>Robos</span></li>
-    <li><i data-p="queja"></i><span>Quejas de vecinos y otros sucesos</span></li>
-    <li><i data-p="sitio"></i><span>Sitios para visitar y comisarías</span></li>
-    <li><i data-p="parada"></i><span>Paradas de bus, tren y metro (solo Mallorca)</span></li>
-  </ul>
-  <h3>Lugares</h3>
-  <ul class="leyenda">
-    <li><span class="sitio policia"><svg class="i" aria-hidden="true"><use href="#i-policia"/></svg></span><span><b>Comisaría.</b> Tócala para ver el teléfono y cómo ir. Salen al acercar el mapa. Faltan las que no tienen dirección conocida.</span></li>
-    <li><span class="sitio"><svg class="i" aria-hidden="true"><use href="#i-playa"/></svg></span><span><b>Sitio para visitar.</b> Playas, museos, parques y más.</span></li>
-  </ul>
-  <p><b>Al caminar.</b> Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
-  <p><b>Tu punto azul.</b> El haz azul enseña hacia dónde apunta el móvil. El iPhone te pide permiso la primera vez: di que sí a «movimiento y orientación». Si falla, haz un ocho en el aire con el móvil.</p>
-  <p><b>La ficha de abajo.</b> Arrástrala con el dedo o toca la rayita de arriba. Al bajarla, el mapa vuelve a tu punto exacto. Al subirla, se ve otra vez el camino entero.</p>
-  <p><b>Qué hacer.</b> Te propone sitios cerca, según la hora, lo que se tarda y los avisos de la zona. Puedes guardar sitios, marcar a los que ya has ido y montar tu viaje: añades los puntos a los que vas, la app los une con una línea en el mapa y dices si duermes allí, y cuántas noches, o si solo pasas el día: así dos sitios pueden caer el mismo día. Para cambiar uno de día, mantén pulsada su tarjeta y arrástrala, o toca sus tres rayitas y «Cambiar fechas»: los demás se recolocan solos, y ves cómo queda antes de guardar. Puedes ponerle a cada uno el nombre que quieras. Entre dos puntos, «Cuánto se tarda» te dice el tiempo en coche y en bus y lo que puede costar un taxi. Los kilómetros y el tiempo los calcula tu móvil con las carreteras de OpenStreetMap, sin atascos, y el taxi con la tarifa oficial. Si una dirección no cae donde es, toca el sitio bueno en el mapa. En los tres puntos están «Guardar itinerario», para tener varios, y «Compartir», con el que envías a quien quieras un enlace que lo abre en Vigía: ves antes el mensaje, y las fechas solo van si tú lo marcas. Si quieres, Claude te propone planes para esos días. Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú. Se guarda solo en este móvil, y solo sale si tú lo compartes.</p>
-  <p><b>La ficha de un sitio.</b> Acerca el mapa y toca un restaurante, una tienda, un hotel o cualquier dibujito con nombre: sale su ficha, con el horario y si está abierto ahora, la dirección, el teléfono, la web y las redes, si se saben. Los datos son de OpenStreetMap y Overture Maps y van dentro de la app, así que al abrir una ficha no se avisa a nadie. Lo que no se sabe pone «sin datos». Las fotos y las opiniones de la gente son de Google y no se pueden copiar.</p>
-  <p><b>Mi estancia.</b> Toca el botón de la casa para guardar tu casa o tu hotel, y luego para volver con un toque. De noche te propone primero Uber o taxi. Puedes ocultarla en el mapa para hacer capturas. Solo se guarda en este móvil.</p>
-  <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. La pantalla se oscurece poco a poco desde el atardecer hasta que es de noche del todo, y se aclara desde el alba hasta que sale el sol. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
-  <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. El botón «Iconos» los quita todos de un toque, y con otro vuelven. En las tres rayas de al lado eliges qué iconos quieres ver y qué colores de zona. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
-  <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos; los de borde a rayas están dibujados a mano. En Mallorca solo tienen color los barrios de los que hablan las fuentes: el resto es «sin datos».</p>
-  <p>Los caminos evitan zonas con aviso cuando se puede. No garantizan nada: no saben si hay obras, luz o gente.</p>
-  <p>Tu posición, tus búsquedas y tus caminos se quedan en el móvil. El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían. En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras, no dónde estás. Si activas los avisos, las zonas elegidas y la dirección de avisos de tu móvil se guardan en un servicio privado en Netlify, sin tu nombre ni tu ubicación, y el aviso llega a través de Apple o Google. Al apagarlos se borran.</p>
-  <p><b>Sin conexión.</b> En el menú, «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
-  <p><b>Noticias.</b> En Uruguay, la app lee varias veces al día seis medios, y en Mallorca, uno (Última Hora). Si una noticia nombra un cruce, lo marca; si solo nombra un barrio, sale en la ficha del barrio. Puede equivocarse, y no cambia el color de las zonas.</p>
-  <p><b>Dos sitios.</b> La app cubre Uruguay y Mallorca. Elige sola según dónde estás o qué mapa miras, y también puedes cambiar en el menú. El botón de emergencias es el 911 en Uruguay y el 112 en Mallorca.</p>
-  <p><b>Transporte.</b> Los horarios son los oficiales y van guardados en la app; puede haber cambios. En Mallorca, los buses que ponen «en directo» usan los datos que publican el TIB y la EMT. El tren y el metro solo publican el horario. Si el bus sale con el borde a rayas, su posición es aproximada.</p>
-  <p class="menor">Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy y, en Mallorca, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Transporte: Intendencia de Montevideo, Dirección Nacional de Transporte, TIB y EMT Palma. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autor y licencia en cada una. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
+  <p>Tócalos para ver la fecha y la noticia. De lejos son puntitos.</p>
+  <div class="par dos"><button type="button" class="gordo claro" id="ver-recorrido">Recorrido</button><button type="button" class="gordo claro" id="abrir-acerca">Acerca de</button></div>
   <form method="dialog"><button class="gordo">Entendido</button></form>
+</dialog>
+
+<dialog id="acerca" class="acerca" aria-labelledby="acerca-titulo">
+  <h2 id="acerca-titulo" tabindex="-1" autofocus>Acerca de Vigía</h2>
+  <details><summary>Los colores de las zonas</summary>
+    <ul class="leyenda">
+      <li><i data-n="3"></i><span><b>Evitar.</b> Lo dice la Embajada, vecinos o guías.</span></li>
+      <li><i data-n="2"></i><span><b>Mucha precaución.</b> Muchas denuncias de robos con violencia, o mala fama.</span></li>
+      <li><i data-n="1"></i><span><b>Atención.</b> Tirones, quejas de vecinos o bastantes robos con violencia.</span></li>
+      <li><i data-n="bien"></i><span><b>Buena fama.</b> Alguna fuente habla bien de ese sitio en concreto y nada lo contradice.</span></li>
+      <li><i data-n="gen"></i><span><b>Sin alertas oficiales.</b> Ninguna fuente oficial la señala, pero lo bueno que se dice es del país o de la costa en general. No significa que sea segura.</span></li>
+      <li><i data-n="0"></i><span><b>Sin avisos destacados.</b> No está entre las que más robos tienen. No significa que sea segura.</span></li>
+    </ul>
+    <p>Lo que queda sin color es «sin datos». Las denuncias pueden subir el nivel de una zona, nunca bajarlo: hay robos que no se denuncian. Los límites son orientativos; los de borde a rayas están dibujados a mano. En Mallorca solo tienen color los barrios de los que hablan las fuentes: el resto es «sin datos».</p>
+    <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
+  </details>
+  <details><summary>Avisos y noticias</summary>
+    <p>Todos los avisos son de algo malo. Lo bueno se ve en el color verde de la zona. La app elige el dibujo por las palabras de la noticia, así que puede equivocarse. Se borran con el tiempo y no cambian el color de las zonas.</p>
+    <p>En Uruguay, la app lee varias veces al día seis medios, y en Mallorca, uno (Última Hora). Si una noticia nombra un cruce, lo marca; si solo nombra un barrio, sale en la ficha del barrio.</p>
+    <p>Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
+  </details>
+  <details><summary>Caminos y transporte</summary>
+    <p>Los caminos evitan zonas con aviso cuando se puede, y cuentan siempre todas, aunque las ocultes en «Capas». No garantizan nada: no saben si hay obras, luz o gente.</p>
+    <p>Los horarios son los oficiales y van guardados en la app; puede haber cambios. En Mallorca, los buses que ponen «en directo» usan los datos que publican el TIB y la EMT. El tren y el metro solo publican el horario. Si el bus sale con el borde a rayas, su posición es aproximada.</p>
+    <p>Los kilómetros y el tiempo en coche los calcula tu móvil con las carreteras de OpenStreetMap, sin atascos, y el taxi con la tarifa oficial.</p>
+  </details>
+  <details><summary>Sitios y viajes</summary>
+    <p>Las comisarías y los sitios salen al acercar el mapa. Faltan las comisarías que no tienen dirección conocida. Lo que no se sabe de un sitio pone «sin datos». Las fotos y las opiniones de la gente son de Google y no se pueden copiar.</p>
+    <p>Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú.</p>
+  </details>
+  <details><summary>Privacidad</summary>
+    <p>Tu posición, tus búsquedas, tus caminos, tu estancia y tus viajes se quedan en el móvil. Un viaje solo sale si tú lo compartes: ves antes el mensaje, y las fechas solo van si las marcas.</p>
+    <p>El dibujo del mapa se descarga de OpenFreeMap (o de OpenStreetMap si falla), que recibe la zona que estás mirando. Las fotos se cargan de Wikimedia Commons al abrir un sitio. El cambio de moneda se pide una vez al día a Exchange Rate API. Si tocas Uber o Google Maps, tu salida y tu destino se les envían.</p>
+    <p>En Mallorca, al mirar una parada se pide su hora en directo a la EMT o, a través de nuestro servicio en Netlify, al TIB: reciben qué parada miras, no dónde estás.</p>
+    <p>Si activas los avisos en el móvil, las zonas elegidas y la dirección de avisos de tu móvil se guardan en un servicio privado en Netlify, sin tu nombre ni tu ubicación, y el aviso llega a través de Apple o Google. Al apagarlos se borran.</p>
+  </details>
+  <details><summary>Si algo no va</summary>
+    <p><b>El punto azul.</b> El haz enseña hacia dónde apunta el móvil. El iPhone te pide permiso la primera vez: di que sí a «movimiento y orientación». Si falla, haz un ocho en el aire con el móvil.</p>
+    <p><b>Sin conexión.</b> En el menú, «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
+    <p><b>Uruguay o Mallorca.</b> La app elige sola según dónde estás o qué mapa miras. También puedes cambiar en el menú.</p>
+  </details>
+  <details><summary>Fuentes y licencias</summary>
+    <p>Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy y, en Mallorca, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Transporte: Intendencia de Montevideo, Dirección Nacional de Transporte, TIB y EMT Palma. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autor y licencia en cada una. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
+    <p>Horarios, teléfonos y webs de los locales: OpenStreetMap y Overture Maps. Las fuentes de cada zona están en su ficha, con fecha y enlace.</p>
+  </details>
+  <form method="dialog"><button class="gordo">Cerrar</button></form>
 </dialog>
 
 <noscript>Esta app necesita JavaScript.</noscript>
@@ -223,21 +236,20 @@
 <script src="vendor/maplibre/maplibre-gl.js?v=b7943ba423"></script>
 <script src="vendor/maplibre/leaflet-maplibre-gl.js?v=1e6cf8cb3e"></script>
 <script src="js/mapa.js?v=d7f338919a"></script>
-<script src="js/tierras.js?v=cbdba3ad2b"></script>
+<script src="js/tierras.js?v=08ac1d795a"></script>
 <script src="js/sol.js?v=aadaa6792a"></script>
 <script src="js/rutas.js?v=7a47d31596"></script>
 <script src="js/transporte.js?v=b4c8b550d8"></script>
 <script src="js/viajes.js?v=be10216a3c"></script>
-<script src="js/recorrido.js?v=e77b20cc70"></script>
-<script src="js/coche.js?v=520fe39162"></script>
+<script src="js/recorrido.js?v=ca760794d5"></script>
+<script src="js/coche.js?v=3b26efda92"></script>
 <script src="js/enlace.js?v=f6e155e83a"></script>
-<script src="js/pdf.js?v=77aa036a10"></script>
 <script src="js/horario.js?v=4dc12f18b9"></script>
 <script src="js/lugares.js?v=65a3b7efe5"></script>
-<script src="js/plan.js?v=3bba7f2af4"></script>
+<script src="js/plan.js?v=79b4e8ffcc"></script>
 <script src="js/tarjetas.js?v=7c796b33df"></script>
 <script src="js/estancia.js?v=edfcc62cd3"></script>
 <script src="js/chat.js?v=e6c4238008"></script>
-<script src="js/app.js?v=1357def297"></script>
+<script src="js/app.js?v=6a4fa93e70"></script>
 </body>
 </html>

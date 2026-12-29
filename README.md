@@ -26,7 +26,7 @@ Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.jso
 - `data/fotos.json` guarda qué fotos de Wikimedia Commons enseñar en cada sitio, con autor y licencia. Las imágenes no están en el repositorio: las carga el móvil al abrir un sitio. Lo crea `herramientas/construir_fotos.py`.
 - `data/enlaces.json` se escribe a mano: webs oficiales de museos y empresas de bus, con precio y horario solo si salen en su web, y la fecha en que se miraron (`revisado`).
 - El fondo es [OpenFreeMap](https://openfreemap.org), sin clave, dibujado con MapLibre GL dentro de Leaflet. Si no carga, se usa OpenStreetMap.
-- El filtro por color oculta zonas y sitios, pero los caminos y los avisos siguen contando todo.
+- «Capas» quita del mapa avisos, sitios, comercios o comisarías, y en «Más opciones» filtra las zonas por color, pero los caminos y los avisos siguen contando todo.
 
 ## Transporte
 
@@ -86,7 +86,7 @@ En `data/enlaces.json` los precios van en pesos uruguayos entre llaves, por ejem
 - «Comisaría más cercana» usa `data/comisarias.json`, que crea `herramientas/construir_comisarias.py` con las listas del Ministerio del Interior. Si falta la dirección o el horario, la app lo dice.
 - «Cuánto se tarda» calcula el coche en el móvil con `data/carreteras-*.json` (carreteras de OpenStreetMap, `herramientas/construir_carreteras.py`): son tiempos aproximados, sin tráfico. El taxi usa `data/taxi.json`, con las tarifas oficiales de Uruguay (por departamento) y de Mallorca (interurbana), su fecha y su enlace. Cuando salga una tarifa nueva, se cambia en `herramientas/construir_taxi.py`.
 - «Me han robado» es una guía fija en `js/app.js` (`vistaRobo`), con sus fuentes. Se abre directamente con `#robo`, y la lista de comisarías con `#comisaria`.
-- Las comisarías salen también en el mapa (se ocultan en el filtro). Las marcadas con `sin` no se dibujan, porque no se sabe dónde están.
+- Las comisarías salen también en el mapa (se ocultan en «Capas»). Las marcadas con `sin` no se dibujan, porque no se sabe dónde están.
 
 ## Preguntar (chat con Claude)
 
