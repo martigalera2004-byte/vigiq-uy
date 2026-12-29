@@ -11,10 +11,11 @@ import pyarrow.parquet as pq
 import shapely
 
 RAIZ = Path(__file__).resolve().parent.parent
-CATS = ["comer", "cafe", "bar", "super", "farmacia", "dinero", "gasolina", "hospital"]
+CATS = ["comer", "cafe", "bar", "super", "farmacia", "dinero", "gasolina", "hospital", "cambio"]
 BASICA = {"restaurant": 0, "casual_eatery": 0, "fast_food_restaurant": 0, "cafe": 1, "coffee_shop": 1, "bar": 2, "grocery_store": 3, "convenience_store": 3, "food_and_beverage_store": 3,
           "pharmacy_and_drug_store": 4, "atm": 5, "bank_or_credit_union": 5, "gas_station": 6, "hospital": 7}
 SOLO = {3: {"grocery_store", "convenience_store", "organic_grocery_store", "supermarket", "produce_store", "food_and_beverage_store"}, 4: {"pharmacy", "drugstore"}}
+MAL_PUESTAS = {"Gales Servicios Financieros Ciudad Vieja"}  # su dirección es Rincón 453, pero el punto cae a más de un kilómetro; la de Rincón ya está
 FUERA = {"internet_cafe", "animal_cafe", "truck_gas_station", "coffee_roastery"}
 TIPOS = {"tapas_bar": "Tapas", "spanish_restaurant": "Cocina española", "mediterranean_restaurant": "Mediterráneo", "pizza_restaurant": "Pizza", "bakery": "Panadería", "italian_restaurant": "Italiano", "ice_cream_shop": "Heladería",
          "fast_food_restaurant": "Comida rápida", "burger_restaurant": "Hamburguesas", "bar_and_grill_restaurant": "Parrilla", "barbecue_restaurant": "Parrilla", "steakhouse": "Carnes", "cafeteria": "Cafetería", "chinese_restaurant": "Chino", "indian_restaurant": "Indio",
@@ -22,16 +23,34 @@ TIPOS = {"tapas_bar": "Tapas", "spanish_restaurant": "Cocina española", "medite
          "breakfast_and_brunch_restaurant": "Desayunos y brunch", "mexican_restaurant": "Mexicano", "thai_restaurant": "Tailandés", "asian_restaurant": "Asiático", "kebab_shop": "Kebab", "doner_kebab": "Kebab", "chicken_restaurant": "Pollo", "argentine_restaurant": "Argentino",
          "pub": "Pub", "cocktail_bar": "Cócteles", "wine_bar": "Vinos", "sports_bar": "Bar deportivo", "beer_bar": "Cervecería", "irish_pub": "Pub irlandés", "beach_bar": "Bar de playa", "hotel_bar": "Bar de hotel",
          "produce_store": "Frutería", "convenience_store": "Tienda pequeña", "organic_grocery_store": "Ecológico", "atm": "Cajero", "bank": "Banco", "bank_or_credit_union": "Banco"}
+# Casas de cambio: por el nombre, porque la categoría falla mucho (hay cajeros de bitcoin y puntos de pago metidos). Un Redpagos, un Abitab o un Western Union a secas no cuentan: no consta que cambien moneda.
+CAMBIO = re.compile(r"\bcambio\s+(?!de\b)\w|\b(varlix|indumex|cambilex|nixus|brimar|finacam|aeromar|casa cambiaria|gales servicios)\b|^gales$", re.I)
+CAMBIO_ES = re.compile(r"\b(eurochange|casa de cambio|money exchange|currency exchange)\b", re.I)
 MINIMO = {"mallorca": .77}
 CAJA = {"mallorca": (2.25, 39.2, 3.55, 40)}
 
 
+def casa(n):
+    n = re.sub(r"^redpagos\s+|\s+redpagos?$|\s*,\s*montevideo$", "", n, flags=re.I)
+    n = re.split(r"\s+[|]\s+|\s+-\s+Compro", n)[0].replace("Matríz", "Matriz")
+    return re.sub(r"\b[A-Z]{5,}\b", lambda m: m[0].title(), n)
+
+
+def clave(n):
+    return next((w for w in re.findall(r"\w+", n.lower()) if w not in ("cambio", "casa", "de", "servicios")), n)
+
+
 def main(carpeta):
     for tierra, regiones in (("mallorca", ["mallorca"]), ("uruguay", ["montevideo", "maldonado", "rocha"])):
-        tipos, l, vistos = {}, [], set()
+        tipos, l, vistos, casas = {}, [], set(), []
         for r in regiones:
             for x in pq.read_table(carpeta / f"{r}-place.parquet", columns=["geometry", "names", "basic_category", "taxonomy", "operating_status", "confidence", "phones"]).to_pylist():
                 c, t, n = BASICA.get(x["basic_category"]), (x["taxonomy"] or {}).get("primary"), " ".join(((x["names"] or {}).get("primary") or "").split())
+                es = x["basic_category"] in ("financial_service", "bank_or_credit_union") or t in ("currency_exchange", "accountant", "financial_advising")
+                if es and (CAMBIO_ES if r == "mallorca" else CAMBIO).search(n):
+                    if n not in MAL_PUESTAS and x["operating_status"] in (None, "open") and x["confidence"] >= (.77 if r == "mallorca" else .4):
+                        casas.append((x["confidence"], casa(n), *reversed(shapely.from_wkb(x["geometry"]).coords[0]), re.sub(r"[^\d+]", "", (x["phones"] or [""])[0]) or 0))
+                    continue
                 c = 1 if t in ("bakery", "cafeteria", "ice_cream_shop") else c
                 if c is None or not n or len(n) > 70 or x["operating_status"] not in (None, "open") or x["confidence"] < MINIMO.get(r, .6) or t in FUERA or (c in SOLO and t not in SOLO[c]):
                     continue
@@ -46,10 +65,19 @@ def main(carpeta):
                 nombre = TIPOS.get(t)
                 tel = re.sub(r"[^\d+]", "", (x["phones"] or [""])[0]) or 0
                 l.append([c, n, round(la * 1e5), round(lo * 1e5), tipos.setdefault(nombre, len(tipos)) if nombre else -1, tel])
+        # La misma casa sale varias veces, con nombres parecidos: se queda la ficha más segura, y el teléfono de la que lo tenga.
+        puestas = []
+        for f, n, la, lo, tel in sorted(casas, key=lambda x: (-x[0], x[1])):
+            m = next((y for y in puestas if abs(y[2] - la) < .0008 and abs(y[3] - lo) < .001 and ((tel and tel == y[5]) or clave(n) == clave(y[1]))), None)
+            if m:
+                m[5] = m[5] or tel
+            else:
+                puestas.append([8, n, la, lo, -1, tel])
+        l += [[c, n, round(la * 1e5), round(lo * 1e5), t, tel] for c, n, la, lo, t, tel in puestas]
         l.sort()
         p = RAIZ / f"data/locales-{tierra}.json"
         p.write_text(json.dumps({"fuente": "Overture Maps", "version": "2026-12-16", "cats": CATS, "tipos": list(tipos), "l": l}, ensure_ascii=False, separators=(",", ":")))
-        print(p.name, p.stat().st_size // 1024, "KB", len(l), [sum(x[0] == i for x in l) for i in range(8)])
+        print(p.name, p.stat().st_size // 1024, "KB", len(l), [sum(x[0] == i for x in l) for i in range(len(CATS))])
 
 
 main(Path(sys.argv[1]))

@@ -375,7 +375,7 @@
       if (!(d.rates?.USD > 0 && d.rates?.EUR > 0)) throw new Error('cambio sin datos');
       cambio = { usd: d.rates.USD, eur: d.rates.EUR, fecha: new Date(d.time_last_update_unix * 1000).toISOString().slice(0, 10), hasta: d.time_next_update_unix * 1000 };
       try { localStorage.setItem('cambio', JSON.stringify(cambio)); } catch { /* navegación privada */ }
-      if (document.querySelector('.entradas')) pintar();
+      if (document.querySelector('.entradas') || cercanos?.cat === 8) pintar();
     }).catch((e) => console.warn(e));
   }
   const conCambio = (t) => t.replace(/\{(\d+)\}/g, (_, n) => {
@@ -981,12 +981,13 @@
   }
 
   // ---------- restaurantes, súper, farmacias… ----------
-  const CATS = [['comer', 'Restaurantes', 'plato'], ['cafe', 'Cafés', 'cafe'], ['bar', 'Bares', 'copa'], ['super', 'Súper', 'carro'], ['farmacia', 'Farmacias', 'cruz'], ['dinero', 'Bancos y cajeros', 'billete'], ['gasolina', 'Gasolineras', 'gasolina'], ['hospital', 'Hospitales y clínicas', 'hospital']];
+  const CATS = [['comer', 'Restaurantes', 'plato'], ['cafe', 'Cafés', 'cafe'], ['bar', 'Bares', 'copa'], ['super', 'Súper', 'carro'], ['farmacia', 'Farmacias', 'cruz'], ['dinero', 'Bancos y cajeros', 'billete'], ['gasolina', 'Gasolineras', 'gasolina'], ['hospital', 'Hospitales y clínicas', 'hospital'], ['cambio', 'Casas de cambio', 'divisas']];
+  const EN_FILA = [0, 1, 2, 3, 4, 5, 8, 6, 7]; // cómo se ordenan los botones: el cambio, al lado de los bancos
   const locales = {}, pidiendoLocales = {};
   let cercanos = null; // {cat, ref, l, mas}
   const capaLocales = L.layerGroup().addTo(mapa);
   function cargarLocales(k = tierra) {
-    return (pidiendoLocales[k] ||= leer(`data/locales-${k}.json`).then((d) => (locales[k] = { version: d.version, l: d.l.map(([c, n, la, lo, t, tel]) => ({ c, n, lat: la / 1e5, lon: lo / 1e5, tipo: d.tipos[t] || '', tel, k: Rutas.normal(n) })) }))
+    return (pidiendoLocales[k] ||= leer(`data/locales-${k}.json`).then((d) => (locales[k] = { version: d.version, l: d.l.map(([c, n, la, lo, t, tel]) => ({ c, n, lat: la / 1e5, lon: lo / 1e5, tipo: d.tipos[t] || (c === 8 ? 'Casa de cambio' : ''), tel, k: Rutas.normal(n) })) }))
       .catch((e) => { delete pidiendoLocales[k]; throw e; }));
   }
   // Desde dónde se mide: donde estás, si estás en esta tierra y el mapa te enseña; si no, el centro de lo que se ve.
@@ -1001,6 +1002,7 @@
     if (panel !== 'locales') { $('menu').close(); elegido = null; }
     panel = 'locales'; mensaje = ''; siguiendo = false; verTodos = false;
     vigilar(); // para ver tu punto y medir desde ti
+    if (cat === 8 && tierra === 'uruguay') pedirCambio();
     const ref = referencia(delMapa);
     cercanos = { cat, ref, l: null };
     abrirHoja(); pintar();
@@ -1035,15 +1037,23 @@
   mapa.on('zoomend', colocarLocales);
   mapa.on('moveend', () => { const b = $('en-esta-zona'); if (b && cercanos) b.hidden = Rutas.metrosEntre(cercanos.ref.p, referencia(true).p) < 350; });
   function abrirLocal(x) { panel = null; mensaje = ''; elegido = { local: x, lat: x.lat, lon: x.lon }; siguiendo = false; abrirHoja(); pintar(); colocarLocales(); }
+  // Para comparar con lo que ofrece la casa de cambio, que siempre da algo menos.
+  function cuantoVale() {
+    if (tierra !== 'uruguay') return null;
+    if (!cambio) return nota('Sin conexión no sé a cuánto está hoy el peso.');
+    const v = (x) => (1 / x).toLocaleString('es', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return el('div', { class: 'cerca vale' }, icono('divisas'), el('span', {}, el('b', {}, `1 € = ${v(cambio.eur)} pesos · 1 US$ = ${v(cambio.usd)} pesos`), el('span', { class: 'menor' }, `Precio medio del ${fecha(cambio.fecha)}, de `, enlace('https://www.exchangerate-api.com', 'Exchange Rate API'), '. En la casa te darán algo menos: pregunta antes cuántos pesos recibes en total.')));
+  }
   function vistaLocales() {
     const [, titulo, ic] = CATS[cercanos.cat], { ref, l } = cercanos, v = l && (verTodos ? l : l.slice(0, 10));
     const cab = cabecera(ic, titulo, ref.yo ? 'De más cerca a más lejos de ti' : 'De más cerca a más lejos del centro del mapa', cerrarLocales);
     const otraZona = el('button', { type: 'button', class: 'gordo claro', id: 'en-esta-zona', hidden: true, onclick: () => verLocales(cercanos.cat, true) }, 'Buscar en esta zona del mapa');
     if (!l) return [cab, el('p', { class: 'bloque' }, 'Buscando…')];
-    return [cab, el('div', { class: 'par' }, otraZona),
+    return [cab, cercanos.cat === 8 && cuantoVale(), el('div', { class: 'par' }, otraZona),
       l.length ? v.map(({ x, d }) => { const z = zonaEn(x.lat, x.lon), n = clase(z); return el('button', { type: 'button', class: 'fila', onclick: () => { abrirLocal(x); verConmigo(x.lat, x.lon); } },
         el('span', { class: 'ficho', n: n === 'sd' ? 'yo' : n }, icono(ic)), el('span', {}, el('b', {}, x.n), el('span', { class: 'menor' }, [x.tipo, `a ${metros(d)}`].filter(Boolean).join(' · ')), nivel(z) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}: ${NOMBRE[nivel(z)].toLowerCase()}`))); }) : el('p', { class: 'bloque' }, 'No tengo ninguno aquí.'),
       l.length > v.length && boton('Ver más', () => { verTodos = true; pintar(); }, 'enlace'),
+      cercanos.cat === 8 && nota(tierra === 'uruguay' ? 'Solo están las que constan como casa de cambio en Montevideo, Maldonado y Rocha. Puede haber más.' : 'Solo están las que constan como casa de cambio. Puede haber más.'),
       nota('No sé si están abiertos ahora: ábrelos y mira el horario en Google Maps. Datos de ', enlace('https://overturemaps.org', 'Overture Maps'), `, versión del ${fecha(locales[tierra].version)}. Alguno puede haber cerrado.`)];
   }
   function vistaLocal() {
@@ -1051,15 +1061,15 @@
     const volver = () => { elegido = null; if (cercanos) panel = 'locales'; pintar(); colocarLocales(); };
     return [cartel(n, `${x.tipo || CATS[x.c][1].replace(/s$/, '')} · ${z ? `${nombreEn(z, x.lat, x.lon)}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, x.n, recomienda(z), volver),
       el('div', { class: 'par' }, boton('Ir aquí', () => irA({ nombre: x.n, lat: x.lat, lon: x.lon }), 'gordo', 'lugar')), botonesPlan(x.n, x.lat, x.lon),
-      el('div', { class: 'par' }, el('a', { class: 'gordo claro', href: 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query: `${x.n}, ${donde}` }), target: '_blank', rel: 'noopener' }, 'Horario y opiniones en Google Maps')),
+      el('div', { class: 'par' }, el('a', { class: 'gordo claro', href: 'https://www.google.com/maps/search/?' + new URLSearchParams({ api: '1', query: `${x.n}, ${donde}` }), target: '_blank', rel: 'noopener' }, 'Fotos, horario y opiniones en Google')),
       x.tel && el('div', { class: 'par' }, el('a', { class: 'gordo claro', href: 'tel:' + (x.tel[0] === '+' ? x.tel : pais().prefijo + x.tel.replace(/^0/, '')) }, 'Llamar')),
       nivel(z) >= 1 && bloque('Si vas', precauciones(z)), nivel(z) >= 1 && porque(z),
       nota('Google Maps recibe el nombre del sitio si lo abres. Datos: Overture Maps.')];
   }
   // Chips debajo del buscador, solo en la pantalla principal.
-  $('chips').replaceChildren(el('button', { type: 'button', class: 'pregunta', onclick: () => Chat.abrir() }, icono('chat'), 'Preguntar'), el('button', { type: 'button', id: 'chip-hacer', onclick: () => { if (panel === 'hacer') { panel = null; mensaje = ''; pintar(); } else abrirHacer(); } }), ...CATS.map(([, t, ic], i) => el('button', { type: 'button', onclick: () => (esteLocal(i) ? cerrarLocales() : verLocales(i)) }, icono(ic), t)));
+  $('chips').replaceChildren(el('button', { type: 'button', class: 'pregunta', onclick: () => Chat.abrir() }, icono('chat'), 'Preguntar'), el('button', { type: 'button', id: 'chip-hacer', onclick: () => { if (panel === 'hacer') { panel = null; mensaje = ''; pintar(); } else abrirHacer(); } }), ...EN_FILA.map((i) => [i, ...CATS[i]]).map(([i, , t, ic]) => el('button', { type: 'button', onclick: () => (esteLocal(i) ? cerrarLocales() : verLocales(i)) }, icono(ic), t)));
   const esteLocal = (i) => cercanos?.cat === i && (panel === 'locales' || !!elegido?.local);
-  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && !['locales', 'hacer'].includes(panel))); const on = !!Plan.viaje?.on, b = $('chip-hacer'); if (b.dataset.on !== String(on)) { b.dataset.on = on; b.replaceChildren(icono(on ? 'viaje' : 'sitios'), on ? 'Mi viaje' : 'Qué hacer'); } b.setAttribute('aria-pressed', String(panel === 'hacer')); [...$('chips').children].slice(2).forEach((b, i) => b.setAttribute('aria-pressed', String(esteLocal(i)))); }
+  function pintarChips() { $('chips').hidden = !!(guia || destino || (panel && !['locales', 'hacer'].includes(panel))); const on = !!Plan.viaje?.on, b = $('chip-hacer'); if (b.dataset.on !== String(on)) { b.dataset.on = on; b.replaceChildren(icono(on ? 'viaje' : 'sitios'), on ? 'Mi viaje' : 'Qué hacer'); } b.setAttribute('aria-pressed', String(panel === 'hacer')); [...$('chips').children].slice(2).forEach((b, i) => b.setAttribute('aria-pressed', String(esteLocal(EN_FILA[i])))); }
 
   // ---------- mi estancia ----------
   let nueva = null, traer = false; // nueva: {punto, dir, nombre, otro, vieja}
@@ -2337,7 +2347,7 @@
     resultados = buscarSitios(t).filter((r) => !punto || Rutas.metrosEntre([punto.lat, punto.lon], [r.lat, r.lon]) < 60000);
     const tal = punto && el('button', { type: 'button', class: 'fila', onclick: () => elegir({ nombre: t.slice(0, 80) }) }, el('span', { class: 'ficho', n: 'yo' }, icono('sitios')), el('span', {}, el('b', {}, `Apuntar «${t}»`), el('span', { class: 'menor' }, 'Solo el nombre, sin ponerlo en el mapa')));
     // «farmacia», «restaurantes», «súper»…: la lista de los más cercanos, lo primero.
-    const pal = Rutas.normal(t).replace(/^(un|una|el|la|los|las) /, '').replace(/ (cerca|cercan[oa]s?|aqui).*$/, ''), cat = eligiendo === 'destino' && pal.length > 2 ? CATS.findIndex(([, n]) => n.split(' y ').some((x) => { const y = Rutas.normal(x); return y.startsWith(pal) || pal === y.replace(/e?s$/, ''); }) || (pal.startsWith('supermercado') && n === 'Súper') || (pal === 'comer' && n === 'Restaurantes')) : -1;
+    const pal = Rutas.normal(t).replace(/^(un|una|el|la|los|las) /, '').replace(/ (cerca|cercan[oa]s?|aqui).*$/, ''), cat = eligiendo === 'destino' && pal.length > 2 ? CATS.findIndex(([, n]) => n.split(' y ').some((x) => { const y = Rutas.normal(x); return (y.startsWith(pal) && (n !== 'Casas de cambio' || pal.length > 8)) || pal === y.replace(/e?s$/, ''); }) || (pal.startsWith('supermercado') && n === 'Súper') || ((pal === 'comer' && n === 'Restaurantes') || (/^((casas? de )?cambi(o|ar)( (de )?(moneda|dinero|divisas?|dolares|euros|pesos))?|divisas?|moneda)$/.test(pal) && n === 'Casas de cambio'))) : -1;
     const atajo = cat >= 0 && el('button', { type: 'button', class: 'fila', onclick: () => { cerrarBusca(); if (destino) quitarDestino(); verLocales(cat); } }, el('span', { class: 'ficho', n: 'yo' }, icono(CATS[cat][2])), el('span', {}, el('b', {}, CATS[cat][1] + ' cerca'), el('span', { class: 'menor' }, 'Ver la lista y el mapa')));
     const faltan = pais().redes.some((r) => !Rutas.redes[r]);
     l.replaceChildren(...(atajo ? [atajo] : []), ...resultados.map((r) => fila(r)), ...(tal ? [tal] : []), ...((resultados.length || atajo || tal) && !faltan ? [] : [el('p', { class: 'menor', style: 'margin:18px 6px' }, faltan ? 'Cargando el callejero…' : 'No encuentro nada con ese nombre. Prueba solo con la calle, o toca el punto en el mapa.')]));
@@ -2692,12 +2702,12 @@
       })) };
     },
     async buscar_cerca({ tipo, texto: t, cerca_de: c, tierra: k }, acciones) {
-      const cat = CATS.findIndex(([x]) => x === tipo), p = await resolver(c, k);
+      const cat = tipo === 'dinero' && /cambi|divisa|moneda|exchange/i.test(t || '') ? 8 : CATS.findIndex(([x]) => x === tipo), p = await resolver(c, k);
       if (cat < 0) return { error: 'No conozco ese tipo de sitio.' };
       if (!p) return c ? noEsta(c) : NO_SE;
       await preparar(tierraDe(p.lat, p.lon));
       if (tierraDe(p.lat, p.lon) !== tierra) return { error: 'La persona está fuera de Uruguay y de Mallorca. Pregunta por qué zona busca.' };
-      const w = Rutas.normal(t || ''), l = losMasCerca(cat, [p.lat, p.lon], w ? 1e5 : 6).filter(({ x }) => !w || Rutas.normal(`${x.n} ${x.tipo}`).includes(w)).slice(0, 6);
+      const w = Rutas.normal(t || ''), l = losMasCerca(cat, [p.lat, p.lon], w ? 1e5 : 6).filter(({ x }) => !w || cat === 8 || Rutas.normal(`${x.n} ${x.tipo}`).includes(w)).slice(0, 6);
       for (const { x } of l.slice(0, 3)) acciones.push([x.n, () => { if (destino) quitarDestino(); abrirLocal(x); encuadrar([[x.lat, x.lon]], 17); }]);
       acciones.push(['Ver todos en el mapa', () => { if (destino) quitarDestino(); mapa.setView([p.lat, p.lon], 16, { animate: false }); verLocales(cat, !p.yo); }]);
       return { cerca_de: p.nombre, resultados: l.map(({ x, d }) => ({ nombre: x.n, tipo: x.tipo || undefined, a: metros(d), zona: zonaCorta(x.lat, x.lon), telefono: x.tel || undefined })), aviso: `${l.length ? '' : 'No hay ninguno con ese texto en los datos. '}No hay horarios, precios ni opiniones: están en el botón de Google Maps de cada sitio. Alguno puede haber cerrado (datos de ${locales[tierra].version}).` };
