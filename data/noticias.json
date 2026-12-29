@@ -1,6 +1,8 @@
 {
- "revisado": "2026-12-29T04:42-03:00",
- "fallos": [],
+ "revisado": "2026-12-29T12:00-03:00",
+ "fallos": [
+  "Montevideo Portal"
+ ],
  "noticias": [
   {
    "titular": "En libertad los ladrones de cajas fuertes cuyo botín superó los 2,5 millones de euros en Palma",
@@ -22,6 +24,80 @@
    "r": "mallorca",
    "zonas": [
     "Palma (sin más detalle)"
+   ]
+  },
+  {
+   "titular": "Intercambio de disparos en una pizzería terminó con un delincuente abatido y un policía gravemente herido",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/intercambio-disparos-una-pizzeria-termino-un-delincuente-abatido-y-un-policia-gravemente-herido-n5409175",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "La Figurita"
+   ],
+   "lugar": "Avenida General Garibaldi y Juan Paullier",
+   "lat": -34.8801,
+   "lon": -56.17181,
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/asi-fue-el-intento-rapina-una-pizzeria-la-figurita-que-termino-un-delincuente-abatido-y-un-policia-herido-n1027143",
+     "fecha": "2026-12-29"
+    },
+    {
+     "medio": "El Observador",
+     "url": "https://www.elobservador.com.uy/nacional/delincuente-murio-y-policia-esta-grave-intento-rapina-pizzeria-montevideo-n6068554",
+     "fecha": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "titular": "Asesinaron a un hombre en el barrio Peñarol: estaba junto a su hermano cuando dispararon desde una moto",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/asesinaron-un-hombre-el-barrio-penarol-estaba-junto-su-hermano-cuando-dispararon-una-moto-n5409174",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Peñarol, Lavalleja"
+   ],
+   "lugar": "Heine y Senen Rodríguez",
+   "lat": -34.82358,
+   "lon": -56.19761
+  },
+  {
+   "titular": "Rapiñero abatido en una pizzería de La Figurita había cometido al menos dos asaltos el día anterior",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/rapinero-abatido-una-pizzeria-la-figurita-habia-cometido-al-menos-dos-asaltos-el-dia-anterior-n1027153",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "La Blanqueada",
+    "Larrañaga"
+   ],
+   "lugar": "Thompson y Avenida Doctor Luis Alberto de Herrera",
+   "lat": -34.87587,
+   "lon": -56.1578
+  },
+  {
+   "titular": "Los dueños de un coche en Alcúdia pillan a un ladrón robando dentro y le retienen a pesar de que les atacó con una navaja",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778737/duenos-coche-alcudia-pillan-ladron-robando-dentro-retienen-pesar-les-ataco-una-navaja.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "r": "mallorca",
+   "zonas": [
+    "Alcúdia"
+   ]
+  },
+  {
+   "titular": "El Ico, detenido por apuñalar con un destornillador al dueño de un bar de Pere Garau para robarle",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778615/ico-detenido-por-apunalar-destornillador-dueno-bar-pere-garau-para-robarle.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "r": "mallorca",
+   "zonas": [
+    "Pere Garau"
    ]
   },
   {
@@ -796,6 +872,20 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778295/menor-roba-ciclomotor-tiene-accidente-64mg-ser-interceptado.html": "2026-12-28",
   "https://www.montevideo.com.uy/auc.aspx?987018": "2026-12-28",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778299/libertad-ladrones-cajas-fuertes-cuyo-botin-supero-millones-euros-palma.html": "2026-12-29",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778223/detenido-por-dar-paliza-hombre-para-robarle-3000-euros-acababa-ganar-salon-juegos-palma.html": "2026-12-29"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778223/detenido-por-dar-paliza-hombre-para-robarle-3000-euros-acababa-ganar-salon-juegos-palma.html": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/intercambio-disparos-una-pizzeria-termino-un-delincuente-abatido-y-un-policia-gravemente-herido-n5409175": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/asesinaron-un-hombre-el-barrio-penarol-estaba-junto-su-hermano-cuando-dispararon-una-moto-n5409174": "2026-12-29",
+  "https://www.subrayado.com.uy/rapinero-abatido-una-pizzeria-la-figurita-habia-cometido-al-menos-dos-asaltos-el-dia-anterior-n1027153": "2026-12-29",
+  "https://www.subrayado.com.uy/asi-fue-el-intento-rapina-una-pizzeria-la-figurita-que-termino-un-delincuente-abatido-y-un-policia-herido-n1027143": "2026-12-29",
+  "https://www.subrayado.com.uy/un-delincuente-abatido-y-un-policia-cti-intento-rapina-una-pizzeria-la-figurita-n1027142": "2026-12-29",
+  "https://www.elobservador.com.uy/nacional/delincuente-murio-y-policia-esta-grave-intento-rapina-pizzeria-montevideo-n6068554": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778885/conductor-ebrio-carne-falso-choca-contra-poste-del-tendido-electrico-indioteria.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778811/detenido-hombre-por-violar-joven-vivienda-abandonada-manacor.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778781/jueza-deja-libertad-ico-tras-apunalar-dueno-bar-pere-garau-destornillador.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778773/muere-hombre-sufrio-graves-quemaduras-tras-incendiarse-chabola-palma.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778757/vecino-mallorca-intenta-utilizar-por-segunda-vez-kit-espia-para-copiar-examen-conducir.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778737/duenos-coche-alcudia-pillan-ladron-robando-dentro-retienen-pesar-les-ataco-una-navaja.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778615/ico-detenido-por-apunalar-destornillador-dueno-bar-pere-garau-para-robarle.html": "2026-12-29",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778581/incendio-destruye-parque-infantil-plaza-iglesia-del-pont-inca.html": "2026-12-29"
  }
 }
