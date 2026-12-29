@@ -7,7 +7,7 @@ module.exports = [
     const libre = async (cuando) => { const r = await p.evaluate(() => (document.getElementById('hoja').getBoundingClientRect().top - document.querySelector('.busca').getBoundingClientRect().bottom) / innerHeight); ok(`media pantalla de mapa ${cuando}`, r >= 0.5, r); };
     await p.tap('#ubicar'); await p.hasta(/Estás/); await p.waitForTimeout(500); await libre('en un móvil normal');
     ok('baja: zona, nivel y una frase', await p.locator('.cartel .que, .cerca').first().isVisible() && !await p.locator('#contenido .solo-abierta').first().isVisible());
-    await p.setViewportSize({ width: 320, height: 568 }); await p.pestana('Más'); await p.pestana('Mapa'); await p.waitForTimeout(400); await libre('en uno pequeño');
+    await p.setViewportSize({ width: 320, height: 568 }); await p.pestana('Más'); await p.pestana('Mapa'); await p.waitForTimeout(400); await libre('en uno pequeño'); await p.evaluate(() => ponerCielo('noche')); await p.waitForTimeout(400); await libre('en uno pequeño, de noche'); await p.evaluate(() => ponerCielo('dia'));
     // Cada línea lleva a su pantalla, sin salirse por los lados, y se vuelve a la pestaña.
     for (const [t, l] of [['Explorar', ['Guardados']], ['Mi viaje', ['Mi ruta', 'Mi estancia', 'Cómo te mueves', 'Mis viajes']], ['Más', ['Destino', 'Noticias', 'Avisos en el móvil', 'Divisas', 'Taxis y bici', 'Usar sin conexión', 'Ajustes']]]) for (const x of l) {
       await p.pestana(t); await p.linea(x);

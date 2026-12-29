@@ -5,18 +5,20 @@
 // la primera mitad oscurece los colores de día y la segunda, los de noche, para que el texto siempre se lea.
 let tema = 'dia', aMano = false;
 const CIELO = {
-  dia: { papel: ['#ffffff', '#d9cfee'], hundido: ['#f1f0f6', '#c7bbe2'], linea: ['#e4e2ec', '#b5a8d4'], suave: ['#625d78', '#443d5e'], enlace: ['#1a5fc0', '#143f8a'] },
-  noche: { papel: ['#453b70', '#231d3f'], hundido: ['#554a84', '#322b54'], linea: ['#655a95', '#3d3563'], suave: ['#d6d0ec', '#b3adc9'], enlace: ['#b4e6fd', '#8dd6fa'] },
+  dia: { fondo: ['#f7f1e8', '#dccdc8'], papel: ['#fffdf9', '#e6d9d3'], hundido: ['#f0e9de', '#d3c4c0'], linea: ['#e6ddd0', '#c1b1af'], suave: ['#6a6270', '#4a4252'], accion: ['#2f5d6b', '#234958'] },
+  noche: { fondo: ['#3c374a', '#1e1c26'], papel: ['#4a4459', '#292633'], hundido: ['#575065', '#343040'], linea: ['#6a6279', '#423d50'], suave: ['#ded5dd', '#bdb3be'], accion: ['#bbe0e6', '#9ccbd3'] },
 };
 const mezcla = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 function pintarCielo() {
   const o = aMano ? Number(base === 'noche') : Sol.oscuro(Date.now(), ...alSol()), raiz = document.documentElement, medio = o > 0 && o < 1;
+  const era = tema;
   tema = o < 0.5 ? 'dia' : 'noche';
+  if (era !== tema) capa?.setStyle(estilo);
   const t = tema === 'dia' ? o * 2 : o * 2 - 1;
   raiz.dataset.momento = tema;
   for (const [k, [a, b]] of Object.entries(CIELO[tema])) medio ? raiz.style.setProperty('--' + k, mezcla(a, b, t)) : raiz.style.removeProperty('--' + k);
   mapa.getPane('tilePane').style.filter = !medio ? '' : tema === 'dia' ? `brightness(${(1 - 0.32 * t).toFixed(2)}) sepia(${(0.22 * t).toFixed(2)})` : `brightness(${(1.55 - 0.55 * t).toFixed(2)})`;
-  document.querySelector('meta[name=theme-color]').content = mezcla('#5cc8f5', '#231d3f', o);
+  document.querySelector('meta[name=theme-color]').content = mezcla('#f7f1e8', '#1e1c26', o);
   ponerFondo(tema);
 }
 // Con una hora de salida elegida, los avisos son los de esa hora mientras se mira ese viaje. La luz de la pantalla sigue siendo la de ahora.
@@ -71,6 +73,8 @@ const TIPOS = { playa: 'Playa', museo: 'Museo', naturaleza: 'Naturaleza', histor
 const COLORES = [[3, 'rojas'], [2, 'naranjas'], [1, 'amarillas'], ['bien', 'verdes'], ['gen', 'azules'], [0, 'grises']];
 const DE_CERCA = 13.5;
 mapa.createPane('sitios').style.zIndex = 590; // debajo de los avisos
+mapa.createPane('niveles').style.zIndex = 580; // debajo de los sitios
+mapa.getPane('niveles').style.pointerEvents = 'none';
 capas.sitios = L.layerGroup().addTo(mapa); capas.avisos = L.layerGroup().addTo(mapa);
 mapa.on('zoomend', acomodar);
 function cambiarCapa(k) {

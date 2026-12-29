@@ -40,7 +40,7 @@ function avanzar() {
 }
 function vistaGuia() {
   const parar = () => { guia = null; soltarPantalla(); pintar(); };
-  if (guia.quedan === undefined) return [cartel('0', '', 'Buscando tu ubicación…', 'Sal a un sitio abierto.', parar)];
+  if (guia.quedan === undefined) return [cartel('yo', '', 'Buscando tu ubicación…', 'Sal a un sitio abierto.', parar)];
   const z = zonaEn(posicion.lat, posicion.lon);
   if (guia.llegado) return [cartel(clase(z), z && z.properties.nombre, 'Has llegado', destino.nombre), el('div', { class: 'par' }, boton('Terminar', quitarDestino))];
   return [...tirasCerca(),

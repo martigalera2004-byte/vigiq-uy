@@ -18,7 +18,7 @@ function cabecera(ic, t, s, cerrar, mas) {
 function abrirMas(titulo, l) {
   const m = $('mas');
   $('mas-titulo').textContent = titulo;
-  $('mas-cuerpo').replaceChildren(...l.filter(Boolean).map((x) => { const dentro = [icono(x.ic), el('span', {}, el('b', {}, x.t), x.s && el('span', { class: 'menor' }, x.s))]; return el('button', { type: 'button', class: x.rojo ? 'rojo' : '', onclick: () => { m.close(); x.f(); } }, dentro); }));
+  $('mas-cuerpo').replaceChildren(...l.filter(Boolean).map((x) => { const dentro = [icono(x.ic), el('span', {}, el('b', {}, x.t), x.s && el('span', { class: 'menor' }, x.s))]; return el('button', { type: 'button', onclick: () => { m.close(); x.f(); } }, dentro); }));
   m.showModal();
 }
 $('cerrar-mas').onclick = () => $('mas').close();

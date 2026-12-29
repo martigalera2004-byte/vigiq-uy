@@ -3,6 +3,7 @@
 // ---------- mapa ----------
 const mapa = L.map('mapa', { zoomControl: false, minZoom: 3, zoomSnap: 0.5, worldCopyJump: true }).fitBounds(pais().vista);
 mapa.attributionControl.setPrefix(false);
+mapa.attributionControl.getContainer().addEventListener('click', (e) => { if (e.target.closest('.creditos')) abrirAcerca('fuentes'); }); // el resto de los créditos, en «Acerca de»
 const OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 let fondo = null;
 // Si el mapa moderno no arranca (móvil antiguo o servicio caído), se usa el clásico.
@@ -26,17 +27,11 @@ function ponerFondo(m) {
   const este = fondo = { m };
   Mapa.estilo(m).then((s) => {
     if (fondo !== este) return;
-    const c = L.maplibreGL({ style: s, attributionControl: { customAttribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ' + OSM } }).addTo(mapa), g = c.getMaplibreMap();
+    const c = L.maplibreGL({ style: s, attributionControl: { customAttribution: OSM + ' <button type="button" class="creditos">y otros</button>' } }).addTo(mapa), g = c.getMaplibreMap();
     este.capa = c;
     let listo = false;
     g.on('style.load', () => {
       listo = true; iconosFondo();
-      if (fondo?.m !== 'dia') return;
-      // Mar azul claro y calles blancas: el amarillo y el naranja se reservan para las zonas.
-      for (const l of g.getStyle().layers) {
-        if (l.id === 'water') g.setPaintProperty(l.id, 'fill-color', '#a9dcf3');
-        else if (l.type === 'line' && /^(road|bridge|tunnel)_/.test(l.id) && !/rail|path|pier|area/.test(l.id)) g.setPaintProperty(l.id, 'line-color', /casing/.test(l.id) ? '#cdd1e0' : '#ffffff');
-      }
     });
     g.on('error', (e) => { console.warn(e.error?.message); if (!listo) fondoClasico(); });
     setTimeout(() => { if (!listo) fondoClasico(); }, 12000);
@@ -56,7 +51,8 @@ dibujo.addTo(mapa);
 const estilo = (z) => {
   const n = clase(z);
   if (n === 'sd' || !seVe(z)) return { opacity: 0, fillOpacity: 0 };
-  return { color: COLOR[n], weight: n === 0 ? 1 : 1.6, opacity: 0.85, dashArray: z.properties.aprox ? '7 6' : null, fillColor: COLOR[n], fillOpacity: { 3: 0.42, 2: 0.36, 1: 0.32, bien: 0.26, gen: 0.2, 0: 0.07 }[n] };
+  const dia = tema === 'dia';
+  return { color: (dia ? BORDE : COLOR)[n], weight: n === 0 ? 1 : 1.4, opacity: dia ? 0.8 : n === 0 ? 0.3 : 0.7, dashArray: z.properties.aprox ? '7 6' : null, fillColor: COLOR[n], fillOpacity: (dia ? { 3: 0.52, 2: 0.52, 1: 0.5, bien: 0.5, gen: 0.45, 0: 0.2 } : { 3: 0.5, 2: 0.42, 1: 0.32, bien: 0.26, gen: 0.22, 0: 0.06 })[n] };
 };
 let altoHoja = 0; // mientras la hoja se mueve, dónde va a acabar
 // Deja libre lo que tapan el buscador y la hoja.
@@ -129,6 +125,33 @@ const MARCAS = {
   locales: (x) => L.marker([x.lat, x.lon], { title: x.n, alt: x.n, icon: L.divIcon({ className: 'local', iconSize: [38, 38], html: `<svg class="i" aria-hidden="true"><use href="#i-${CATS[x.c][2]}"/></svg>` }) }).on('click', () => abrirLocal(x)),
   paradas: (x) => { const t = Math.max(...x.rutas.map(([r]) => (r.linea.tipo === 3 ? 0 : r.linea.tipo))); return L.marker([x.lat, x.lon], { pane: 'paradas', title: 'Parada: ' + x.nombre, alt: 'Parada: ' + x.nombre, icon: L.divIcon({ className: 'parada', iconSize: [34, 34], html: `<svg class="i" aria-hidden="true"><use href="#i-${ICONO_VIAJE[t]}"/></svg>` }) }).on('click', () => { if (!guia) abrirParada(x); }); },
 };
+// Dónde cabe el dibujo del nivel: los puntos de dentro de la zona más alejados de sus bordes. Se calculan una vez, cuando la zona se ve.
+function centros(z) {
+  if (z.centros) return z.centros;
+  const [s, o, n, e] = z.caja, k = Math.cos((s * Math.PI) / 180), l = [];
+  const bordes = (z.geometry.type === 'Polygon' ? [z.geometry.coordinates] : z.geometry.coordinates).flat();
+  for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) {
+    const lat = s + ((n - s) * i) / 12, lon = o + ((e - o) * j) / 12;
+    if (!dentro(z, lat, lon)) continue;
+    let r = Infinity;
+    for (const b of bordes) for (let q = 1; q < b.length; q++) {
+      const ax = (b[q - 1][0] - lon) * k, ay = b[q - 1][1] - lat, dx = (b[q][0] - b[q - 1][0]) * k, dy = b[q][1] - b[q - 1][1], t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+      r = Math.min(r, Math.hypot(ax + t * dx, ay + t * dy));
+    }
+    l.push({ lat, lon, r: r / k }); // en grados de longitud, que son los que miden igual en todo el mapa
+  }
+  return (z.centros = l.sort((a, b) => b.r - a.r).slice(0, 8));
+}
+const niveles = new Map(); // zona: { clave, marca }
+function pintarNiveles(l) {
+  for (const [q, v] of niveles) if (!l.some(([z, n, x]) => z === q && v.clave === n + x.lat + x.lon)) { v.marca.remove(); niveles.delete(q); }
+  for (const [q, n, x] of l) {
+    if (niveles.has(q)) continue;
+    const marca = L.marker([x.lat, x.lon], { pane: 'niveles', interactive: false, keyboard: false, icon: L.divIcon({ className: 'nivel', iconSize: [20, 20] }) }).addTo(mapa);
+    marca.getElement().dataset.n = n; niveles.set(q, { clave: n + x.lat + x.lon, marca });
+  }
+}
+mapa.on('moveend', () => { if (mapa.getZoom() >= 9) acomodar(); });
 function acomodarYa() {
   const z = mapa.getZoom(), e = tamano(z), en = (x) => mapa.project([x.lat, x.lon], z), suyo = elegido && (elegido.aviso || elegido.sitio || elegido.puesto || elegido.parada || elegido.local);
   $('mapa').style.setProperty('--e', e.toFixed(3));
@@ -144,6 +167,15 @@ function acomodarYa() {
     if (si) { cajas.push(b); pintados.push([c, p, r]); } else motas.push([c, p]);
     quiero[c.capa].set(c.x, { mota: !si, suya: c === suya });
   }
+  // El dibujo de su nivel, dentro de cada zona donde quepa: el color solo no basta.
+  const marcas = [], vista = mapa.getBounds();
+  if (z >= 9) for (const q of zonas) {
+    const n = clase(q);
+    if (n === 'sd' || !seVe(q) || !vista.intersects([[q.caja[0], q.caja[1]], [q.caja[2], q.caja[3]]])) continue;
+    const s = centros(q).map((x) => [en(x), x]).find(([p, x]) => x.r * mapa.options.crs.scale(z) / 360 >= (nivel(q) >= 1 ? 12 : 24) && libre(caja(p, 11)));
+    if (s) { cajas.push(caja(s[0], 11)); marcas.push([q, n, s[1]]); }
+  }
+  pintarNiveles(marcas);
   // Un punto que cae debajo de un dibujo sobra, salvo que sea una noticia.
   const vistas = [];
   for (const [c, p] of motas) {

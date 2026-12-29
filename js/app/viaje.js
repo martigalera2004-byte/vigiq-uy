@@ -184,7 +184,7 @@ function editaNombre(x, q) {
 function opcionesPunto(q) {
   const x = Plan.viaje.puntos[q];
   return [{ ic: 'hora', t: 'Cambiar fechas', s: 'Los demás se recolocan solos', f: () => abrirFechas(q) }, { ic: 'lapiz', t: 'Cambiar nombre', f: () => nombrar(q) },
-    { ic: 'lugar', t: 'Corregirlo en el mapa', s: 'Si no cae donde es', f: () => marcar({ i: q, n: x.n, lat: x.lat, lon: x.lon }) }, { ic: 'cerrar', t: 'Quitar de mi ruta', rojo: true, f: () => quitarPunto(q) }];
+    { ic: 'lugar', t: 'Corregirlo en el mapa', s: 'Si no cae donde es', f: () => marcar({ i: q, n: x.n, lat: x.lat, lon: x.lon }) }, { ic: 'cerrar', t: 'Quitar de mi ruta', f: () => quitarPunto(q) }];
 }
 // Cambiar las fechas de un punto. Antes de guardar se ve cómo queda el viaje entero.
 function abrirFechas(q) {
@@ -344,7 +344,7 @@ function opcionesViaje() {
     n > 0 && { ic: 'compartir', t: 'Compartir', s: 'Con un enlace que lo abre en Vigía', f: () => abrirPanel('compartir') },
     { ic: 'viaje', t: 'Mis viajes', s: Plan.viajes.length ? `${Plan.viajes.length} guardado${Plan.viajes.length === 1 ? '' : 's'} en este móvil` : 'Aún no tienes ninguno', f: () => abrirPanel('viajes') },
     { ic: 'enviar', t: 'Tengo un enlace', s: 'De un viaje que te han pasado', f: tengoEnlace },
-    n > 0 && { ic: 'cerrar', t: 'Borrar el viaje', rojo: true, f: borrarViaje },
+    n > 0 && { ic: 'cerrar', t: 'Borrar el viaje', f: borrarViaje },
   ];
 }
 const recorridos = new Map(); // cómo se va de un sitio a otro: se calcula una vez

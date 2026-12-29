@@ -35,6 +35,30 @@ const Mapa = (() => {
     const s = JSON.parse((await r.text()).replaceAll(BASE, 'vigia://'));
     s.sources.openmaptiles = { type: 'vector', tiles: ['vigia://planet/{z}/{x}/{y}'], minzoom: 0, maxzoom: 14 };
     if (!s.layers.some((l) => l['source-layer'] === 'poi')) s.layers.push(...iconosDeNoche());
+    return calmar(s, TONOS[momento]);
+  }
+  // Mapa cálido y apagado, para que destaquen las zonas y los caminos. Un color por tipo de cosa, sin amarillos ni naranjas.
+  const TONOS = {
+    dia: { suelo: '#f3ede3', pueblo: '#ede5d9', verde: '#e0e3d2', arena: '#efe6d3', agua: '#c7d8da', casa: '#e5dbcf', calle: '#fffdf9', orilla: '#dcd2c5', senda: '#e9e0d3', tren: '#cbc1b5', raya: '#a99f97', letra: '#57505e', halo: '#f7f1e8', mar: '#5f7f87', dibujo: 0.7, relieve: 0.35 },
+    noche: { suelo: '#23212b', pueblo: '#282531', verde: '#262b2d', arena: '#2b2831', agua: '#17232b', casa: '#2f2c39', calle: '#423d4d', orilla: '#2b2834', senda: '#34303e', tren: '#3a3644', raya: '#6f667a', letra: '#c9bfc8', halo: '#1e1c26', mar: '#7f9ba4', dibujo: 0.7, relieve: 0 },
+  };
+  function calmar(s, t) {
+    for (const l of s.layers) {
+      const p = l.paint ||= {}, id = l.id;
+      if (l.type === 'background') p['background-color'] = t.suelo;
+      else if (l.type === 'raster') { p['raster-saturation'] = -0.7; p['raster-opacity'] = t.relieve; }
+      else if (l.type === 'fill') {
+        if (p['fill-pattern']) { p['fill-opacity'] = 0.25; continue; }
+        const verde = /wood|grass|park|wetland|pitch|track|cemetery/.test(id);
+        p['fill-color'] = /^water/.test(id) ? t.agua : verde ? t.verde : /sand/.test(id) ? t.arena : /building/.test(id) ? t.casa : /residential|school|hospital/.test(id) ? t.pueblo : /aeroway|pier/.test(id) ? t.senda : t.suelo;
+        if (p['fill-outline-color']) p['fill-outline-color'] = /building/.test(id) ? t.orilla : 'rgba(0,0,0,0)';
+      } else if (l.type === 'fill-extrusion') p['fill-extrusion-color'] = t.casa;
+      else if (l.type === 'line') p['line-color'] = /^waterway/.test(id) ? t.agua : /boundary/.test(id) ? t.raya : /rail/.test(id) ? t.tren : /park/.test(id) ? t.verde : /casing/.test(id) ? t.orilla : /path|pier|taxiway|runway/.test(id) ? t.senda : t.calle;
+      else if (l.type === 'symbol') {
+        p['text-color'] = /water/.test(id) ? t.mar : t.letra; p['text-halo-color'] = t.halo;
+        if (/^(poi|highway-shield|road_shield|airport)/.test(id)) p['icon-opacity'] = id === 'poi_transit' ? 0.4 : t.dibujo;
+      }
+    }
     return s;
   }
   // El estilo oscuro de OpenFreeMap no trae los dibujitos de tiendas y restaurantes. Son los mismos que los de día, con las letras claras.
@@ -42,7 +66,7 @@ const Mapa = (() => {
     const punto = ['match', ['geometry-type'], ['MultiPoint', 'Point'], true, false], rango = ['get', 'rank'];
     const capa = (id, minzoom, filtro, icono, forma) => ({ id, type: 'symbol', source: 'openmaptiles', 'source-layer': 'poi', minzoom, filter: filtro,
       layout: { 'icon-image': icono, 'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']], 'text-font': ['Noto Sans Italic'], 'text-max-width': 9, 'text-size': 12, ...forma },
-      paint: { 'text-color': '#c9c4dc', 'text-halo-color': '#17122c', 'text-halo-width': 1.2, 'icon-opacity': 0.85 } });
+      paint: { 'text-halo-width': 1.2 } });
     const dibujo = ['match', ['get', 'subclass'], ['florist', 'furniture'], ['get', 'subclass'], ['get', 'class']], debajo = { 'text-anchor': 'top', 'text-offset': [0, 0.6] };
     return [capa('poi_r20', 17, ['all', punto, ['>=', rango, 20]], dibujo, debajo), capa('poi_r7', 16, ['all', punto, ['>=', rango, 7], ['<', rango, 20]], dibujo, debajo), capa('poi_r1', 15, ['all', punto, ['>=', rango, 1], ['<', rango, 7]], dibujo, debajo),
       capa('poi_transit', 13, ['match', ['get', 'class'], ['airport', 'bus', 'rail'], true, false], ['to-string', ['get', 'class']], { 'icon-size': 0.7, 'text-anchor': 'left', 'text-offset': [0.9, 0] })];

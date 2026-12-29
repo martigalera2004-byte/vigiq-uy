@@ -16,6 +16,10 @@ Mapa de Montevideo y de la costa de Maldonado y Rocha para ir a pie. Dice qué z
 
 4 pestañas abajo (`js/app/pestanas.js`): Mapa, Explorar, Mi viaje y Más. La encendida sale de la pantalla que se ve. Lo que no necesita el mapa ocupa la pantalla entera; lo demás, la hoja de abajo. «Cómo te mueves» se guarda solo en el móvil. Lo propio de cada destino está en `js/tierras.js`.
 
+## Estilo
+
+Los colores, los 4 tamaños de letra, las 2 esquinas y los espacios (4, 8, 12, 16 y 24) están al principio de `css/app.css`; el resto los usa por su nombre. Las tonalidades del atardecer están en `CIELO` (`js/app/capas.js`) y las del mapa de fondo en `TONOS` (`js/mapa.js`). Cada nivel tiene color y dibujo (`[data-n]`), también dentro de su zona en el mapa. El rojo y el naranja son solo para avisos. La letra sigue el tamaño que la persona tiene puesto en el móvil.
+
 ## Búsqueda y caminos
 
 Todo se calcula en el móvil (`js/rutas.js`) con el callejero de `data/red-*.json`: ni la posición ni el destino se envían a ningún servidor. El dibujo del mapa sí se descarga de OpenFreeMap. El camino que evita zonas «alarga» los metros según el nivel; por el borde de una zona cuenta la cuarta parte. No es una garantía: no sabe de obras, luz ni gente, y puede unir calles que se cruzan a distinta altura.

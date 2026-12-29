@@ -74,10 +74,10 @@ function dibujarBus() {
   if (buses?.tipo === 'viajes') return dibujarViaje();
   if (buses?.tipo !== 'urbano' || !buses.lista.length || !viaje) return;
   const x = buses.lista[cual], l = x.paradas.map((p) => [p.lat, p.lon]);
-  for (const p of piernas(x)) { L.polyline(p.linea, { color: '#fff', weight: 9, interactive: false }).addTo(dibujo); L.polyline(p.linea, { color: '#1f6fd6', weight: 5, dashArray: '1 9', interactive: false }).addTo(dibujo); }
-  L.polyline(l, { color: '#fff', weight: 11, interactive: false }).addTo(dibujo);
-  L.polyline(l, { color: '#0a8f7f', weight: 6.5, interactive: false }).addTo(dibujo);
-  l.forEach((p, i) => L.circleMarker(p, { radius: i && i < l.length - 1 ? 2.5 : 7, color: '#0a8f7f', weight: i && i < l.length - 1 ? 0 : 4, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(dibujo));
+  for (const p of piernas(x)) { L.polyline(p.linea, { className: 'via-orilla', weight: 9, interactive: false }).addTo(dibujo); L.polyline(p.linea, { className: 'via', weight: 5, dashArray: '1 9', interactive: false }).addTo(dibujo); }
+  L.polyline(l, { className: 'via-orilla', weight: 11, interactive: false }).addTo(dibujo);
+  L.polyline(l, { className: 'via', weight: 6.5, interactive: false }).addTo(dibujo);
+  l.forEach((p, i) => L.circleMarker(p, { radius: i && i < l.length - 1 ? 2.5 : 7, className: 'via parada-via', weight: i && i < l.length - 1 ? 0 : 4, fillOpacity: 1, interactive: false }).addTo(dibujo));
 }
 function maps(como) {
   const p = new URLSearchParams({ api: '1', destination: `${destino.lat},${destino.lon}`, travelmode: como });
@@ -244,10 +244,10 @@ const puntoVehiculo = (t) => t.vivo?.gps ? { p: t.vivo.gps } : t.vivo?.metros ? 
 function dibujarViaje() {
   if (!buses.lista.length || !viaje) return;
   const o = buses.lista[cual], pies = piesDe(o);
-  for (const p of pies) if (p) { L.polyline(p.linea, { color: '#fff', weight: 9, interactive: false }).addTo(dibujo); L.polyline(p.linea, { color: '#1f6fd6', weight: 5, dashArray: '1 9', interactive: false }).addTo(dibujo); }
+  for (const p of pies) if (p) { L.polyline(p.linea, { className: 'via-orilla', weight: 9, interactive: false }).addTo(dibujo); L.polyline(p.linea, { className: 'via', weight: 5, dashArray: '1 9', interactive: false }).addTo(dibujo); }
   for (const t of o.tramos) {
     const l = Viajes.trazo(t.ruta, t.i, t.j);
-    L.polyline(l, { color: '#fff', weight: 11, interactive: false }).addTo(dibujo);
+    L.polyline(l, { className: 'via-orilla', weight: 11, interactive: false }).addTo(dibujo);
     L.polyline(l, { color: t.linea.color, weight: 6.5, interactive: false }).addTo(dibujo);
     t.paradas.forEach((p, i, a) => { const punta = !i || i === a.length - 1; L.circleMarker([p.lat, p.lon], { radius: punta ? 7 : 2.5, color: t.linea.color, weight: punta ? 4 : 0, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(dibujo); });
     const v = puntoVehiculo(t);
@@ -338,7 +338,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { pe
 function salidasDe(p, vivas) {
   const { fecha: f, min } = Viajes.ahora(), l = Viajes.proximas(p, f, min - 25, 40), usado = new Set(), porLinea = new Map();
   for (const v of vivas) {
-    const linea = Viajes.datos.lineas.find((x) => x.op === p.op && Viajes.misma(x.n, v.linea)) || { n: v.linea, color: '#625d78', letra: '#fff', tipo: 0 };
+    const linea = Viajes.datos.lineas.find((x) => x.op === p.op && Viajes.misma(x.n, v.linea)) || { n: v.linea, color: '#6a6270', letra: '#fff', tipo: 0 };
     const c = l.map((x, i) => ({ x, i, d: Math.abs(x.h - (v.prevista ?? v.h)) })).filter((y) => !usado.has(y.i) && y.x.linea === linea).sort((a, b) => a.d - b.d)[0];
     if (c && c.d <= (v.prevista !== undefined ? 6 : 25)) { usado.add(c.i); Object.assign(c.x, { vivo: v, h: v.h }); } else l.push({ linea, destino: v.destino, h: v.h, vivo: v });
     porLinea.set(linea, Math.max(porLinea.get(linea) || 0, v.h));

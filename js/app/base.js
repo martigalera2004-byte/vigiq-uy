@@ -1,6 +1,8 @@
 // Lo común: estado de la app, utilidades y geometría.
 'use strict';
-const COLOR = { 3: '#d6203c', 2: '#ff8126', 1: '#ffcf33', bien: '#4fc981', gen: '#7d8ff0', 0: '#8f8aa6' };
+const COLOR = { 3: '#c9404f', 2: '#ec9257', 1: '#f3ce73', bien: '#a8d3b0', gen: '#c5ceec', 0: '#ddd6ce' };
+// El borde de cada zona, de día: el mismo color, más oscuro. De noche, el mismo.
+const BORDE = { 3: '#a52f3e', 2: '#cf7437', 1: '#d3a63a', bien: '#79b186', gen: '#8f9dd0', 0: '#b8ada1' };
 const NOMBRE = { 3: 'Evitar', 2: 'Mucha precaución', 1: 'Atención', bien: 'Buena fama', gen: 'Sin alertas oficiales', 0: 'Sin avisos destacados', sd: 'Sin datos' };
 const CADUCA = { queja: 90, suceso: 30 }; // días que un aviso sigue en el mapa
 const CERCA_ZONA = 200, CERCA_AVISO = 200; // metros

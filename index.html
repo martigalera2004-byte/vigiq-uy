@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#5cc8f5">
+<meta name="theme-color" content="#f7f1e8">
 <meta name="apple-mobile-web-app-title" content="Vigía">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,12 +13,12 @@
 <meta property="og:title" content="Vigía">
 <meta property="og:description" content="Mapa para moverse por Uruguay y Mallorca: zonas, transporte y sitios">
 <meta property="og:image" content="https://martigalera2004-byte.github.io/vigiq-uy/img/icono-512.png">
-<link rel="icon" href="img/icono.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/icono-180.png?v=5">
+<link rel="icon" href="img/icono.svg?v=6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icono-180.png?v=6">
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=0abdb73d55">
+<link rel="stylesheet" href="css/app.css?v=6d343c16e9">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -223,7 +223,8 @@
     <p><b>Sin conexión.</b> En «Más», «Usar sin conexión» explica cómo poner el icono en el móvil y guardar el mapa. Sin conexión no llegan avisos nuevos.</p>
     <p><b>Uruguay o Mallorca.</b> La app elige sola según dónde estás o qué mapa miras. También puedes cambiar en «Más», «Destino».</p>
   </details>
-  <details><summary>Fuentes y licencias</summary>
+  <details id="fuentes"><summary>Fuentes y licencias</summary>
+    <p>Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
     <p>Denuncias: <a href="https://catalogodatos.gub.uy/dataset/ministerio-del-interior-delitos_denunciados_en_el_uruguay" target="_blank" rel="noopener">Ministerio del Interior</a>. Límites: INE. Calles y números: IDEUy y, en Mallorca, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Transporte: Intendencia de Montevideo, Dirección Nacional de Transporte, TIB y EMT Palma. Lugares: <a href="https://es.wikivoyage.org/wiki/Montevideo" target="_blank" rel="noopener">Wikiviajes</a>, Wikidata y Wikipedia (CC BY-SA). Fotos: <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, con autor y licencia en cada una. Mapa: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>, OpenMapTiles y OpenStreetMap.</p>
     <p>Horarios, teléfonos y webs de los locales: OpenStreetMap y Overture Maps. Las fuentes de cada zona están en su ficha, con fecha y enlace.</p>
   </details>
@@ -234,7 +235,7 @@
 <script src="vendor/leaflet/leaflet.js?v=dc71f8a688"></script>
 <script src="vendor/maplibre/maplibre-gl.js?v=b7943ba423"></script>
 <script src="vendor/maplibre/leaflet-maplibre-gl.js?v=1e6cf8cb3e"></script>
-<script src="js/mapa.js?v=d7f338919a"></script>
+<script src="js/mapa.js?v=7eb2fc7d93"></script>
 <script src="js/tierras.js?v=77e552a442"></script>
 <script src="js/sol.js?v=aadaa6792a"></script>
 <script src="js/rutas.js?v=7a47d31596"></script>
@@ -249,24 +250,24 @@
 <script src="js/tarjetas.js?v=7c796b33df"></script>
 <script src="js/estancia.js?v=4e6642b560"></script>
 <script src="js/chat.js?v=01715996d9"></script>
-<script src="js/app/base.js?v=a71430c010"></script>
-<script src="js/app/plano.js?v=d19a2cf5c1"></script>
+<script src="js/app/base.js?v=19ff248a96"></script>
+<script src="js/app/plano.js?v=371ac0024c"></script>
 <script src="js/app/noticias.js?v=4fe6858a39"></script>
 <script src="js/app/fichas.js?v=4dbb50ea10"></script>
-<script src="js/app/camino.js?v=c53d2da2c5"></script>
-<script src="js/app/transporte.js?v=b45d482873"></script>
+<script src="js/app/camino.js?v=55fda554f0"></script>
+<script src="js/app/transporte.js?v=5b26674208"></script>
 <script src="js/app/locales.js?v=6b61d2a8b7"></script>
-<script src="js/app/estancia.js?v=ca1c576534"></script>
-<script src="js/app/explorar.js?v=19ec6f8a4d"></script>
-<script src="js/app/viaje.js?v=13445f3213"></script>
-<script src="js/app/mas.js?v=ee90f5245c"></script>
+<script src="js/app/estancia.js?v=3025624f3c"></script>
+<script src="js/app/explorar.js?v=bc67d1a78b"></script>
+<script src="js/app/viaje.js?v=f48ae56c54"></script>
+<script src="js/app/mas.js?v=abff176075"></script>
 <script src="js/app/pestanas.js?v=77a25fd921"></script>
 <script src="js/app/emergencias.js?v=70efff52ff"></script>
 <script src="js/app/avisos.js?v=f1773848a7"></script>
-<script src="js/app/pantalla.js?v=1c44ea0098"></script>
+<script src="js/app/pantalla.js?v=ccb3d8ab0c"></script>
 <script src="js/app/buscador.js?v=08ebb0f162"></script>
-<script src="js/app/capas.js?v=37ceb5c0f9"></script>
-<script src="js/app/ubicacion.js?v=53e94b45d0"></script>
+<script src="js/app/capas.js?v=bfbfad055c"></script>
+<script src="js/app/ubicacion.js?v=cd1d25c31a"></script>
 <script src="js/app/consultas.js?v=c62af4a3d1"></script>
 <script src="js/app/arranque.js?v=09e82f86ca"></script>
 </body>

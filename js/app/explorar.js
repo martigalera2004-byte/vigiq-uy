@@ -50,7 +50,7 @@ function colocarPlan() {
   const ahora = JSON.stringify([d.length, ruta.length, panel === 'marcar', hacer.punto, tema, l.map((x) => [x.n, x.lat, x.lon, x.i, x.noches])]);
   if (ahora === planPintado) return;
   planPintado = ahora; capaPlan.clearLayers();
-  if (ruta.length > 1) for (const [color, weight] of [['#fff', 9], ['#1f6fd6', 5]]) L.polyline(ruta.map((x) => [x.lat, x.lon]), { color, weight, interactive: false, className: 'linea-viaje' }).addTo(capaPlan);
+  if (ruta.length > 1) for (const [clase, weight] of [['via-orilla', 9], ['via', 5]]) L.polyline(ruta.map((x) => [x.lat, x.lon]), { weight, interactive: false, className: 'linea-viaje ' + clase }).addTo(capaPlan);
   for (const x of l) L.marker([x.lat, x.lon], { title: x.n, alt: x.n, zIndexOffset: 500 - (x.i || 0), icon: L.divIcon({ className: 'mio-pin' + (d.length || ruta.length ? ' num' : '') + (ruta.length && x.i === (panel === 'marcar' ? dedo.i ?? Plan.viaje?.puntos.length ?? 0 : hacer.punto) ? ' este' : ''), iconSize: [34, 34], html: d.length || ruta.length ? `<b>${x.i + 1}</b>${ruta.length ? `<small>${x.noches ? conNoches(x.noches) : 'de día'}</small>` : ''}` : '<svg class="i" aria-hidden="true"><use href="#i-sitios"/></svg>' }) })
     .on('click', () => { if (guia || llega) return; if (d.length) abrirParadaViaje(x.i); else if (ruta.length) abrirPunto(x.i); else abrirGuardado(x); }).addTo(capaPlan);
   acomodar();

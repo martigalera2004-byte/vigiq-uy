@@ -81,7 +81,7 @@ function vistaAlojamiento() {
       if (!nombre) { mensaje = 'Escribe el nombre o pon la dirección.'; cont.scrollTop = 0; return pintar(); }
       ponerAlojamiento(n.q, { n: nombre, dir: n.dir, ...n.punto }); salir('Guardado.');
     }, 'gordo', 'ok'), n.punto && boton('Cómo llegar', () => { nueva = null; volverA({ nombre: n.nombre.trim() || n.dir || 'Tu estancia', ...n.punto }); destino.deViaje = true; }, 'gordo claro', 'aqui')),
-    x.casa && el('div', { class: 'par' }, boton('Quitarlo', () => { ponerAlojamiento(n.q, null); salir('Quitado.'); }, 'gordo claro rojo')),
+    x.casa && el('div', { class: 'par' }, boton('Quitarlo', () => { ponerAlojamiento(n.q, null); salir('Quitado.'); }, 'gordo claro')),
     candado('Solo en este móvil. No va en el enlace de «Compartir» ni le llega a Claude.')];
 }
 // La fila de cada sitio donde se pasa la noche.
@@ -115,7 +115,7 @@ function vistaEstancia() {
   const e = elegido.estancia, z = zonaEn(e.lat, e.lon);
   return [cartel(clase(z), z ? `${mayus(nombreEn(z, e.lat, e.lon))}: ${NOMBRE[clase(z)].toLowerCase()}` : 'Sin datos de la zona', e.nombre, recomienda(z), quitarElegido),
     el('div', { class: 'par' }, boton('Volver aquí', () => volverA(e), 'gordo', 'casa')), el('div', { class: 'par dos' }, boton('Cambiarla', () => (e.q !== undefined ? abrirAlojamiento(e.q) : nuevaEstancia(e)), 'gordo claro'),
-      boton('Quitarla', () => { e.q !== undefined ? ponerAlojamiento(e.q, null) : Estancia.quitar(e); elegido = null; abrirPanel('mios', 'miviaje'); mensaje = `«${e.nombre}» ya no está guardada.`; pintar(); }, 'gordo claro rojo')),
+      boton('Quitarla', () => { e.q !== undefined ? ponerAlojamiento(e.q, null) : Estancia.quitar(e); elegido = null; abrirPanel('mios', 'miviaje'); mensaje = `«${e.nombre}» ya no está guardada.`; pintar(); }, 'gordo claro')),
     !Estancia.oculta && e.dir && nota(e.dir), candado()];
 }
 function vistaMios() {
@@ -123,7 +123,7 @@ function vistaMios() {
   return [cabecera('casa', 'Mi estancia', 'Todo está solo en este móvil', null, () => [
       algo && { ic: 'enviar', t: 'Enviar el código', s: 'Para pasarlo a otro móvil. Lleva la dirección, tus sitios y tus viajes con sus fechas: mándalo solo a quien quieras', f: enviarCodigo },
       { ic: 'cambio', t: 'Tengo un código', s: 'El que has enviado desde el otro móvil', f: () => { traer = true; pintar(); $('codigo-estancia').focus(); } },
-      { ic: 'cerrar', t: 'Borrar todos mis datos', rojo: true, f: () => abrirPanel('borrar') }]),
+      { ic: 'cerrar', t: 'Borrar todos mis datos', f: () => abrirPanel('borrar') }]),
     l.length ? l.map((e) => el('button', { type: 'button', class: 'fila', onclick: () => { abrirEstancia(e); encuadrar([[e.lat, e.lon]], 16); } }, el('span', { class: 'ficho', n: 'yo' }, icono('casa')), el('span', {}, el('b', {}, e.nombre), el('span', { class: 'menor' }, e.q !== undefined ? `De tu viaje: ${e.en}` : dondeCae(e))))) : el('p', { class: 'bloque' }, 'Aún no has puesto ninguna. Guarda tu casa o tu hotel para volver con un toque.'),
     el('div', { class: 'par' }, boton(l.length ? 'Añadir otra' : 'Poner mi estancia', () => nuevaEstancia(), l.length ? 'gordo claro' : 'gordo', 'casa')),
     l.length > 0 && el('label', { class: 'casilla', style: 'margin-top:10px' }, el('input', { type: 'checkbox', checked: Estancia.oculta, onchange: (e) => { Estancia.ocultar(e.target.checked); pintar(); } }), 'Ocultarla en el mapa, para hacer capturas'),
@@ -147,7 +147,7 @@ function traerCodigo() {
 }
 const vistaBorrar = () => [cabecera('candado', 'Borrar todos mis datos', 'De este móvil. No se puede deshacer'),
   el('p', { class: 'bloque' }, 'Se borran tus estancias, tus sitios guardados, tus viajes, tus búsquedas, tus ajustes y los avisos en el móvil. El mapa guardado sin conexión se queda: no dice nada de ti.'),
-  el('div', { class: 'par' }, boton('Sí, borrar todo', borrarTodo, 'gordo claro rojo'), boton('No, dejarlo como está', cerrarPanel))];
+  el('div', { class: 'par' }, boton('Sí, borrar todo', borrarTodo, 'gordo claro'), boton('No, dejarlo como está', cerrarPanel))];
 async function borrarTodo() {
   avisa.si = false; Estancia.borrarTodo();
   try {

@@ -60,13 +60,13 @@ function dibujar() {
   if (viaje && origen) pin(origen.lat, origen.lon, 'meta salida').addTo(dibujo);
   if (modo === 'bus' && !guia) return dibujarBus();
   if (!viaje || viaje.fallo) return;
-  const noche = tema === 'noche', c = actual();
+  const c = actual();
   if (viaje.distintos && !guia) {
     const otro = viaje.cual === 'libre' ? 'corto' : 'libre';
-    L.polyline(viaje[otro].linea, { color: noche ? '#fff' : '#201a3a', weight: 4, opacity: 0.55, dashArray: '2 9', interactive: false }).addTo(dibujo);
+    L.polyline(viaje[otro].linea, { className: 'via', weight: 4, opacity: 0.6, dashArray: '2 9', interactive: false }).addTo(dibujo);
   }
-  L.polyline(c.linea, { color: '#fff', weight: 11, interactive: false }).addTo(dibujo);
-  L.polyline(c.linea, { color: '#1f6fd6', weight: 6.5, interactive: false }).addTo(dibujo);
+  L.polyline(c.linea, { className: 'via-orilla', weight: 11, interactive: false }).addTo(dibujo);
+  L.polyline(c.linea, { className: 'via', weight: 6.5, interactive: false }).addTo(dibujo);
 }
 
 const cruza = (c) => {

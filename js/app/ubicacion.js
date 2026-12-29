@@ -17,7 +17,7 @@ function llega(p) {
   if (/ubicación/.test(mensaje)) mensaje = '';
   const ll = [lat, lon];
   if (!marca) {
-    circulo = L.circle(ll, { radius: precision, color: '#1f6fd6', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(mapa);
+    circulo = L.circle(ll, { radius: precision, color: '#1f7bff', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(mapa);
     marca = L.marker(ll, { icon: L.divIcon({ className: 'yo', iconSize: [30, 30], html: '<svg viewBox="-75 -75 150 150" aria-hidden="true"><defs><radialGradient id="haz" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="72"><stop offset=".12" stop-color="#1f7bff" stop-opacity=".85"/><stop offset=".55" stop-color="#1f7bff" stop-opacity=".42"/><stop offset="1" stop-color="#1f7bff" stop-opacity="0"/></radialGradient></defs><path d="M0 0L-43 -59A73 73 0 0 1 43 -59z" fill="url(#haz)"/></svg><b></b>' }), interactive: false, keyboard: false, pane: 'yo' }).addTo(mapa); pintarRumbo();
   } else { marca.setLatLng(ll); circulo.setLatLng(ll).setRadius(precision); }
   $('ubicar').classList.remove('busca-gps');
