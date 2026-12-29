@@ -106,6 +106,14 @@ h2,h3,p{margin:0}
 .pasos-dias{display:grid;grid-template-columns:40px 44px 40px;align-items:center;border-radius:15px;background:var(--hundido)}.pasos-dias button{height:46px;font-size:24px;font-weight:600;border-radius:15px;color:var(--enlace)}.pasos-dias button:disabled{opacity:.35}
 .pasos-dias span{text-align:center;font-size:13px;line-height:1.1}.pasos-dias b{display:block;font-size:18px}
 .cuantos{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;font-weight:600}
+.ruta li{align-items:start}.ruta .num{margin-top:6px}.ruta li:not(.entre) .cual{grid-column:2/-1}.ruta .estar{grid-column:1/-1;padding:0 0 8px 44px}
+.estar .saltos{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 0;padding:4px;border-radius:15px;background:var(--hundido)}.estar .saltos button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 6px;border-radius:12px;background:none;line-height:1.1}.estar .saltos button[aria-pressed=true]{background:var(--mar)}.estar .saltos .i{width:18px;height:18px;flex:none}
+@media(max-width:350px){.ruta .estar{padding-left:0}.estar .saltos .i{display:none}}
+.estar .pasos-dias{grid-template-columns:44px minmax(44px,auto) 44px}.estar .pasos-dias b{padding:0 4px;white-space:nowrap}.estar .pasos-dias .fecha{font-size:16px}
+.ruta li.entre{grid-template-columns:minmax(0,1fr);gap:0;margin:8px 0 8px 15px;padding-left:20px;border-left:4px solid var(--mar);min-height:0}.ruta li.entre::before{display:none}
+.tarda{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;border-radius:15px;background:var(--hundido);text-align:left}.tarda>.i{color:var(--enlace);flex:none}.tarda>span:nth-of-type(1){flex:1}.tarda b,.tarda b+.menor{display:block}.tarda>.menor{text-align:right;max-width:8.5em}
+.tramo{list-style:none;margin:4px 0 0;padding:0 4px}.ruta .tramo li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:10px 0}.tramo li+li{border-top:1px solid var(--linea)}.tramo .i{color:var(--enlace);margin-top:1px}.tramo p{margin:0}.tramo .enlace{margin:0}
+.hecho .i{color:var(--enlace)}.itinerarios{list-style:none;margin:6px 0 0;padding:0}.itinerarios li{display:flex;align-items:center;gap:8px}.itinerarios li+li{border-top:1px solid var(--linea)}.itinerarios .cual{flex:1;min-height:56px;text-align:left}.itinerarios .cual b,.itinerarios .cual .menor{display:block}.papelera{min-width:44px;min-height:44px;border-radius:14px;color:var(--enlace);font-weight:600}
 .marcando .leaflet-marker-pane *{pointer-events:none!important}.marcando #mapa{cursor:crosshair}
 .mensaje-viaje{margin:8px 0 0;padding:14px;border-radius:18px;background:var(--hundido);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
 .vale{margin-top:10px}.vale .i{width:26px;height:26px;color:var(--enlace)}.vale .menor{display:block;margin-top:2px}

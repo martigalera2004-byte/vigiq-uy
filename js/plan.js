@@ -6,36 +6,69 @@ const Plan = (() => {
   // Lo que se lee, o llega de otro móvil, se revisa entero.
   const sitio = (x) => { const n = texto(x?.n, 90), lat = num(x?.lat), lon = num(x?.lon); return n ? { n, ...(lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : {}) } : null; };
   const parada = (x) => { const s = sitio(x); return s && { ...s, h: es(/^([01]\d|2[0-3]):[0-5]\d$/, x.h) || '12:00', por: texto(x.por, 220), z: texto(x.z, 60), ...(x.idea ? { idea: true } : {}), ...(x.mio ? { mio: true } : {}) }; };
-  // Un punto del viaje: un sitio y los días que se está. Los días van todos seguidos en «dias», por orden de punto.
-  const MAX_DIAS = 31, MAX_PUNTOS = 20, unDia = (d) => ({ titulo: texto(d?.titulo, 60), p: lista(d?.p, 12, parada) }), vacio = () => ({ titulo: '', p: [] });
-  const punto = (x) => { const s = sitio(x); return s && s.lat !== undefined ? { ...s, d: Math.max(0, Math.min(MAX_DIAS, Math.round(num(x.d) ?? 1))) } : null; };
+  // Un punto del viaje: un sitio donde se duerme («noches») o solo se pasa el día (0 noches), y entonces «o» dice qué día.
+  // Cada punto tiene sus días, el de llegada y el de salida incluidos; van todos seguidos en «dias», por orden de punto. Dos puntos pueden caer el mismo día del calendario.
+  const MAX_DIAS = 31, MAX_PUNTOS = 20, MAX_VIAJES = 8, unDia = (d) => ({ titulo: texto(d?.titulo, 60), p: lista(d?.p, 12, parada) }), vacio = () => ({ titulo: '', p: [] });
+  const entero = (x, max, si) => Math.max(0, Math.min(max, Math.round(num(x) ?? si)));
+  const punto = (x) => { const s = sitio(x); return s && s.lat !== undefined ? { ...s, noches: entero(x.noches, MAX_DIAS - 1, 0), o: entero(x.o, MAX_DIAS - 1, 0), ...(x.noches === undefined ? { d: entero(x.d, MAX_DIAS, 1) } : {}) } : null; };
   const ANTES = { montevideo: ['Montevideo', -34.9059, -56.1913], costa: ['Punta del Este', -34.9632, -54.944], mallorca: ['Palma', 39.5696, 2.6501] };
+  // En qué día del calendario cae cada punto. Donde se duerme se empieza el día que se sale del anterior. El que solo pasa el día cuelga del último sitio donde se duerme («base»): «o» son los días desde que se llegó allí.
+  function colocar(l) {
+    let base = null, hoy = 0;
+    return l.map((x, i) => {
+      if (!i && x.o) x = { ...x, o: 0 }; // el viaje empieza en el primer punto
+      if (x.noches) { const desde = base ? hoy : Math.max(hoy, x.o); base = { desde, noches: x.noches }; hoy = desde + x.noches; return { ...x, o: x.o, desde, base: null }; }
+      const o = base ? Math.min(x.o, base.noches) : x.o, desde = (base ? base.desde : 0) + o, r = { ...x, o, desde, base };
+      if (!base) hoy = Math.max(hoy, desde);
+      return r;
+    });
+  }
+  // Hasta diciembre de 2026 cada punto tenía «d» días, uno detrás de otro. Se conservan las fechas de cada uno: el último día en un sitio pasa a ser el de llegada al siguiente.
+  function deAntes(puntos, dias) {
+    let i = 0, base = null;
+    const nd = [], np = puntos.map(({ d = 1, ...x }, q) => {
+      d = Math.min(d, MAX_DIAS - i);
+      const suyos = dias.slice(i, i + d), ultimo = !puntos.slice(q + 1).length, noches = Math.max(0, ultimo ? d - 1 : d), y = { ...x, noches, o: noches ? 0 : i - (base ?? 0) };
+      for (let j = 0; j <= noches; j++) nd.push(suyos[j] || vacio());
+      if (noches) base = i;
+      i += d;
+      return y;
+    });
+    return [np, nd];
+  }
   function viaje(v) {
     if (!v || typeof v !== 'object') return null;
-    let puntos = lista(v.puntos, MAX_PUNTOS, punto), dias = lista(v.dias, MAX_DIAS, unDia);
+    let puntos = lista(v.puntos, MAX_PUNTOS, punto), dias = lista(v.dias, MAX_DIAS + MAX_PUNTOS, unDia);
     // Los viajes de antes no tenían puntos, solo destino y fechas: si ya había planes, se quedan todos en un punto.
     if (!v.puntos) { const a = dias.some((d) => d.p.length) && ANTES[v.donde?.[0]]; if (a) puntos = [{ n: a[0], lat: a[1], lon: a[2], d: dias.length }]; }
-    let quedan = MAX_DIAS;
-    puntos = puntos.map((x) => { const n = Math.min(x.d, quedan); quedan -= n; return { ...x, d: n }; });
-    const n = MAX_DIAS - quedan;
-    dias = Array.from({ length: n }, (_, i) => dias[i] || vacio());
-    return { on: v.on !== false, desde: es(DIA, v.desde), puntos, gustos: lista(v.gustos, 9, (x) => es(/^[a-z]{3,12}$/, x)), ritmo: ['tranquilo', 'normal', 'tope'].includes(v.ritmo) ? v.ritmo : 'normal', dias };
+    if (puntos.some((x) => x.d !== undefined)) [puntos, dias] = deAntes(puntos, dias);
+    // Ningún punto se sale del calendario: se recortan las noches que no quepan.
+    const suyos = []; let i = 0;
+    for (const x of puntos) { const l = dias.slice(i, (i += x.noches + 1)); suyos.push(l); }
+    for (let q = 0; q < puntos.length; q++) { const p = colocar(puntos)[q]; if (p.desde + p.noches >= MAX_DIAS) puntos[q] = { ...puntos[q], noches: Math.max(0, MAX_DIAS - 1 - p.desde) }; }
+    puntos = colocar(puntos).map(({ desde, base, ...x }) => x);
+    dias = puntos.flatMap((x, q) => Array.from({ length: x.noches + 1 }, (_, j) => suyos[q][j] || vacio()));
+    return { ...(es(/^[a-z0-9]{4,12}$/, v.id) ? { id: v.id } : {}), on: v.on !== false, desde: es(DIA, v.desde), puntos, gustos: lista(v.gustos, 9, (x) => es(/^[a-z]{3,12}$/, x)), ritmo: ['tranquilo', 'normal', 'tope'].includes(v.ritmo) ? v.ritmo : 'normal', dias };
   }
-  // Cada punto con sus días, para poder moverlo, alargarlo o quitarlo sin perder lo apuntado en los demás.
-  const porPuntos = (v) => { let i = 0; return v.puntos.map((x) => ({ ...x, desde: i, dias: v.dias.slice(i, (i += x.d)) })); };
-  const dePuntos = (v, l) => ({ ...v, puntos: l.map(({ n, lat, lon, dias }) => ({ n, lat, lon, d: dias.length })), dias: l.flatMap((x) => x.dias) });
-  const limpio = (x) => ({ guardados: lista(x?.guardados, MAX, sitio), idos: lista(x?.idos, MAX, sitio), viaje: viaje(x?.viaje) });
+  // Cada punto con lo suyo, para poder moverlo, alargarlo o quitarlo sin perder lo apuntado en los demás. «desde»: día del calendario; «i0»: su primer hueco en «dias»; «d»: cuántos días toca.
+  const porPuntos = (v) => { let i = 0; return colocar(v.puntos).map((x) => ({ ...x, d: x.noches + 1, i0: i, dias: v.dias.slice(i, (i += x.noches + 1)) })); };
+  const dePuntos = (v, l) => ({ ...v, puntos: l.map(({ n, lat, lon, noches, o }) => ({ n, lat, lon, noches, o })), dias: l.flatMap((x) => Array.from({ length: x.noches + 1 }, (_, j) => x.dias[j] || vacio())) });
+  // Días del calendario que ocupa el viaje, y en cuál cae un hueco de «dias».
+  const cuantos = (v) => colocar(v.puntos).reduce((m, x) => Math.max(m, x.desde + x.noches + 1), 0);
+  const enCalendario = (v, i) => { const x = porPuntos(v).find((y) => i >= y.i0 && i < y.i0 + y.d); return x ? x.desde + i - x.i0 : 0; };
+  const limpio = (x) => ({ guardados: lista(x?.guardados, MAX, sitio), idos: lista(x?.idos, MAX, sitio), viaje: viaje(x?.viaje), viajes: lista(x?.viajes, MAX_VIAJES, (y) => { const v = viaje(y); return v?.id && v.puntos.length ? v : null; }) });
   let d = limpio(null);
   try { d = limpio(JSON.parse(localStorage.getItem('plan'))); } catch { /* navegación privada */ }
   const normal = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   // El mismo sitio: igual nombre y, si se sabe dónde están los dos, a menos de unos 300 m.
   const mismo = (a, b) => normal(a.n) === normal(b.n) && (a.lat === undefined || b.lat === undefined || (Math.abs(a.lat - b.lat) < 0.003 && Math.abs(a.lon - b.lon) < 0.004));
+  const igual = (a, b) => JSON.stringify([a.desde, a.puntos, a.dias]) === JSON.stringify([b.desde, b.puntos, b.dias]);
   const guardar = () => { try { localStorage.setItem('plan', JSON.stringify(d)); return true; } catch { return false; } };
   const esta = (k, x) => d[k].some((y) => mismo(x, y));
   return {
-    mismo, guardar, porPuntos, dePuntos, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS,
-    get guardados() { return d.guardados; }, get idos() { return d.idos; }, get viaje() { return d.viaje; },
-    get vacio() { return !d.guardados.length && !d.idos.length && !d.viaje; },
+    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
+    get guardados() { return d.guardados; }, get idos() { return d.idos; }, get viaje() { return d.viaje; }, get viajes() { return d.viajes; },
+    get vacio() { return !d.guardados.length && !d.idos.length && !d.viaje && !d.viajes.length; },
     esta,
     // Pone o quita. Devuelve si ha quedado puesto.
     alternar(k, x) {
@@ -47,6 +80,19 @@ const Plan = (() => {
       return !habia;
     },
     ponerViaje(v) { d.viaje = v && viaje(v); return guardar(); },
+    // Itinerarios guardados aparte: copias del viaje, para tener varios.
+    get alDia() { const v = d.viaje, y = v?.id && d.viajes.find((x) => x.id === v.id); return !!y && igual(y, v); },
+    // Devuelve si se ha podido guardar. Si ya se había guardado, pone al día su copia.
+    guardarItinerario() {
+      if (!d.viaje?.puntos.length) return false;
+      const id = d.viaje.id || Date.now().toString(36), i = d.viajes.findIndex((x) => x.id === id);
+      if (i < 0 && d.viajes.length >= MAX_VIAJES) return false;
+      d.viaje = { ...d.viaje, id };
+      if (i < 0) d.viajes.unshift(d.viaje); else d.viajes[i] = d.viaje;
+      return guardar();
+    },
+    abrirItinerario(id) { const v = d.viajes.find((x) => x.id === id); if (v) d.viaje = { ...v, on: true }; return guardar(); },
+    quitarItinerario(id) { d.viajes = d.viajes.filter((x) => x.id !== id); return guardar(); },
     copia: () => d,
     // Junta lo que llega de otro móvil con lo que hay. El viaje de aquí no se pisa.
     juntar(x) {
@@ -54,6 +100,7 @@ const Plan = (() => {
       let c = 0;
       for (const k of ['guardados', 'idos']) for (const s of n[k]) if (!esta(k, s) && d[k].length < MAX) { d[k].push(s); c++; }
       if (n.viaje && !d.viaje) { d.viaje = n.viaje; c++; }
+      for (const v of n.viajes) if (d.viajes.length < MAX_VIAJES && !d.viajes.some((y) => y.id === v.id)) { d.viajes.push(v); c++; }
       if (c) guardar();
       return c;
     },

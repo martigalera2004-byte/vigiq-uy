@@ -852,11 +852,11 @@
   function vistaModos() {
     if (!viaje) return vistaCamino();
     const ok = !viaje.fallo, b = (buses?.tipo === 'urbano' || buses?.tipo === 'viajes') && buses.lista[0];
-    const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', pais().bus, b ? duracion(b.dura ?? b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Coche', '']];
+    const op = [['pie', 'A pie', ok ? tiempo(actual().metros) : ''], ['bus', pais().bus, b ? duracion(b.dura ?? b.llega - buses.min) : ''], ['bici', 'Bici', ok ? duracion(Math.max(1, actual().metros / 233)) : ''], ['coche', 'Coche', ((c) => (c ? aojo(c.min) : ''))(cocheAlDestino())]];
     return [
       el('div', { class: 'modos', role: 'group', 'aria-label': 'Cómo ir' }, op.map(([k, n, t]) => el('button', { type: 'button', 'aria-pressed': String(modo === k), 'aria-label': `${n} ${t}`, onclick: () => { modo = k; elegidoModo = true; porLargo = false; if (k === 'bus') buses ? verVivo() : calcularBuses(); pintar(); verCamino(); } }, icono(k), el('span', {}, t || n)))),
       el('p', { class: 'salida' }, el('span', {}, 'Desde: ', el('b', {}, viaje.de.nombre)), boton('Cambiar', () => abrirBusca('origen'), '')),
-      ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios()), el('div', { class: 'par' }, maps('driving'))]),
+      ...(modo === 'pie' ? vistaCamino() : modo === 'bus' ? vistaBus() : modo === 'bici' ? vistaBici() : [vistaCoche(), el('div', { class: 'bloque' }, el('h3', {}, 'Pide tu servicio fiable'), servicios()), el('div', { class: 'par' }, maps('driving'))]),
     ];
   }
 
@@ -1251,7 +1251,7 @@
   }
 
   // ---------- qué hacer y modo viaje ----------
-  let hacer = { vista: '', rato: 'tarde', tipo: '', cuantos: 4, l: null, clave: '', dia: 0, par: null, anadir: null, haciendo: '', antes: null, punto: null };
+  let hacer = { vista: '', rato: 'tarde', tipo: '', cuantos: 4, l: null, clave: '', dia: 0, par: null, anadir: null, haciendo: '', antes: null, punto: null, tramos: new Set(), borro: null };
   let eventos = [], apunte = null, pueblos = { uruguay: [], mallorca: [] };
   const RATOS = { hora: ['1 hora', 0, 1400], tarde: ['Media tarde', 0, 3600], dia: ['Todo el día', 4000, 75000] }; // metros en línea recta
   const GUSTOS = { playa: 'Playa', comer: 'Comer', paseo: 'Paseos', museo: 'Museos', historia: 'Historia', naturaleza: 'Naturaleza', faro: 'Miradores', noche: 'Salir de noche', raro: 'Poco conocidos' };
@@ -1271,14 +1271,16 @@
   const aEsaHora = (t, lat, lon) => (Sol.arriba(t, lat, lon) ? 'dia' : 'noche');
   const horaEn = (t, k) => new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', timeZone: TIERRAS[k].tz }).format(t);
   const tierraViaje = (v) => (v?.puntos.length ? tierraDe(v.puntos[0].lat, v.puntos[0].lon) : null) || tierra;
-  const puntoDelDia = (v, i) => Plan.porPuntos(v).findIndex((x) => i >= x.desde && i < x.desde + x.d);
-  const fechaDia = (v, i) => sumaDias(v.desde || hoyEn(tierraViaje(v)), i); // sin fecha de llegada se cuenta desde hoy, y no se enseña
+  const puntoDelDia = (v, i) => Plan.porPuntos(v).findIndex((x) => i >= x.i0 && i < x.i0 + x.d);
+  const fechaDia = (v, c) => sumaDias(v.desde || hoyEn(tierraViaje(v)), c); // «c»: día del calendario. Sin fecha de llegada se cuenta desde hoy, y no se enseña
+  const enCal = Plan.enCalendario; // de un hueco de «dias» a su día del calendario
+  const conNoches = (n) => (n === 1 ? '1 noche' : `${n} noches`);
 
   function abrirHacer(vista) {
     const v = Plan.viaje;
     hacer = { ...hacer, vista: vista || (v?.on ? 'viaje' : 'cerca'), punto: null, anadir: null, par: null, cuantos: 4 };
     // Durante el viaje se abre por el día de hoy.
-    if (hacer.vista === 'viaje' && v?.on && v.desde && !vista) { const i = Math.round((Date.parse(hoyEn(tierraViaje(v))) - Date.parse(v.desde)) / 864e5); if (i >= 0 && i < v.dias.length) { hacer.dia = i; hacer.punto = puntoDelDia(v, i); } }
+    if (hacer.vista === 'viaje' && v?.on && v.desde && !vista) { const i = Math.round((Date.parse(hoyEn(tierraViaje(v))) - Date.parse(v.desde)) / 864e5); const l = Plan.porPuntos(v), q = l.findLastIndex((x) => i >= x.desde && i < x.desde + x.d); if (q >= 0) { hacer.dia = l[q].i0 + i - l[q].desde; hacer.punto = q; } }
     if (hacer.vista === 'cerca') vigilar();
     if (destino) quitarDestino();
     abrirPanel('hacer');
@@ -1294,11 +1296,11 @@
   function colocarPlan() {
     const d = guia ? [] : situados(diaVisto()), ruta = guia || !enViaje() || d.length ? [] : panel === 'marcar' ? conMarca() : Plan.viaje.puntos;
     const l = d.length ? d : ruta.length ? ruta.map((x, i) => ({ ...x, i })) : guia || enViaje() || Estancia.oculta || ocultos.has('guardados') || mapa.getZoom() < DE_CERCA ? [] : Plan.guardados.filter((x) => x.lat !== undefined);
-    const ahora = JSON.stringify([d.length, ruta.length, panel === 'marcar', hacer.punto, tema, l.map((x) => [x.n, x.lat, x.lon, x.i, x.d])]);
+    const ahora = JSON.stringify([d.length, ruta.length, panel === 'marcar', hacer.punto, tema, l.map((x) => [x.n, x.lat, x.lon, x.i, x.noches])]);
     if (ahora === planPintado) return;
     planPintado = ahora; capaPlan.clearLayers();
     if (ruta.length > 1) for (const [color, weight] of [['#fff', 9], ['#1f6fd6', 5]]) L.polyline(ruta.map((x) => [x.lat, x.lon]), { color, weight, interactive: false, className: 'linea-viaje' }).addTo(capaPlan);
-    for (const x of l) L.marker([x.lat, x.lon], { title: x.n, alt: x.n, zIndexOffset: 500 - (x.i || 0), icon: L.divIcon({ className: 'mio-pin' + (d.length || ruta.length ? ' num' : '') + (ruta.length && x.i === (panel === 'marcar' ? dedo.i ?? Plan.viaje?.puntos.length ?? 0 : hacer.punto) ? ' este' : ''), iconSize: [34, 34], html: d.length || ruta.length ? `<b>${x.i + 1}</b>${ruta.length ? `<small>${x.d ? conDias(x.d) : 'de paso'}</small>` : ''}` : '<svg class="i" aria-hidden="true"><use href="#i-sitios"/></svg>' }) })
+    for (const x of l) L.marker([x.lat, x.lon], { title: x.n, alt: x.n, zIndexOffset: 500 - (x.i || 0), icon: L.divIcon({ className: 'mio-pin' + (d.length || ruta.length ? ' num' : '') + (ruta.length && x.i === (panel === 'marcar' ? dedo.i ?? Plan.viaje?.puntos.length ?? 0 : hacer.punto) ? ' este' : ''), iconSize: [34, 34], html: d.length || ruta.length ? `<b>${x.i + 1}</b>${ruta.length ? `<small>${x.noches ? conNoches(x.noches) : 'de día'}</small>` : ''}` : '<svg class="i" aria-hidden="true"><use href="#i-sitios"/></svg>' }) })
       .on('click', () => { if (guia) return; if (d.length) abrirParadaViaje(x.i); else if (ruta.length) abrirPunto(x.i); else abrirGuardado(x); }).addTo(capaPlan);
     acomodar();
   }
@@ -1411,7 +1413,7 @@
   function vistaGuardados() {
     const l = Plan.guardados, i = hacer.anadir, meter = (x) => { ponerEnDia(i, { ...x, h: '12:00', mio: true }); hacer.anadir = null; hacer.vista = 'viaje'; hacer.dia = i; hacer.punto = puntoDelDia(Plan.viaje, i); pintar(); verDia(); };
     return [
-      i !== null && el('p', { class: 'bloque' }, el('b', {}, `¿Qué añado al día ${i + 1}?`), ' Toca uno o busca otro.'),
+      i !== null && el('p', { class: 'bloque' }, el('b', {}, `¿Qué añado al día ${enCal(Plan.viaje, i) + 1}?`), ' Toca uno o busca otro.'),
       el('div', { class: 'par' }, boton(i === null ? 'Añadir un sitio mío' : 'Buscar un sitio', () => abrirBusca('plan'), i === null && l.length ? 'gordo claro' : 'gordo', 'lupa')),
       l.length ? el('div', { class: 'bloque' }, l.map((x) => filaSitio(x, x.lat === undefined ? 'No sale en mi mapa' : nombreDeZona(x.lat, x.lon), () => (i === null ? abrirGuardado(x) : meter(x))))) : el('p', { class: 'bloque' }, 'Aún no has guardado nada. Toca «Guardar» en cualquier sitio, o busca uno tuyo.'),
       i === null && Plan.idos.length > 0 && el('details', {}, el('summary', {}, `Ya he ido (${Plan.idos.length})`), Plan.idos.map((x) => filaSitio(x, 'No te lo vuelvo a proponer', () => abrirGuardado(x)))),
@@ -1420,17 +1422,19 @@
   }
 
   // ---------- modo viaje ----------
-  const mesDe = (iso) => iso.slice(0, 7), fechasDe = (v, x) => {
-    if (!v.desde || !x.d) return x.d ? (x.d === 1 ? `Día ${x.desde + 1}` : `Días ${x.desde + 1} a ${x.desde + x.d}`) : 'De paso';
-    const a = fechaDia(v, x.desde), b = fechaDia(v, x.desde + x.d - 1), f = (iso, mes) => diaCorto(iso, { weekday: 'short', day: 'numeric', ...(mes ? { month: 'short' } : {}) }).replace(',', '');
-    return a === b ? f(a, true) : `${f(a, mesDe(a) !== mesDe(b))} – ${f(b, true)}`;
+  const mesDe = (iso) => iso.slice(0, 7), fechaCorta = (iso, mes) => diaCorto(iso, { weekday: 'short', day: 'numeric', ...(mes ? { month: 'short' } : {}) }).replace(',', '');
+  const fechasDe = (v, x) => {
+    const a = x.desde, b = x.desde + x.noches;
+    if (!v.desde) return x.noches ? `Días ${a + 1} ${x.noches === 1 ? 'y' : 'a'} ${b + 1} · ${conNoches(x.noches)}` : `Día ${a + 1} · solo el día`;
+    const A = fechaDia(v, a), B = fechaDia(v, b);
+    return x.noches ? `${fechaCorta(A, mesDe(A) !== mesDe(B))} – ${fechaCorta(B, true)} · ${conNoches(x.noches)}` : `${fechaCorta(A, true)} · solo el día`;
   };
   function vistaHacer() {
     const h = hacer, v = Plan.viaje, viajando = h.vista === 'viaje';
     if (h.punto !== null && !v?.puntos[h.punto]) h.punto = null;
     const x = viajando && v?.on && h.punto !== null && Plan.porPuntos(v)[h.punto], n = v?.puntos.length || 0;
     const titulo = x ? x.n : viajando ? 'Mi viaje' : 'Qué hacer';
-    const sub = x ? `Punto ${h.punto + 1} · ${mayus(fechasDe(v, x))}` : viajando ? (n ? `${n === 1 ? '1 punto' : n + ' puntos'} · ${conDias(v.dias.length)}` : 'Tu ruta, punto a punto') : h.vista === 'guardados' ? 'Tus sitios' : desdeDonde().t;
+    const sub = x ? `Punto ${h.punto + 1} · ${mayus(fechasDe(v, x))}` : viajando ? (n ? `${n === 1 ? '1 punto' : n + ' puntos'} · ${conDias(Plan.cuantos(v))}` : 'Tu ruta, punto a punto') : h.vista === 'guardados' ? 'Tus sitios' : desdeDonde().t;
     return [cabecera(viajando ? 'viaje' : 'sitios', titulo, sub),
       elige('Qué ver', { cerca: 'Cerca, ahora', viaje: 'Mi viaje', guardados: 'Guardados' }, (k) => h.vista === k, (k) => { h.vista = k; if (k === 'cerca') vigilar(); h.anadir = null; h.punto = null; mensaje = ''; cont.scrollTop = 0; if (k === 'viaje' && v?.on) setTimeout(verDia); }, 'pestanas'),
       h.haciendo && pensando(h.haciendo),
@@ -1462,13 +1466,13 @@
     if (v.puntos.length && tierraDe(r.lat, r.lon) !== tierraViaje(v)) mensaje = `Este viaje es por ${TIERRAS[tierraViaje(v)].nombre}. Para otro sitio, borra antes este.`;
     else if (v.puntos.length >= Plan.MAX_PUNTOS) mensaje = `Caben ${Plan.MAX_PUNTOS} puntos como mucho.`;
     else if (ult && Plan.mismo(ult, { n, lat: r.lat, lon: r.lon })) mensaje = `${n} ya es tu último punto.`;
-    else guardarViaje({ ...Plan.dePuntos(v, [...Plan.porPuntos(v), { n, lat: r.lat, lon: r.lon, dias: v.dias.length < Plan.MAX_DIAS ? [Plan.diaVacio()] : [] }]), on: true });
+    else { const l = Plan.porPuntos(v); const cabe = Plan.cuantos(v) < Plan.MAX_DIAS; guardarViaje({ ...Plan.dePuntos(v, [...l, { n, lat: r.lat, lon: r.lon, noches: cabe ? 1 : 0, o: cabe ? 0 : Plan.MAX_DIAS, dias: [] }]), on: true }); }
     panel = 'hacer'; elegido = null; abrirHoja(); pintar(); verDia();
     if (!mensaje) $('ruta-fin')?.scrollIntoView({ block: 'nearest' });
   }
   // ---------- poner un punto con el dedo ----------
   let dedo = null; // {i: qué punto se mueve, o null si es nuevo; n: nombre; suyo: si el nombre lo ha puesto la persona; lat, lon}
-  const conMarca = () => { const l = (Plan.viaje?.puntos || []).slice(), x = { n: dedo.n, lat: dedo.lat, lon: dedo.lon, d: l[dedo.i]?.d ?? 1 }; if (dedo.lat !== undefined) dedo.i === null ? l.push(x) : (l[dedo.i] = x); return l; };
+  const conMarca = () => { const l = (Plan.viaje?.puntos || []).slice(), x = { n: dedo.n, lat: dedo.lat, lon: dedo.lon, noches: l[dedo.i]?.noches ?? 1 }; if (dedo.lat !== undefined) dedo.i === null ? l.push(x) : (l[dedo.i] = x); return l; };
   function marcar(m) {
     const v = Plan.viaje; dedo = { i: null, n: '', suyo: !!m.n, ...m };
     hacer.vista = 'viaje'; abrirPanel('marcar');
@@ -1509,27 +1513,53 @@
     const p = (pueblos[tierraDe(lat, lon)] || []).map((x) => [x[0], Rutas.metrosEntre([lat, lon], [x[1], x[2]])]).sort((a, b) => a[1] - b[1])[0];
     return p ? (p[1] < 2000 ? p[0] : `Cerca de ${p[0]}`) : 'Punto en el mapa';
   }
-  // Quitar un día no borra lo apuntado: pasa al día anterior de ese punto.
-  function ponerDias(i, n) {
-    const v = Plan.viaje, l = Plan.porPuntos(v), x = l[i], total = v.dias.length - x.d + n;
+  // Cambia un punto entero. Quitar noches no borra lo apuntado: pasa al último día que queda.
+  function cambiarPunto(i, f) {
+    const v = Plan.viaje, l = Plan.porPuntos(v), x = l[i], y = { ...x, ...f }, j = hacer.punto === i ? hacer.dia - x.i0 : 0, n = y.noches + 1, dias = x.dias.slice(0, n), sobran = x.dias.slice(n).flatMap((d) => d.p);
     mensaje = '';
-    if (total > Plan.MAX_DIAS) mensaje = `Caben ${Plan.MAX_DIAS} días como mucho.`;
-    else {
-      const dias = x.dias.slice(0, n), sobran = x.dias.slice(n).flatMap((d) => d.p);
-      while (dias.length < n) dias.push(Plan.diaVacio());
-      if (sobran.length && (!n || dias[n - 1].p.length + sobran.length > 12)) mensaje = `Antes quita lo que tienes apuntado en el último día de ${x.n}.`;
-      else { if (sobran.length) dias[n - 1] = { ...dias[n - 1], p: [...dias[n - 1].p, ...sobran].sort((a, b) => a.h.localeCompare(b.h)) }; l[i] = { ...x, dias }; hacer.antes = null; guardarViaje(Plan.dePuntos(v, l)); }
-    }
+    if (sobran.length && dias[n - 1].p.length + sobran.length > 12) { mensaje = `Antes quita algo de lo que tienes apuntado en ${x.n}: no cabe todo en un día.`; return pintar(); }
+    if (sobran.length) dias[n - 1] = { ...dias[n - 1], p: [...dias[n - 1].p, ...sobran].sort((a, b) => a.h.localeCompare(b.h)) };
+    l[i] = { ...y, dias };
+    // Las excursiones del día que se sale de aquí siguen siendo ese día aunque cambien las noches.
+    if (x.noches && y.noches) for (let q = i + 1; q < l.length && !l[q].noches; q++) if (l[q].o === x.noches) l[q] = { ...l[q], o: y.noches };
+    const w = Plan.dePuntos(v, l);
+    if (Plan.cuantos(w) > Plan.MAX_DIAS) { mensaje = `Caben ${Plan.MAX_DIAS} días como mucho.`; return pintar(); }
+    hacer.antes = null; guardarViaje(w);
+    if (hacer.punto !== null) { const z = Plan.porPuntos(Plan.viaje)[hacer.punto]; if (hacer.punto === i) hacer.dia = z.i0 + Math.min(j, z.d - 1); }
     pintar();
   }
-  const pasoDias = (x, i) => el('div', { class: 'pasos-dias', role: 'group', 'aria-label': `Días en ${x.n}` },
-    el('button', { type: 'button', 'aria-label': `Un día menos en ${x.n}`, disabled: !x.d, onclick: () => ponerDias(i, x.d - 1) }, '−'),
-    el('span', { 'aria-live': 'polite' }, el('b', {}, x.d), x.d === 1 ? 'día' : 'días'),
-    el('button', { type: 'button', 'aria-label': `Un día más en ${x.n}`, onclick: () => ponerDias(i, x.d + 1) }, '+'));
-  function abrirPunto(i) { const v = Plan.viaje; hacer.vista = 'viaje'; hacer.punto = i; hacer.dia = Plan.porPuntos(v)[i].desde; hacer.antes = null; panel = 'hacer'; mensaje = ''; abrirHoja(); pintar(); verDia(); }
+  const paso = (texto, menos, mas, dMenos, dMas) => el('div', { class: 'pasos-dias' }, el('button', { type: 'button', 'aria-label': dMenos, disabled: !menos, onclick: menos || null }, '−'), el('span', { 'aria-live': 'polite' }, texto), el('button', { type: 'button', 'aria-label': dMas, disabled: !mas, onclick: mas || null }, '+'));
+  // Dormir allí y cuántas noches, o solo pasar el día y cuál.
+  function estar(v, x, i) {
+    const l = Plan.porPuntos(v), dia = (c) => (v.desde ? fechaCorta(fechaDia(v, c)) : `Día ${c + 1}`), sinBase = !x.noches ? !x.base : !l.slice(0, i).some((y) => y.noches), tope = x.base ? x.base.noches : Plan.MAX_DIAS - 1;
+    // Al pasar de dormir a pasar el día, cae el mismo día que el punto anterior: lo normal en una excursión.
+    const soloDia = () => { const a = l[i - 1], q = a && l.slice(0, i).findLast((y) => y.noches); cambiarPunto(i, { noches: 0, o: a ? a.desde + a.noches - (q ? q.desde : 0) : 0 }); };
+    const min = x.noches && sinBase ? Math.max(0, ...l.slice(0, i).map((y) => y.desde)) : 0;
+    return el('div', { class: 'estar' },
+      el('div', { class: 'saltos elige', role: 'group', 'aria-label': `Qué haces en ${x.n}` },
+        el('button', { type: 'button', 'aria-pressed': String(x.noches > 0), onclick: () => { if (!x.noches) cambiarPunto(i, { noches: 1, o: x.base ? 0 : x.desde }); } }, icono('luna'), 'Duermo aquí'),
+        el('button', { type: 'button', 'aria-pressed': String(!x.noches), onclick: () => { if (x.noches) soloDia(); } }, icono('sol'), 'Solo el día')),
+      x.noches ? el('div', { class: 'cuantos' }, el('span', {}, 'Cuántas noches'), paso(el('b', {}, x.noches), x.noches > 1 && (() => cambiarPunto(i, { noches: x.noches - 1 })), () => cambiarPunto(i, { noches: x.noches + 1 }), `Una noche menos en ${x.n}`, `Una noche más en ${x.n}`)) : null,
+      i > 0 && (!x.noches || sinBase) ? el('div', { class: 'cuantos' }, el('span', {}, x.noches ? 'Qué día llegas' : 'Qué día vas'), paso(el('b', { class: 'fecha' }, dia(x.desde)), x.noches ? x.desde > min && (() => cambiarPunto(i, { o: x.desde - 1 })) : x.o > 0 && (() => cambiarPunto(i, { o: x.o - 1 })), (x.noches ? x.desde + x.noches < Plan.MAX_DIAS - 1 : x.o < tope) && (() => cambiarPunto(i, { o: (x.noches ? x.desde : x.o) + 1 })), `Un día antes en ${x.n}`, `Un día después en ${x.n}`)) : null);
+  }
+  // Los otros puntos que caen el mismo día. Al que se llega o del que se sale también cuenta.
+  const mismoDia = (v, c, q) => Plan.porPuntos(v).filter((y, i) => i !== q && c >= y.desde && c <= y.desde + y.noches);
+  function conQuien(v, x, q) {
+    if (x.noches) return '';
+    const l = mismoDia(v, x.desde, q), ex = l.filter((y) => !y.noches).map((y) => y.n), base = l.find((y) => y.noches);
+    return ex.length ? `Mismo día que ${ex.join(' y ')}` : base ? `Mismo día que estás en ${base.n}` : '';
+  }
+  function abrirPunto(i) { const v = Plan.viaje; hacer.vista = 'viaje'; hacer.punto = i; hacer.dia = Plan.porPuntos(v)[i].i0; hacer.antes = null; panel = 'hacer'; mensaje = ''; abrirHoja(); pintar(); verDia(); }
+  // Las paradas de bus entre ciudades que tocan para ir de un punto a otro.
+  function paradasLargas(a, b) {
+    const en = (x) => zonaEn(x.lat, x.lon)?.properties.region === 'montevideo', mvd = { i: Transporte.lugar('Montevideo'), d: 0, nombre: 'Montevideo' };
+    const o = en(a) ? mvd : Transporte.paradaPara(a.lat, a.lon, en(b) ? mvd.i : Transporte.paradaPara(b.lat, b.lon)?.i, true), d = o && (en(b) ? mvd : Transporte.paradaPara(b.lat, b.lon, o.i, false));
+    if (!o || !d) return { fallo: 'No tengo ninguna parada de bus con horario cerca de uno de los dos puntos.' };
+    return o.i === d.i ? { fallo: `${a.n} y ${b.n} comparten la misma parada de bus: están muy cerca.` } : { o, d };
+  }
   // Cómo ir de un punto al siguiente, el día que toca.
   async function irDePunto(v, i) {
-    const [a, b] = Plan.porPuntos(v).slice(i, i + 2), k = tierraViaje(v), hoy = hoyEn(k), dia = v.desde ? fechaDia(v, Math.min(b.desde, Math.max(0, v.dias.length - 1))) : hoy, f = dia < hoy ? hoy : dia;
+    const [a, b] = Plan.porPuntos(v).slice(i, i + 2), k = tierraViaje(v), hoy = hoyEn(k), f = diaDelTramo(v, b);
     const enMvd = (x) => zonaEn(x.lat, x.lon)?.properties.region === 'montevideo';
     if (tierra !== k) ponerTierra(k);
     if (k === 'mallorca' || (enMvd(a) && enMvd(b))) {
@@ -1539,8 +1569,8 @@
       return;
     }
     try { await Transporte.cargar('largos'); } catch { mensaje = 'No se han podido cargar los horarios. Comprueba la conexión.'; return pintar(); }
-    const mvd = { i: Transporte.lugar('Montevideo'), d: 0 }, o = enMvd(a) ? mvd : Transporte.paradaPara(a.lat, a.lon, enMvd(b) ? mvd.i : Transporte.paradaPara(b.lat, b.lon)?.i, true), d = o && (enMvd(b) ? mvd : Transporte.paradaPara(b.lat, b.lon, o.i, false));
-    if (!o || !d || o.i === d.i) { mensaje = !o || !d ? 'No tengo ninguna parada de bus con horario cerca de uno de los dos puntos.' : `${a.n} y ${b.n} comparten la misma parada de bus: están muy cerca.`; cont.scrollTop = 0; return pintar(); }
+    const { o, d, fallo } = paradasLargas(a, b);
+    if (fallo) { mensaje = fallo; cont.scrollTop = 0; return pintar(); }
     const ojo = (x, p) => (p.d > 3000 ? `La parada con horario más cercana a ${x.n} está a ${metros(p.d)}: ${p.nombre}.` : '');
     largo = { o: o.i, d: d.i, fecha: f, notao: ojo(a, o), notad: ojo(b, d), vuelve: true };
     abrirPanel('largos');
@@ -1549,7 +1579,7 @@
   // ---------- compartir el itinerario: un mensaje normal, que la persona ve antes y envía ella ----------
   const comparte = { fechas: false, planes: true };
   function textoViaje(v) {
-    const l = Plan.porPuntos(v), sin = comparte.fechas ? v : { ...v, desde: '' }, dias = v.dias.length;
+    const l = Plan.porPuntos(v), sin = comparte.fechas ? v : { ...v, desde: '' }, dias = Plan.cuantos(v);
     const t = [`Mi itinerario por ${TIERRAS[tierraViaje(v)].nombre}${dias ? ` (${dias} ${dias === 1 ? 'día' : 'días'})` : ''}`];
     l.forEach((x, i) => {
       t.push('', `${i + 1}. ${x.n}: ${fechasDe(sin, x)}`);
@@ -1569,30 +1599,31 @@
       nota('Tu estancia y tus sitios guardados no van dentro.')];
   }
   function vistaRuta() {
-    const v = Plan.viaje || viajeNuevo(), l = Plan.porPuntos(v), n = l.length, lejos = (d) => (d < 10000 ? metros(d) : `${Math.round(d / 1000)} km`);
-    if (!v.on) return [el('p', { class: 'bloque' }, 'El modo viaje está apagado. Tu ruta sigue guardada.'), el('div', { class: 'par' }, boton('Encender el modo viaje', () => { Plan.ponerViaje({ ...v, on: true }); pintar(); verDia(); }, 'gordo', 'viaje'), boton('Borrar este viaje', borrarViaje, 'gordo claro rojo'))];
+    const v = Plan.viaje || viajeNuevo(), l = Plan.porPuntos(v), n = l.length;
+    if (!v.on) return [el('p', { class: 'bloque' }, 'El modo viaje está apagado. Tu ruta sigue guardada.'), el('div', { class: 'par' }, boton('Encender el modo viaje', () => { Plan.ponerViaje({ ...v, on: true }); pintar(); verDia(); }, 'gordo', 'viaje'), boton('Borrar este viaje', borrarViaje, 'gordo claro rojo')), misItinerarios(v)];
     return [
-      !n && el('p', { class: 'bloque' }, 'Añade los sitios a los que vas a ir. Los uno con una línea en el mapa y tú pones cuántos días estás en cada uno.'),
-      n > 0 && el('div', { class: 'par' }, boton('Compartir el itinerario', () => abrirPanel('compartir'), 'gordo claro', 'compartir')),
+      !n && el('p', { class: 'bloque' }, 'Añade los sitios a los que vas a ir. Los uno con una línea en el mapa y tú dices si duermes allí o solo pasas el día.'),
+      n > 0 && el('div', { class: 'par dos', id: 'ruta-guardar' }, Plan.alDia ? el('button', { type: 'button', class: 'gordo claro hecho', onclick: () => { mensaje = 'Ya está guardado en este móvil, tal como lo ves.'; pintar(); } }, icono('ok'), 'Guardado') : boton('Guardar', guardarItinerario, 'gordo', 'bajar'), boton('Compartir', () => abrirPanel('compartir'), 'gordo claro', 'compartir')),
       n > 0 && el('ol', { class: 'ruta' }, l.map((x, i) => [
-        el('li', {}, el('span', { class: 'num', 'aria-hidden': 'true' }, i + 1), el('button', { type: 'button', class: 'cual', onclick: () => abrirPunto(i) }, el('b', {}, x.n), el('span', { class: 'menor' }, mayus(fechasDe(v, x))), x.dias.some((d) => d.p.length) && el('span', { class: 'menor' }, ((c) => (c === 1 ? '1 sitio apuntado' : `${c} sitios apuntados`))(x.dias.reduce((s, d) => s + d.p.length, 0)))), pasoDias(x, i)),
-        i < n - 1 && el('li', { class: 'entre' }, el('span', { class: 'menor' }, `${lejos(Rutas.metrosEntre([x.lat, x.lon], [l[i + 1].lat, l[i + 1].lon]))} en línea recta`), boton('Ver bus', () => irDePunto(v, i), 'enlace', 'bus')),
+        el('li', {}, el('span', { class: 'num', 'aria-hidden': 'true' }, i + 1), el('button', { type: 'button', class: 'cual', onclick: () => abrirPunto(i) }, el('b', {}, x.n), el('span', { class: 'menor' }, mayus(fechasDe(v, x))), conQuien(v, x, i) && el('span', { class: 'menor' }, conQuien(v, x, i)), x.dias.some((d) => d.p.length) && el('span', { class: 'menor' }, ((c) => (c === 1 ? '1 sitio apuntado' : `${c} sitios apuntados`))(x.dias.reduce((s, d) => s + d.p.length, 0)))), estar(v, x, i)),
+        i < n - 1 && entrePuntos(v, i),
       ])),
       el('div', { class: 'par', id: 'ruta-fin' }, boton(n ? 'Añadir otro punto' : 'Añadir el primer punto', () => { mensaje = ''; abrirBusca('punto'); }, 'gordo', 'lugar')),
       nota(n ? 'Toca un punto para apuntar qué ver allí, moverlo o quitarlo.' : 'También puedes tocar el mapa y darle a «Añadir a mi viaje».'),
       hacer.antes && el('div', { class: 'par' }, boton('Dejarlo como estaba', () => { Plan.ponerViaje(hacer.antes); hacer.antes = null; mensaje = ''; pintar(); verDia(); }, 'gordo claro', 'cambio')),
-      n > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Qué día empiezas'), el('div', { class: 'fechas' }, el('input', { type: 'date', id: 'viaje-desde', value: v.desde, 'aria-label': 'Qué día empiezas el viaje', onchange: (e) => { guardarViaje({ ...Plan.viaje, desde: e.target.value }); pintar(); } }), el('p', { class: 'menor' }, v.desde ? `Acabas el ${diaCorto(fechaDia(v, Math.max(0, v.dias.length - 1)))}.` : 'Si lo pones, verás la fecha de cada punto.'))),
+      n > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Qué día empiezas'), el('div', { class: 'fechas' }, el('input', { type: 'date', id: 'viaje-desde', value: v.desde, 'aria-label': 'Qué día empiezas el viaje', onchange: (e) => { guardarViaje({ ...Plan.viaje, desde: e.target.value }); pintar(); } }), el('p', { class: 'menor' }, v.desde ? `Acabas el ${diaCorto(fechaDia(v, Math.max(0, Plan.cuantos(v) - 1)))}.` : 'Si lo pones, verás la fecha de cada punto.'))),
       n > 1 && el('div', { class: 'par dos' }, boton('Ver en el mapa', () => { ponerHoja(false); verDia(); }, 'gordo claro', 'zona'), el('a', { class: 'gordo claro', href: rutaGoogle(l), target: '_blank', rel: 'noopener' }, icono('coche'), 'En coche')),
       n > 1 && nota('«En coche» abre Google Maps, y le llegan los puntos de tu ruta, sin fechas.'),
       candado(),
       n > 0 && el('div', { class: 'par dos' }, boton('Apagar modo viaje', () => { Plan.ponerViaje({ ...v, on: false }); hacer.vista = 'cerca'; mensaje = 'Modo viaje apagado. Tu ruta sigue en «Mi viaje».'; cont.scrollTop = 0; pintar(); }, 'gordo claro'), boton('Borrar el viaje', borrarViaje, 'gordo claro rojo')),
+      misItinerarios(v),
     ];
   }
   const recorridos = new Map(); // cómo se va de un sitio a otro: se calcula una vez
   const claveIr = (a, b, m) => [a.lat, a.lon, b.lat, b.lon, m, !!Rutas.redDe(a.lat, a.lon)].join();
   // Las paradas de un día con lo que calcula el móvil: si es de noche, el nivel de la zona y cómo se llega desde la anterior.
   function delDia(v, i) {
-    const k = tierraViaje(v), iso = fechaDia(v, i), casa = Estancia.lista.find((x) => tierraDe(x.lat, x.lon) === k);
+    const k = tierraViaje(v), iso = fechaDia(v, enCal(v, i)), casa = Estancia.lista.find((x) => tierraDe(x.lat, x.lon) === k);
     let antes = casa;
     const l = v.dias[i].p.map((x, j) => {
       const hay = x.lat !== undefined, m = aEsaHora(instante(iso, x.h, k), ...(hay ? [x.lat, x.lon] : TIERRAS[k].centro)), r = { x, j, m, z: hay ? zonaEn(x.lat, x.lon) : zonaPorNombre(x.z, k) || zonaPorNombre(x.n, k), de: antes, desdeCasa: antes === casa };
@@ -1621,21 +1652,20 @@
   function vistaPunto(v, x) {
     const h = hacer, q = h.punto, z = zonaEn(x.lat, x.lon), l = Plan.porPuntos(v);
     const todo = () => { h.punto = null; h.antes = null; mensaje = ''; cont.scrollTop = 0; pintar(); verDia(); };
-    const mover = (a) => { const [y] = l.splice(q, 1); l.splice(q + a, 0, y); guardarViaje(Plan.dePuntos(v, l)); h.punto = q + a; h.dia = Plan.porPuntos(Plan.viaje)[h.punto].desde; mensaje = `Ahora es el punto ${h.punto + 1}.`; cont.scrollTop = 0; pintar(); };
+    const mover = (a) => { const [y] = l.splice(q, 1); l.splice(q + a, 0, y); guardarViaje(Plan.dePuntos(v, l)); h.punto = q + a; h.dia = Plan.porPuntos(Plan.viaje)[h.punto].i0; mensaje = `Ahora es el punto ${h.punto + 1}.`; cont.scrollTop = 0; pintar(); };
     const quitar = () => { l.splice(q, 1); guardarViaje(Plan.dePuntos(v, l)); todo(); h.antes = v; mensaje = `${x.n} ya no está en tu ruta.`; pintar(); };
     const pie = [
       el('div', { class: 'par dos' }, q > 0 && boton('Mover antes', () => mover(-1), 'gordo claro'), q < l.length - 1 && boton('Mover después', () => mover(1), 'gordo claro')),
       !h.haciendo && el('div', { class: 'par' }, boton('Corregirlo en el mapa', () => marcar({ i: q, n: x.n, lat: x.lat, lon: x.lon }), 'gordo claro', 'lugar'), boton('Quitar de mi ruta', quitar, 'gordo claro rojo')), candado(),
     ];
-    const cabeza = [boton('Toda la ruta', todo, 'enlace hacia-atras', 'atras'), el('div', { class: 'cuantos' }, el('span', {}, 'Días aquí'), pasoDias(x, q)),
+    const cabeza = [boton('Toda la ruta', todo, 'enlace hacia-atras', 'atras'), estar(v, x, q), conQuien(v, x, q) && nota(conQuien(v, x, q) + '.'),
       CIUDADES.includes(x.n) ? nota('Cada barrio tiene su aviso: míralo en el mapa, al acercarlo.') : el('p', { class: 'cerca' }, el('i', { n: clase(z) }), el('span', {}, el('b', {}, z ? `${z.properties.nombre}: ` : ''), `${NOMBRE[clase(z)]}.`))];
-    if (!x.d) return [...cabeza, el('p', { class: 'bloque' }, 'Estás de paso. Ponle al menos un día para apuntar qué ver.'), ...pie];
-    const i = h.dia = Math.max(x.desde, Math.min(h.dia, x.desde + x.d - 1)), d = v.dias[i], D = delDia(v, i), vacios = x.dias.filter((y) => !y.p.length).length;
+    const i = h.dia = Math.max(x.i0, Math.min(h.dia, x.i0 + x.d - 1)), d = v.dias[i], D = delDia(v, i), vacios = porLlenar(v, x, q).length;
     calcularDia(v, i);
     const ev = v.desde && z?.properties.region === 'montevideo' ? eventos.filter((e) => e.desde <= D.iso && e.hasta >= D.iso) : [], vuelta = D.casa && D.ultimo !== D.casa && comoLlega(D.ultimo, D.casa, 'noche');
     return [
       ...cabeza,
-      el('div', { class: 'saltos dias', role: 'group', 'aria-label': 'Días' }, x.dias.map((_, j) => el('button', { type: 'button', 'aria-pressed': String(x.desde + j === i), onclick: () => { h.dia = x.desde + j; h.antes = null; mensaje = ''; pintar(); verDia(); } }, v.desde ? mayus(diaCorto(fechaDia(v, x.desde + j), { weekday: 'short', day: 'numeric' }).replace(',', '')) : `Día ${x.desde + j + 1}`))),
+      x.d > 1 && el('div', { class: 'saltos dias', role: 'group', 'aria-label': 'Días' }, x.dias.map((_, j) => el('button', { type: 'button', 'aria-pressed': String(x.i0 + j === i), onclick: () => { h.dia = x.i0 + j; h.antes = null; mensaje = ''; pintar(); verDia(); } }, v.desde ? mayus(diaCorto(fechaDia(v, x.desde + j), { weekday: 'short', day: 'numeric' }).replace(',', '')) : `Día ${x.desde + j + 1}`))),
       ev.map(filaEvento),
       d.titulo && d.p.length > 0 && el('p', { class: 'menor' }, d.titulo),
       d.p.length ? el('ol', { class: 'plan-dia' }, D.l.map(({ x, j, m, z, de, desdeCasa }) => {
@@ -1643,7 +1673,7 @@
         return el('li', {}, el('button', { type: 'button', class: ido ? 'ido' : '', onclick: () => abrirParadaViaje(j) }, el('span', { class: 'h' }, x.h), el('span', {}, el('b', {}, x.n), x.por && el('span', { class: 'menor' }, x.por),
           el('span', { class: 'menor' }, [ido && 'Ya has ido', llega && mayus(llega) + (desdeCasa ? ' de tu estancia' : ''), x.idea && 'Idea de Claude', x.lat === undefined && 'no sale en mi mapa'].filter(Boolean).join(' · ')),
           nivel(z, m) >= 1 && el('span', { class: 'aviso-corto' }, `${z.properties.nombre}${m === 'noche' ? ', de noche' : ''}: ${NOMBRE[nivel(z, m)].toLowerCase()}`)), el('i', { n, role: 'img', 'aria-label': NOMBRE[n] })));
-      }), D.casa && el('li', { class: 'vuelta' }, el('div', {}, el('span', { class: 'h' }, icono('casa')), el('span', {}, el('b', {}, 'Vuelta a tu estancia'), el('span', { class: 'menor' }, `${vuelta ? mayus(vuelta) + '. ' : ''}Anochece a las ${horaEn(D.cae, D.k)}: después, mejor en taxi.`))))) : h.haciendo ? el('div', { class: 'huecos', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')) : el('p', { class: 'bloque' }, 'Este día está vacío. Si quieres, apunta qué vas a ver.'),
+      }), D.casa && el('li', { class: 'vuelta' }, el('div', {}, el('span', { class: 'h' }, icono('casa')), el('span', {}, el('b', {}, 'Vuelta a tu estancia'), el('span', { class: 'menor' }, `${vuelta ? mayus(vuelta) + '. ' : ''}Anochece a las ${horaEn(D.cae, D.k)}: después, mejor en taxi.`))))) : h.haciendo ? el('div', { class: 'huecos', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')) : el('p', { class: 'bloque' }, (x.noches && i === x.i0 + x.noches ? 'Es el día que te vas. ' : '') + 'Está vacío: si quieres, apunta qué vas a ver.'),
       !D.casa && d.p.length > 0 && nota(`Anochece a las ${horaEn(D.cae, D.k)}.`),
       el('div', { class: 'par' }, boton('Añadir un sitio', () => { h.anadir = i; h.vista = 'guardados'; cont.scrollTop = 0; pintar(); }, d.p.length ? 'gordo claro' : 'gordo', 'sitios'), d.p.some((y) => y.lat !== undefined) && boton('Ver el día en el mapa', () => { ponerHoja(false); verDia(); }, 'gordo claro', 'lugar')),
       !h.haciendo && d.p.length > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Cámbiame este día'), el('div', { class: 'pide' }, el('input', { class: 'caja-texto', id: 'viaje-cambio', type: 'text', maxLength: 90, autocomplete: 'off', enterKeyHint: 'send', placeholder: 'Más playa, menos museos…', 'aria-label': 'Qué cambio de este día', onkeydown: (e) => { if (e.key === 'Enter') cambiarDia(i); } }), boton('Cambiar', () => cambiarDia(i), 'gordo', 'chispa'))),
@@ -1651,11 +1681,112 @@
       !h.haciendo && vacios > 0 && el('details', { class: 'ideas', open: !!h.ideas, ontoggle: (e) => { h.ideas = e.target.open; } }, el('summary', {}, 'Que Claude me proponga planes'),
         el('h3', {}, 'Qué te gusta'), elige('Qué te gusta', GUSTOS, (k) => v.gustos.includes(k), (k) => Plan.ponerViaje({ ...v, gustos: v.gustos.includes(k) ? v.gustos.filter((y) => y !== k) : [...v.gustos, k] })),
         el('h3', {}, 'Ritmo'), elige('Ritmo', RITMOS, (k) => v.ritmo === k, (k) => Plan.ponerViaje({ ...v, ritmo: k })),
-        el('div', { class: 'par' }, boton(vacios === 1 ? 'Llenar el día vacío' : `Llenar los ${vacios} días vacíos`, () => { if (v.desde) return generar(); mensaje = 'Antes pon qué día empiezas, en «Toda la ruta»: así sabe la época y el día de la semana.'; cont.scrollTop = 0; pintar(); }, 'gordo', 'chispa')),
+        el('div', { class: 'par' }, boton(vacios === 1 ? 'Llenar el día vacío' : `Llenar ${vacios} días vacíos`, () => { if (v.desde) return generar(); mensaje = 'Antes pon qué día empiezas, en «Toda la ruta»: así sabe la época y el día de la semana.'; cont.scrollTop = 0; pintar(); }, 'gordo', 'chispa')),
         nota('A Claude (por Netlify y Anthropic) le llegan el pueblo o la ciudad, cuántos días, en qué día de la semana caen, la época, tus gustos y una lista de sitios públicos de por allí. Ni las fechas, ni direcciones, ni dónde duermes, ni lo que has guardado.')),
       d.p.some((y) => !y.mio) && nota('Los horarios y los precios no los sé: míralo antes de ir. Las ideas de Claude son de memoria y puede equivocarse o proponerte algo que ya cerró.'),
       ...pie,
     ];
+  }
+  // ---------- itinerarios guardados: en este móvil, para tener varios ----------
+  const nombreViaje = (v) => { const l = v.puntos.map((x) => x.n); return l.length < 3 ? l.join(' y ') : `${l[0]}, ${l[1]} y ${l.length - 2} más`; };
+  function guardarItinerario() {
+    const ya = Plan.viajes.some((x) => x.id === Plan.viaje.id);
+    mensaje = Plan.guardarItinerario() ? `${ya ? 'Cambios guardados' : 'Itinerario guardado'} en este móvil. Lo tienes abajo, en «Mis itinerarios».` : Plan.viajes.length >= Plan.MAX_VIAJES && !ya ? `Caben ${Plan.MAX_VIAJES} itinerarios. Borra antes alguno, abajo.` : 'Este navegador no deja guardar datos (¿navegación privada?).';
+    pintar();
+  }
+  // Antes de abrir otro o empezar de cero, el que está a la vista se guarda solo.
+  function cambiarDeViaje(f) {
+    if (Plan.viaje?.puntos.length && !Plan.alDia && !Plan.guardarItinerario()) { mensaje = `Caben ${Plan.MAX_VIAJES} itinerarios. Borra antes alguno.`; return pintar(); }
+    f(); hacer.punto = null; hacer.dia = 0; hacer.antes = null; hacer.tramos = new Set(); cont.scrollTop = 0; pintar(); if (Plan.viaje?.puntos.length) verDia();
+  }
+  function misItinerarios(v) {
+    const l = Plan.viajes, hay = v.puntos.length > 0;
+    if (!l.length && !hay) return null;
+    return el('div', { class: 'bloque', id: 'mis-itinerarios' }, el('h3', {}, 'Mis itinerarios'),
+      l.length ? el('ul', { class: 'itinerarios' }, l.map((x) => { const este = x.id === v.id; return el('li', {}, el('button', { type: 'button', class: 'cual', disabled: este, onclick: () => cambiarDeViaje(() => { Plan.abrirItinerario(x.id); mensaje = ''; }) }, el('b', {}, nombreViaje(x)), el('span', { class: 'menor' }, [este ? (Plan.alDia ? 'Es el que ves' : 'Es el que ves, con cambios sin guardar') : `${x.puntos.length === 1 ? '1 punto' : x.puntos.length + ' puntos'} · ${conDias(Plan.cuantos(x))}`, x.desde && `desde el ${fechaCorta(x.desde, true)}`].filter(Boolean).join(' · '))),
+        el('button', { type: 'button', class: 'papelera', 'aria-label': `Borrar ${nombreViaje(x)}${hacer.borro === x.id ? ', confirmar' : ''}`, onclick: () => { if (hacer.borro !== x.id) hacer.borro = x.id; else { Plan.quitarItinerario(x.id); hacer.borro = null; } pintar(); } }, hacer.borro === x.id ? '¿Borrar?' : icono('cerrar'))); })) : el('p', { class: 'menor' }, 'Dale a «Guardar», arriba, y se quedan aquí. Puedes tener varios.'),
+      hay && el('div', { class: 'par' }, boton('Empezar otro itinerario', () => cambiarDeViaje(() => { Plan.ponerViaje(viajeNuevo()); mensaje = 'El de antes está guardado abajo.'; }), 'gordo claro', 'viaje')));
+  }
+
+  // ---------- de un punto al siguiente: coche, bus y taxi ----------
+  const tramosVistos = new Map(); // lo calculado, por si se vuelve a abrir
+  const redondo = (m) => (m < 20 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5), aojo = (m) => duracion(redondo(m)), enKm = (m) => (m < 10000 ? `${(m / 1000).toLocaleString('es', { maximumFractionDigits: 1 })} km` : `${Math.round(m / 1000)} km`);
+  // «$ 1.390 (unos 34 US$ o 30 €)». Redondea, porque es una estimación.
+  function dinero(n, moneda) {
+    if (moneda === 'eur') return `${Math.round(n)}\u00a0€`;
+    const r = n < 1000 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50, v = (c) => Math.round(n * c).toLocaleString('es');
+    return `${r.toLocaleString('es', { useGrouping: 'always' })} pesos` + (cambio ? ` (${v(cambio.usd)}\u00a0US$ o ${v(cambio.eur)}\u00a0€)` : '');
+  }
+  const diaDelTramo = (v, b) => { const hoy = hoyEn(tierraViaje(v)), f = v.desde ? fechaDia(v, b.desde) : hoy; return f < hoy ? hoy : f; };
+  // El bus de a a b ese día, saliendo hacia las 10. {t, d}: lo que se enseña, y un detalle.
+  async function busEntre(k, a, b, f) {
+    const en = (x) => zonaEn(x.lat, x.lon)?.properties.region === 'montevideo', urbano = k === 'uruguay' && en(a) && en(b), hoy = (k === 'mallorca' ? Viajes : Transporte).ahora(), min = f === hoy.fecha ? Math.max(600, hoy.min) : 600, sale = `Saliendo a las ${Transporte.hora(min)}`;
+    const de = [a.lat, a.lon], hasta = [b.lat, b.lon];
+    if (k === 'mallorca') {
+      await Viajes.cargar();
+      const o = Viajes.buscar({ de, a: hasta, fecha: f, min, castigo })[0];
+      return o ? { t: aojo(o.dura), d: `${o.tramos.map((t) => `${TIPO_VIAJE[t.linea.tipo]} ${t.linea.n}`).join(' y ')}, a las ${Transporte.hora(o.tramos[0].sale)}. Cuenta lo que andas.` } : { t: '', d: `No encuentro bus ni tren. ${sale}.` };
+    }
+    if (urbano) {
+      await Transporte.cargar('montevideo');
+      const o = Transporte.directos({ de, a: hasta, fecha: f, min, castigo })[0];
+      return o ? { t: aojo(o.llega - o.sale + o.wa), d: `Línea ${o.linea}, a las ${Transporte.hora(o.sale)}. Cuenta lo que andas.` } : { t: '', d: `No encuentro bus directo. ${sale}.` };
+    }
+    await Transporte.cargar('largos');
+    const p = paradasLargas(a, b);
+    if (p.fallo) return { t: '', d: p.fallo };
+    if (!Transporte.cubre(f)) return { t: '', d: 'Los horarios que tengo no cubren ese día.' };
+    const l = Transporte.largos(p.o.i, p.d.i, f), n = l.length, u = l.map((x) => x.dura), lo = Math.min(...u), hi = Math.max(...u), lejos = [[a, p.o], [b, p.d]].filter(([, y]) => y.d > 3000).map(([x, y]) => `La parada de ${x.n} es ${y.nombre}, a ${metros(y.d)}.`).join(' ');
+    if (!n) return { t: '', d: `No hay bus directo ese día. Puede haberlo con transbordo. ${lejos}` };
+    return { t: hi - lo < 10 ? aojo(lo) : `${aojo(lo)} a ${aojo(hi)}`, d: `${n === 1 ? 'Un bus directo' : `${n} buses directos`} ese día, ${n === 1 ? `a las ${Transporte.hora(l[0].sale)}` : `de ${Transporte.hora(l[0].sale)} a ${Transporte.hora(l[n - 1].sale)}`}. ${lejos}` };
+  }
+  const claveTramo = (v, i) => { const [a, b] = Plan.porPuntos(v).slice(i, i + 2); return [a.lat, a.lon, b.lat, b.lon, diaDelTramo(v, b)].join(); };
+  function calcularTramo(v, i) {
+    const c = claveTramo(v, i), k = tierraViaje(v), [a, b] = Plan.porPuntos(v).slice(i, i + 2);
+    if (tramosVistos.has(c)) return;
+    const r = {}; tramosVistos.set(c, r);
+    const listo = () => { if (panel === 'hacer' && hacer.vista === 'viaje') pintar(); }, falla = (que) => (e) => { console.warn(e); r[que] = { fallo: true }; tramosVistos.delete(c); hacer.fallidos = { ...hacer.fallidos, [c]: r }; };
+    if (k === 'uruguay') pedirCambio();
+    Coche.cargar(k).then(() => { r.coche = Coche.ruta(k, a, b) || { nada: true }; if (!r.coche.nada) r.taxi = Coche.taxi(k, a, b, r.coche.metros); }).catch(falla('coche')).then(listo);
+    busEntre(k, a, b, diaDelTramo(v, b)).then((x) => { r.bus = x; }).catch(falla('bus')).then(listo);
+  }
+  function entrePuntos(v, i) {
+    const c = claveTramo(v, i), abierto = (hacer.tramos ||= new Set()).has(c), r = tramosVistos.get(c) || hacer.fallidos?.[c] || {}, [a, b] = Plan.porPuntos(v).slice(i, i + 2);
+    const tocar = () => { mensaje = ''; if (abierto) hacer.tramos.delete(c); else { hacer.tramos.add(c); if (hacer.fallidos) delete hacer.fallidos[c]; calcularTramo(v, i); } pintar(); };
+    const falla = 'No se ha podido cargar. Comprueba la conexión y vuelve a abrirlo.', espera = () => puntitos(), fila = (ic, t, cuanto, ...d) => el('li', {}, icono(ic), el('div', {}, el('p', {}, el('b', {}, t), ' ', cuanto), ...d.filter(Boolean).map((x) => (typeof x === 'string' ? el('p', { class: 'menor' }, x) : x))));
+    const co = r.coche, corta = co?.falta && [[a, co.falta[0]], [b, co.falta[1]]].filter(([, m]) => m).map(([x, m]) => `La carretera se queda a ${metros(m)} de ${x.n}.`).join(' '), t = r.taxi;
+    return el('li', { class: 'entre' }, el('button', { type: 'button', class: 'tarda', 'aria-expanded': String(abierto), onclick: tocar }, icono('hora'), el('span', {}, el('b', {}, 'Cuánto se tarda'), el('span', { class: 'menor' }, 'Coche, bus y taxi')), r.coche?.metros && el('span', { class: 'menor' }, enKm(r.coche.metros))),
+      abierto && el('ul', { class: 'tramo', 'aria-live': 'polite' },
+        fila('coche', 'Coche', !co ? espera() : co.fallo ? falla : co.nada ? 'sin datos' : `unos ${aojo(co.min)}`, co?.metros && `${enKm(co.metros)}, sin contar atascos. ${corta}`),
+        fila('bus', v && tierraViaje(v) === 'mallorca' ? 'Bus o tren' : 'Bus', !r.bus ? espera() : r.bus.fallo ? falla : r.bus.t || 'sin datos', r.bus?.d, r.bus && boton('Ver horarios', () => irDePunto(v, i), 'enlace')),
+        fila('coche', 'Taxi', !co ? espera() : co.fallo ? falla : t ? `unos ${dinero(taxiCaro(v.desde && diaDelTramo(v, b), t) ? t.cara : t.dia, t.moneda)}` : 'sin datos', ...(t ? notasTaxi(t, co.metros, v.desde && diaDelTramo(v, b)) : []))));
+  }
+  // La tarifa cara: domingos y feriados todo el día (en Mallorca también los sábados), y siempre de noche.
+  const FESTIVOS = { uruguay: Transporte.feriado, mallorca: (f) => ['01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25', '12-26'].includes(f.slice(5)) };
+  const taxiCaro = (f, t) => { if (!f) return false; const d = new Date(f + 'T12:00:00Z').getUTCDay(), ma = t.moneda === 'eur'; return !d || (ma && d === 6) || FESTIVOS[ma ? 'mallorca' : 'uruguay'](f); };
+  function notasTaxi(t, m, f) {
+    const ma = t.moneda === 'eur', cual = ma ? 'de noche, en fin de semana o festivo' : 'de noche, domingo o feriado', horas = `(de ${t.noche[0]} a ${t.noche[1]} h)`;
+    return [taxiCaro(f, t) ? `Ese día es ${ma ? 'fin de semana o festivo' : 'domingo o feriado'}: vale la tarifa cara. Otro día, de día, unos ${dinero(t.dia, t.moneda)}.` : `${mayus(cual)} ${horas}, unos ${dinero(t.cara, t.moneda)}.`,
+      `${m > 60000 ? 'Es un viaje largo: pacta el precio antes de subir. ' : ''}Solo cuento los kilómetros${t.extra ? ` y el suplemento de ${t.extra.toLocaleString('es', { minimumFractionDigits: 2 })} €` : ''}: con atascos sube.`,
+      el('p', { class: 'menor' }, ma ? 'Tarifa oficial entre pueblos, ' : `Tarifa oficial máxima (${t.zona === 'resto' ? 'interior del país' : t.zona}), `, enlace(t.enlace, `publicada el ${fecha(t.fecha)}`), '.')];
+  }
+  // Lo mismo, para el destino que se ha buscado.
+  let enCoche = { c: '' };
+  function cocheAlDestino() {
+    if (!destino || !viaje?.de) return null;
+    const a = viaje.de, b = destino, k = tierraDe(a.lat, a.lon), c = [a.lat, a.lon, b.lat, b.lon].join();
+    if (!k || tierraDe(b.lat, b.lon) !== k) return null;
+    if (enCoche.c === c) return enCoche.r;
+    if (!Coche.listo(k)) { if (enCoche.pide !== c) { enCoche = { c: '', pide: c }; Coche.cargar(k).then(() => { if (destino === b) pintar(); }).catch((e) => console.warn(e)); } return null; }
+    const x = Coche.ruta(k, a, b);
+    enCoche = { c, r: x && { ...x, taxi: Coche.taxi(k, a, b, x.metros) } };
+    if (k === 'uruguay') pedirCambio();
+    return enCoche.r;
+  }
+  function vistaCoche() {
+    const x = cocheAlDestino(), f = hoyEn(tierra), t = x?.taxi;
+    return x && el('ul', { class: 'tramo bloque' }, el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En coche'), ` unos ${aojo(x.min)}`), el('p', { class: 'menor' }, `${enKm(x.metros)}, sin contar atascos. No esquiva las zonas con aviso.${x.falta[1] ? ` La carretera se queda a ${metros(x.falta[1])}.` : ''}`))),
+      t && el('li', {}, icono('coche'), el('div', {}, el('p', {}, el('b', {}, 'En taxi'), ` unos ${dinero(taxiCaro(f, t) ? t.cara : t.dia, t.moneda)}`), notasTaxi(t, x.metros, f).map((n) => (typeof n === 'string' ? el('p', { class: 'menor' }, n) : n)))));
   }
   function borrarViaje() { hacer.antes = Plan.viaje; Plan.ponerViaje(null); hacer.dia = 0; hacer.punto = null; mensaje = 'Viaje borrado.'; pintar(); }
   function tocarDia(i, f) {
@@ -1670,7 +1801,7 @@
     if (!r) { panel = 'hacer'; return vistaHacer(); }
     const { x, m, z } = r, hay = x.lat !== undefined, s = hay && sitios.find((y) => Plan.mismo(x, y)), n = clase(z, m), quitar = () => tocarDia(i, (p) => p.filter((_, q) => q !== j));
     return [
-      cartel(n, `Día ${i + 1}, ${x.h}${m === 'noche' ? ', de noche' : ''} · ${z ? `${hay ? nombreEn(z, x.lat, x.lon) : z.properties.nombre}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, x.n, recomienda(z, m), volver),
+      cartel(n, `Día ${enCal(v, i) + 1}, ${x.h}${m === 'noche' ? ', de noche' : ''} · ${z ? `${hay ? nombreEn(z, x.lat, x.lon) : z.properties.nombre}: ${NOMBRE[n].toLowerCase()}` : 'Sin datos de la zona'}`, x.n, recomienda(z, m), volver),
       s && tiraFotos(s),
       hay && el('div', { class: 'par' }, boton('Cómo ir', () => irA({ nombre: x.n, lat: x.lat, lon: x.lon, parada: true }), 'gordo', 'aqui')),
       (x.por || s?.d) && el('div', { class: 'bloque' }, el('h3', {}, x.mio ? 'Qué es' : 'Por qué te lo pongo'), x.por && el('p', {}, x.por), s?.d && el('p', {}, s.d + ' ', enlace(s.u, s.f))),
@@ -1680,7 +1811,7 @@
       botonesPlan(x.n, x.lat, x.lon),
       el('div', { class: 'par dos' }, boton('Mover', () => { hacer.par.mover = !mover; pintar(); }, 'gordo claro', 'hora'), boton('Quitar', () => { quitar(); volver(); }, 'gordo claro', 'cerrar')),
       mover && el('div', { class: 'bloque' }, el('h3', {}, 'A qué hora'), el('input', { class: 'caja-texto', type: 'time', value: x.h, 'aria-label': 'Hora', onchange: (e) => { const h = e.target.value; if (!h) return; tocarDia(i, (p) => p.map((y, q) => (q === j ? { ...y, h } : y))); hacer.par.j = Plan.viaje.dias[i].p.findIndex((y) => Plan.mismo(y, x)); pintar(); } }),
-        v.dias.length > 1 && el('h3', { style: 'margin-top:14px' }, 'A qué día'), v.dias.length > 1 && el('div', { class: 'saltos elige' }, v.dias.map((_, q) => q !== i && boton(`Día ${q + 1}`, () => { quitar(); ponerEnDia(q, x); hacer.dia = q; hacer.punto = puntoDelDia(v, q); volver(); }, '')))),
+        v.dias.length > 1 && el('h3', { style: 'margin-top:14px' }, 'A qué día'), v.dias.length > 1 && el('div', { class: 'saltos elige sueltos' }, Plan.porPuntos(v).flatMap((y, w) => y.dias.map((_, k) => { const q = y.i0 + k; return q !== i && boton(`Día ${y.desde + k + 1}, ${y.n}`, () => { quitar(); ponerEnDia(q, x); hacer.dia = q; hacer.punto = w; volver(); }, ''); })))),
       z && nivel(z, m) >= 1 && bloque('Si vas', precauciones(z, nivel(z, m))), z && noticiasDe(z), z && porque(z),
     ];
   }
@@ -1715,12 +1846,16 @@
   const enClaude = (x) => (tierraDe(x.lat, x.lon) === 'mallorca' ? 'mallorca' : x.lon > -55.5 && x.lat < -33.6 ? 'costa' : Rutas.metrosEntre([x.lat, x.lon], TIERRAS.uruguay.centro) < 25000 ? 'montevideo' : 'uruguay');
   // Un punto puede ser una dirección: a Claude solo le llega el pueblo.
   const puebloDe = (x) => (sitiosDeViaje(tierraDe(x.lat, x.lon)).some((y) => y.nombre === x.n) ? x.n : cercaDe(x.lat, x.lon, zonaEn(x.lat, x.lon)));
+  // Huecos sin nada de un punto. El día que se sale no se llena si ese día ya se está en otro sitio.
+  const porLlenar = (v, x, q) => x.dias.map((d, j) => x.i0 + j).filter((i, j) => !x.dias[j].p.length && !(x.noches && j === x.noches && mismoDia(v, x.desde + j, q).length));
   async function pedirDias(v, desde, n, cambio) {
-    const punto = Plan.porPuntos(v)[puntoDelDia(v, desde)], tipos = v.gustos.filter((g) => TIPOS[g]), mios = new Set(), k = tierraViaje(v);
+    const q = puntoDelDia(v, desde), punto = Plan.porPuntos(v)[q], cal = punto.desde + desde - punto.i0, otro = !punto.noches && mismoDia(v, cal, q).some((y) => !y.noches || y.desde === cal || y.desde + y.noches === cal);
+    if (otro && !cambio) cambio = 'Ese día voy también a otro pueblo: pon solo planes para medio día.';
+    const tipos = v.gustos.filter((g) => TIPOS[g]), mios = new Set(), k = tierraViaje(v);
     // A Claude no se le dice qué se ha guardado ni a qué se ha ido: eso se quita aquí.
     v.dias.forEach((d, i) => { if (i < desde || i >= desde + n) for (const x of d.p) if (!x.mio) mios.add(x.n); });
     const todos = sitios.filter((s) => deAlli(punto, s) && !Plan.esta('idos', s) && !mios.has(s.n)), si = (s) => !tipos.length || tipos.includes(s.t), l = [...todos.filter(si), ...todos.filter((s) => !si(s))].slice(0, 70);
-    const cuerpo = { semana: Array.from({ length: n }, (_, i) => SEMANA[new Date(fechaDia(v, desde + i) + 'T12:00:00Z').getUTCDay()]), donde: [enClaude(punto)], gustos: v.gustos, ritmo: v.ritmo, epoca: epoca(fechaDia(v, desde), k === 'uruguay'), primero: desde - punto.desde + 1, total: punto.d,
+    const cuerpo = { semana: Array.from({ length: n }, (_, i) => SEMANA[new Date(fechaDia(v, cal + i) + 'T12:00:00Z').getUTCDay()]), donde: [enClaude(punto)], gustos: v.gustos, ritmo: v.ritmo, epoca: epoca(fechaDia(v, cal), k === 'uruguay'), primero: desde - punto.i0 + 1, total: punto.d,
       sitios: l.map((s) => [s.n, TIPOS[s.t], nombreNivel(s.zona, 'dia'), nombreNivel(s.zona, 'noche'), Number(s.lat.toFixed(3)), Number(s.lon.toFixed(3))]), puestos: [...mios].slice(0, 130), punto: puebloDe(punto).slice(0, 60), ...(cambio ? { cambio: cambio.slice(0, 200) } : {}) };
     const j = await Chat.servicio('itinerario', cuerpo);
     if (!Array.isArray(j.dias) || !j.dias.length) throw new Error('ia');
@@ -1737,19 +1872,19 @@
   const firmaViaje = (v) => v && JSON.stringify([v.desde, v.puntos]);
   async function generar() {
     if (hacer.haciendo) return;
-    const de = firmaViaje(Plan.viaje), { n: nombre, desde, d: cuantos } = Plan.porPuntos(Plan.viaje)[hacer.punto], hasta = desde + cuantos;
+    const de = firmaViaje(Plan.viaje), punto = hacer.punto, x0 = Plan.porPuntos(Plan.viaje)[punto], { n: nombre, i0: desde, d: cuantos } = x0, hasta = desde + cuantos, llenar = new Set(porLlenar(Plan.viaje, x0, punto));
     let primero = true;
     hacer.haciendo = 'Preparando los sitios'; mensaje = ''; cont.scrollTop = 0; pintar();
     try {
       await prepararViaje(Plan.viaje);
       for (;;) {
-        const v = Plan.viaje, sin = (i) => i < hasta && !v.dias[i].p.some((x) => !x.mio);
+        const v = Plan.viaje, sin = (i) => i < hasta && llenar.has(i) && !v.dias[i].p.some((x) => !x.mio);
         if (firmaViaje(v) !== de) break;
         let i = desde, n = 1;
         while (i < hasta && !sin(i)) i++;
         if (i >= hasta) break;
         while (n < 3 && sin(i + n)) n++;
-        hacer.haciendo = `Claude está pensando ${n > 1 ? `los días ${i + 1} a ${i + n}` : `el día ${i + 1}`} de ${nombre}`; pintar();
+        hacer.haciendo = `Claude está pensando ${n > 1 ? `los días ${enCal(v, i) + 1} a ${enCal(v, i) + n}` : `el día ${enCal(v, i) + 1}`} de ${nombre}`; pintar();
         const l = await pedirDias(v, i, n);
         if (firmaViaje(Plan.viaje) !== de) break;
         if (!l.some((d) => d.p.length)) throw new Error('ia');
@@ -1764,7 +1899,7 @@
   async function cambiarDia(i) {
     if (hacer.haciendo) return;
     const antes = Plan.viaje, cambio = $('viaje-cambio').value.trim() || 'Otros sitios distintos de los que había: ' + antes.dias[i].p.filter((x) => !x.mio).map((x) => x.n).join(', ');
-    $('viaje-cambio').blur(); hacer.haciendo = `Claude está cambiando el día ${i + 1}`; mensaje = ''; cont.scrollTop = 0; pintar();
+    $('viaje-cambio').blur(); hacer.haciendo = `Claude está cambiando el día ${enCal(antes, i) + 1}`; mensaje = ''; cont.scrollTop = 0; pintar();
     try {
       await prepararViaje(antes);
       const l = await pedirDias(antes, i, 1, cambio.slice(0, 200));
