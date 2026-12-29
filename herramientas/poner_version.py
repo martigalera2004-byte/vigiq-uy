@@ -22,8 +22,8 @@ sw = RAIZ / "sw.js"
 sw_antes = sw.read_text()
 rutas = ["manifest.webmanifest"] + sorted(str(p.relative_to(RAIZ)) for d in ("css", "js", "vendor", "img", "data") for p in (RAIZ / d).rglob("*")
     if p.suffix in (".css", ".js", ".woff2", ".svg", ".png", ".json", ".geojson") and p.name not in ("fuentes.json", "noticias.json"))
-# Lo de Mallorca que pesa se guarda la primera vez que se usa, no al instalar
-luego = {r: huella(r) for r in rutas if re.fullmatch(r"data/(red|transporte|trazos|locales)-\w+\.json", r) and ("mallorca" in r or "locales" in r)}
+# Lo que pesa y no hace falta para arrancar se guarda la primera vez que se usa, no al instalar
+luego = {r: huella(r) for r in rutas if re.fullmatch(r"data/(red|transporte|trazos|locales|fichas|contacto)-\w+\.json", r) and ("mallorca" in r or re.search("locales|fichas|contacto", r))}
 rutas = [r for r in rutas if r not in luego]
 lista = {"index.html": huella("index.html", ahora), **{r: huella(r) for r in rutas}}
 version = hashlib.sha256((json.dumps([lista, luego]) + re.sub(r"(?m)^const (VERSION|ARCHIVOS|LUEGO) = .*$", "", sw_antes)).encode()).hexdigest()[:10]

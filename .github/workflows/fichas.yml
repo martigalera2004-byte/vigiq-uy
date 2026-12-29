@@ -1,0 +1,49 @@
+# Una vez al mes: horarios, webs y teléfonos de los sitios, de OpenStreetMap, para data/fichas-*.json. Gratis en repositorios públicos.
+name: Fichas de sitios
+on:
+  schedule:
+    - cron: "23 4 3 * *"
+  workflow_dispatch:
+  push:
+    paths: [herramientas/construir_fichas.py, .github/workflows/fichas.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: fichas
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Copiar la web
+        run: git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" web
+      - name: Descargar OpenStreetMap
+        run: |
+          curl -fsSL --retry 3 -o uruguay.osm.pbf https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf
+          curl -fsSL --retry 3 -o mallorca.osm.pbf https://download.geofabrik.de/europe/spain/islas-baleares-latest.osm.pbf
+      - name: Hacer las fichas
+        run: |
+          python3 -m venv entorno && entorno/bin/pip install -q osmium
+          for t in uruguay mallorca; do entorno/bin/python -B web/herramientas/construir_fichas.py $t $t.osm.pbf; done
+          mkdir nuevas && cp web/data/fichas-*.json nuevas/
+      - name: Publicar si hay cambios
+        working-directory: web
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q --depth 1 origin main && git reset -q --hard origin/main
+            cp ../nuevas/fichas-*.json data/
+            python3 -B herramientas/poner_version.py
+            git add data/fichas-*.json index.html sw.js
+            if git diff --cached --quiet; then echo "Nada que publicar"; exit 0; fi
+            git commit -qm "Fichas de sitios al día"
+            if git push -q origin HEAD:main; then
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || true
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
