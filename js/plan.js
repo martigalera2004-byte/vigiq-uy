@@ -10,7 +10,9 @@ const Plan = (() => {
   // Cada punto tiene sus días, el de llegada y el de salida incluidos; van todos seguidos en «dias», por orden de punto. Dos puntos pueden caer el mismo día del calendario.
   const MAX_DIAS = 31, MAX_PUNTOS = 20, MAX_VIAJES = 30, unDia = (d) => ({ titulo: texto(d?.titulo, 60), p: lista(d?.p, 12, parada) }), vacio = () => ({ titulo: '', p: [] });
   const entero = (x, max, si) => Math.max(0, Math.min(max, Math.round(num(x) ?? si)));
-  const punto = (x) => { const s = sitio(x); return s && s.lat !== undefined ? { ...s, noches: entero(x.noches, MAX_DIAS - 1, 0), o: entero(x.o, MAX_DIAS - 1, 0), ...(x.noches === undefined ? { d: entero(x.d, MAX_DIAS, 1) } : {}) } : null; };
+  // Dónde se duerme en un punto: un nombre y, si se sabe, la dirección y el sitio. No va nunca en el enlace de «Compartir».
+  const casa = (x) => { const s = sitio(x), dir = texto(x?.dir, 120); return s && { ...s, ...(dir ? { dir } : {}) }; };
+  const punto = (x) => { const s = sitio(x), c = x?.casa ? casa(x.casa) : null; return s && s.lat !== undefined ? { ...s, noches: entero(x.noches, MAX_DIAS - 1, 0), o: entero(x.o, MAX_DIAS - 1, 0), ...(c ? { casa: c } : {}), ...(x.noches === undefined ? { d: entero(x.d, MAX_DIAS, 1) } : {}) } : null; };
   const ANTES = { montevideo: ['Montevideo', -34.9059, -56.1913], costa: ['Punta del Este', -34.9632, -54.944], mallorca: ['Palma', 39.5696, 2.6501] };
   // En qué día del calendario cae cada punto. Donde se duerme se empieza el día que se sale del anterior. El que solo pasa el día cuelga del último sitio donde se duerme («base»): «o» son los días desde que se llegó allí.
   function colocar(l) {
@@ -52,7 +54,7 @@ const Plan = (() => {
   }
   // Cada punto con lo suyo, para poder moverlo, alargarlo o quitarlo sin perder lo apuntado en los demás. «desde»: día del calendario; «i0»: su primer hueco en «dias»; «d»: cuántos días toca.
   const porPuntos = (v) => { let i = 0; return colocar(v.puntos).map((x) => ({ ...x, d: x.noches + 1, i0: i, dias: v.dias.slice(i, (i += x.noches + 1)) })); };
-  const dePuntos = (v, l) => ({ ...v, puntos: l.map(({ n, lat, lon, noches, o }) => ({ n, lat, lon, noches, o })), dias: l.flatMap((x) => Array.from({ length: x.noches + 1 }, (_, j) => x.dias[j] || vacio())) });
+  const dePuntos = (v, l) => ({ ...v, puntos: l.map(({ n, lat, lon, noches, o, casa: c }) => ({ n, lat, lon, noches, o, ...(c ? { casa: c } : {}) })), dias: l.flatMap((x) => Array.from({ length: x.noches + 1 }, (_, j) => x.dias[j] || vacio())) });
   // Días del calendario que ocupa el viaje, y en cuál cae un hueco de «dias».
   const cuantos = (v) => colocar(v.puntos).reduce((m, x) => Math.max(m, x.desde + x.noches + 1), 0);
   const enCalendario = (v, i) => { const x = porPuntos(v).find((y) => i >= y.i0 && i < y.i0 + y.d); return x ? x.desde + i - x.i0 : 0; };
