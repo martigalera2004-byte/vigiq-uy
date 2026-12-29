@@ -1562,8 +1562,8 @@
     const v = Plan.viaje, volver = () => { panel = 'hacer'; mensaje = ''; pintar(); }, t = textoViaje(v), casilla = (k, n) => el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: comparte[k], onchange: (e) => { comparte[k] = e.target.checked; mensaje = ''; pintar(); } }), n);
     const copiarlo = () => copiar(t, () => { mensaje = 'Copiado. Pégalo en un mensaje.'; cont.scrollTop = 0; pintar(); });
     const enviar = () => (navigator.share ? navigator.share({ text: t }).catch((e) => { if (e.name !== 'AbortError') copiarlo(); }) : copiarlo());
-    return [cabecera('enviar', 'Compartir el itinerario', 'Lo envías tú a quien quieras', volver),
-      el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'enviar'), boton('Copiar', copiarlo, 'gordo claro')),
+    return [cabecera('compartir', 'Compartir el itinerario', 'Lo envías tú a quien quieras', volver),
+      el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'compartir'), boton('Copiar', copiarlo, 'gordo claro')),
       (v.desde || v.dias.some((d) => d.p.length)) && el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), v.dias.some((d) => d.p.length) && casilla('planes', 'Incluir lo apuntado cada día')),
       el('div', { class: 'bloque' }, el('h3', {}, 'Esto es lo que recibe'), el('p', { class: 'mensaje-viaje' }, t.replace(/https:\S+/, '(enlace a la ruta)'))),
       nota('Tu estancia y tus sitios guardados no van dentro.')];
@@ -1573,6 +1573,7 @@
     if (!v.on) return [el('p', { class: 'bloque' }, 'El modo viaje está apagado. Tu ruta sigue guardada.'), el('div', { class: 'par' }, boton('Encender el modo viaje', () => { Plan.ponerViaje({ ...v, on: true }); pintar(); verDia(); }, 'gordo', 'viaje'), boton('Borrar este viaje', borrarViaje, 'gordo claro rojo'))];
     return [
       !n && el('p', { class: 'bloque' }, 'Añade los sitios a los que vas a ir. Los uno con una línea en el mapa y tú pones cuántos días estás en cada uno.'),
+      n > 0 && el('div', { class: 'par' }, boton('Compartir el itinerario', () => abrirPanel('compartir'), 'gordo claro', 'compartir')),
       n > 0 && el('ol', { class: 'ruta' }, l.map((x, i) => [
         el('li', {}, el('span', { class: 'num', 'aria-hidden': 'true' }, i + 1), el('button', { type: 'button', class: 'cual', onclick: () => abrirPunto(i) }, el('b', {}, x.n), el('span', { class: 'menor' }, mayus(fechasDe(v, x))), x.dias.some((d) => d.p.length) && el('span', { class: 'menor' }, ((c) => (c === 1 ? '1 sitio apuntado' : `${c} sitios apuntados`))(x.dias.reduce((s, d) => s + d.p.length, 0)))), pasoDias(x, i)),
         i < n - 1 && el('li', { class: 'entre' }, el('span', { class: 'menor' }, `${lejos(Rutas.metrosEntre([x.lat, x.lon], [l[i + 1].lat, l[i + 1].lon]))} en línea recta`), boton('Ver bus', () => irDePunto(v, i), 'enlace', 'bus')),
@@ -1583,7 +1584,6 @@
       n > 0 && el('div', { class: 'bloque' }, el('h3', {}, 'Qué día empiezas'), el('div', { class: 'fechas' }, el('input', { type: 'date', id: 'viaje-desde', value: v.desde, 'aria-label': 'Qué día empiezas el viaje', onchange: (e) => { guardarViaje({ ...Plan.viaje, desde: e.target.value }); pintar(); } }), el('p', { class: 'menor' }, v.desde ? `Acabas el ${diaCorto(fechaDia(v, Math.max(0, v.dias.length - 1)))}.` : 'Si lo pones, verás la fecha de cada punto.'))),
       n > 1 && el('div', { class: 'par dos' }, boton('Ver en el mapa', () => { ponerHoja(false); verDia(); }, 'gordo claro', 'zona'), el('a', { class: 'gordo claro', href: rutaGoogle(l), target: '_blank', rel: 'noopener' }, icono('coche'), 'En coche')),
       n > 1 && nota('«En coche» abre Google Maps, y le llegan los puntos de tu ruta, sin fechas.'),
-      n > 0 && el('div', { class: 'par' }, boton('Compartir el itinerario', () => abrirPanel('compartir'), 'gordo claro', 'enviar')),
       candado(),
       n > 0 && el('div', { class: 'par dos' }, boton('Apagar modo viaje', () => { Plan.ponerViaje({ ...v, on: false }); hacer.vista = 'cerca'; mensaje = 'Modo viaje apagado. Tu ruta sigue en «Mi viaje».'; cont.scrollTop = 0; pintar(); }, 'gordo claro'), boton('Borrar el viaje', borrarViaje, 'gordo claro rojo')),
     ];
