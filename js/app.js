@@ -1625,7 +1625,9 @@
   const rutaGoogle = (l) => { const p = l.map((x) => `${x.lat},${x.lon}`), medio = p.slice(1, -1).slice(0, 9); return 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', origin: p[0], destination: p[p.length - 1], ...(medio.length ? { waypoints: medio.join('|') } : {}), travelmode: 'driving' }); };
   // ---------- compartir el itinerario: un mensaje con un enlace que lo abre en Vigía. La persona lo ve antes y lo envía ella ----------
   const comparte = { fechas: false, planes: true, lista: false };
-  const enlaceDe = (v) => { const x = Plan.enlazar(v, comparte); return { url: `${location.origin}${location.pathname}#viaje=${x.t}`, cortado: x.cortado }; };
+  // Los pueblos y sitios que trae la app: en el enlace van con una clave corta.
+  const conocidos = () => [...pueblos.uruguay, ...pueblos.mallorca].map(([n, lat, lon]) => ({ n, lat, lon })).concat(sitios).map((x) => ({ n: x.n.replace(/ \(.*?\)$/, ''), lat: x.lat, lon: x.lon }));
+  const enlaceDe = (v, que = comparte) => { const x = Enlace.hacer(v, conocidos(), que); return { url: `${location.origin}${location.pathname.replace(/index\.html$/, '')}#v=${x.t}`, cortado: x.cortado }; };
   function textoViaje(v) {
     const l = Plan.porPuntos(v), sin = comparte.fechas ? v : { ...v, desde: '' };
     const t = [`Mi itinerario por ${TIERRAS[tierraViaje(v)].nombre}: ${nombreViaje(v)} (${conDias(Plan.cuantos(v))})`, '', 'Ábrelo en Vigía:', enlaceDe(v).url];
@@ -1643,16 +1645,16 @@
     const enviar = () => (navigator.share ? navigator.share({ text: t }).catch((e) => { if (e.name !== 'AbortError') copiarlo(); }) : copiarlo());
     return [cabecera('compartir', 'Compartir el itinerario', 'Quien toque el enlace lo abre en Vigía', volver),
       el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'compartir'), boton('Copiar', copiarlo, 'gordo claro')),
-      el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), planes && casilla('planes', 'Incluir lo apuntado cada día'), casilla('lista', 'Añadirlo también escrito')),
+      el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), planes && casilla('planes', 'Incluir lo apuntado cada día (alarga el enlace)'), casilla('lista', 'Añadirlo también escrito')),
       planes && comparte.planes && enlaceDe(v).cortado && nota('Tienes mucho apuntado y no cabe en el enlace: ahí van solo los puntos. Si quieres enviarlo, marca «Añadirlo también escrito».'),
-      el('div', { class: 'bloque' }, el('h3', {}, 'Esto es lo que recibe'), el('p', { class: 'mensaje-viaje' }, t.replace(/https?:\S+#viaje=\S+/, '(enlace que abre Vigía)').replace(/https:\/\/www\.google\S+/, '(enlace a la ruta)'))),
+      el('div', { class: 'bloque' }, el('h3', {}, 'Esto es lo que recibe'), el('p', { class: 'mensaje-viaje' }, t.replace(/https?:\S+#v=\S+/, '(enlace que abre Vigía)').replace(/https:\/\/www\.google\S+/, '(enlace a la ruta)'))),
       nota('El enlace lleva dentro el itinerario: quien lo tenga puede verlo. Tu estancia y tus sitios guardados no van.')];
   }
   // ---------- un itinerario que llega por enlace: se ve antes y decide la persona. El suyo no se pisa ----------
   let recibido = null, pega = false;
   const MAL_ENLACE = 'Ese enlace no vale o está cortado. Pide que te lo envíen otra vez.';
   function recibirViaje(texto) {
-    const v = Plan.deEnlace(texto);
+    const v = Plan.deEnlace(texto, conocidos());
     document.querySelector('dialog[open]')?.close();
     if (!v || !tierraDe(v.puntos[0].lat, v.puntos[0].lon)) { if (panel !== 'itinerarios') { panel = null; elegido = null; } mensaje = MAL_ENLACE; abrirHoja(); cont.scrollTop = 0; return pintar(); }
     recibido = v; pega = false; cerrarFiltro();
@@ -1669,7 +1671,7 @@
         x.dias.map((d, j) => d.p.length > 0 && el('span', { class: 'menor' }, `${v.desde ? mayus(fechaCorta(fechaDia(v, x.desde + j))) : `Día ${x.desde + j + 1}`}: ${d.p.map((s) => s.n).join(', ')}`)))))),
       nota(otro ? 'El tuyo no se borra: queda en «Mis itinerarios».' : 'Se guarda solo en este móvil.'),
       !instalada && (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && el('div', { class: 'bloque' }, el('h3', {}, '¿Tienes Vigía en la pantalla de inicio?'), el('p', { class: 'menor' }, 'En el iPhone, los enlaces se abren en Safari, y lo que guardas aquí no pasa al icono. Copia el enlace, abre Vigía desde el icono y pégalo en «Mi viaje», los tres puntos, «Tengo un enlace».'),
-        el('div', { class: 'par' }, boton('Copiar el enlace', () => copiar(`${location.origin}${location.pathname}#viaje=${Plan.enlazar(v, { fechas: true, planes: true }).t}`, () => { mensaje = 'Copiado. Ahora ábrelo desde el icono.'; cont.scrollTop = 0; pintar(); }), 'gordo claro')))];
+        el('div', { class: 'par' }, boton('Copiar el enlace', () => copiar(enlaceDe(v, { fechas: true, planes: true }).url, () => { mensaje = 'Copiado. Ahora ábrelo desde el icono.'; cont.scrollTop = 0; pintar(); }), 'gordo claro')))];
   }
   const tengoEnlace = () => { pega = true; abrirPanel('itinerarios'); $('enlace-viaje')?.focus(); };
   function vistaRuta() {
@@ -2323,7 +2325,7 @@
   function irAviso(hash) {
     const directo = { '#robo': 'robo', '#comisaria': 'comisaria' }[hash];
     if (directo && !guia) { history.replaceState(null, '', location.pathname + location.search); abrirPanel(directo); if (directo === 'comisaria') pedirComisarias(); return; }
-    if (hash?.startsWith('#viaje=')) { history.replaceState(null, '', location.pathname + location.search); if (!guia) recibirViaje(hash); return; } // la dirección no se queda con el itinerario
+    if (/^#v(iaje)?=/.test(hash || '')) { history.replaceState(null, '', location.pathname + location.search); if (!guia) recibirViaje(hash); return; } // la dirección no se queda con el itinerario
     const m = /#noticia(?:s|=(.+))$/.exec(hash || '');
     if (!m) return;
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);

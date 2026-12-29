@@ -91,20 +91,11 @@ const Plan = (() => {
     if (p1 >= 0) o.set(sec[p1], sinBase.length ? Math.max(0, (sec[p1] === q ? c : primera.desde) - quita) : 0);
     return { v: viaje(dePuntos(v, sec.map((i) => ({ ...l[i], o: Math.max(0, o.get(i)) })))), q: sec.indexOf(q) };
   }
-  // El itinerario dentro de un enlace, en corto. Va detrás de «#», que el navegador no envía a ningún servidor. Las fechas y los planes, solo si se pide.
-  function enlazar(v, { fechas, planes }) {
-    const r = (x) => Math.round(x * 1e4) / 1e4, cola = (l, si) => { while (l.length && si(l[l.length - 1])) l.pop(); return l; };
-    const hacer = (con) => {
-      const t = JSON.stringify([1, fechas ? v.desde : '', v.puntos.map((x) => [x.n, r(x.lat), r(x.lon), x.noches, x.o]),
-        con ? cola(v.dias.map((d) => d.p.map((s) => cola([s.h, s.n, s.lat === undefined ? 0 : r(s.lat), s.lat === undefined ? 0 : r(s.lon), (s.idea ? 1 : 0) + (s.mio ? 2 : 0)], (y) => y === 0))), (d) => !d.length) : []]);
-      return btoa(Array.from(new TextEncoder().encode(t), (c) => String.fromCharCode(c)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    };
-    const t = hacer(planes);
-    return t.length > MAX_ENLACE && planes ? { t: hacer(false), cortado: true } : { t, cortado: false }; // demasiado largo para un mensaje
-  }
-  const MAX_ENLACE = 6000;
-  // Lo contrario: de un enlace, o de un mensaje entero que lo lleve, al viaje. Se revisa todo: puede venir de cualquiera.
-  function deEnlace(texto) {
+  // De un enlace, o de un mensaje entero que lo lleve, al viaje. Se revisa todo: puede venir de cualquiera.
+  function deEnlace(texto, conocidos) {
+    const corto = /#v=([\w-]{6,20000})/.exec(texto || '');
+    if (corto) { const v = viaje(Enlace.abrir(corto[1], conocidos)); return v?.puntos.length ? v : null; }
+    // Los primeros enlaces, más largos, siguen valiendo.
     const m = /#viaje=([\w-]{8,20000})/.exec(texto || '');
     if (!m) return null;
     try {
@@ -124,7 +115,7 @@ const Plan = (() => {
   const guardar = () => { try { localStorage.setItem('plan', JSON.stringify(d)); return true; } catch { return false; } };
   const esta = (k, x) => d[k].some((y) => mismo(x, y));
   return {
-    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, enlazar, deEnlace, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
+    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, deEnlace, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
     get guardados() { return d.guardados; }, get idos() { return d.idos; }, get viaje() { return d.viaje; }, get viajes() { return d.viajes; },
     get vacio() { return !d.guardados.length && !d.idos.length && !d.viaje && !d.viajes.length; },
     esta,
