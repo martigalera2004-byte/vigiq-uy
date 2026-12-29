@@ -1641,7 +1641,7 @@
   }
   const rutaGoogle = (l) => { const p = l.map((x) => `${x.lat},${x.lon}`), medio = p.slice(1, -1).slice(0, 9); return 'https://www.google.com/maps/dir/?' + new URLSearchParams({ api: '1', origin: p[0], destination: p[p.length - 1], ...(medio.length ? { waypoints: medio.join('|') } : {}), travelmode: 'driving' }); };
   // ---------- compartir el itinerario: un mensaje con un enlace que lo abre en Vigía. La persona lo ve antes y lo envía ella ----------
-  const comparte = { fechas: false, planes: true, lista: false };
+  const comparte = { fechas: false, planes: false, lista: false }; // por defecto, el enlace más corto
   // Los pueblos y sitios que trae la app: en el enlace van con una clave corta.
   const conocidos = () => [...pueblos.uruguay, ...pueblos.mallorca].map(([n, lat, lon]) => ({ n, lat, lon })).concat(sitios).map((x) => ({ n: x.n.replace(/ \(.*?\)$/, ''), lat: x.lat, lon: x.lon }));
   const enlaceDe = (v, que = comparte) => { const x = Enlace.hacer(v, conocidos(), que); return { url: `${location.origin}${location.pathname.replace(/index\.html$/, '')}#v=${x.t}`, cortado: x.cortado }; };
