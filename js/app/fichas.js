@@ -177,7 +177,7 @@ function vistaAviso() {
   ];
 }
 function vistaInicio() {
-  return [el('div', { class: 'par' }, boton('Ver dónde estoy', ubicar, 'gordo', 'aqui'))];
+  return [el('div', { class: 'par' }, boton(negada ? 'Probar otra vez' : 'Ver dónde estoy', pedirUbi, 'gordo', 'aqui'))];
 }
 
 // Cambia de tierra: teléfono de emergencias, callejero, reloj y textos.

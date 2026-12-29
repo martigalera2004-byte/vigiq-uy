@@ -112,7 +112,7 @@ const vistaMas = () => [titular('Más'),
 function abrirListo() { padres.clear(); abrirPanel('listo', null); mirarGuardado(); }
 const vistaListo = () => [cabecera('ok', 'Déjalo listo', 'Opcional, cuando quieras'),
   tarjeta(linea('pie', 'Cómo te mueves', () => abrirPanel('mueves'), textoMedios()),
-    linea('aqui', 'Activar mi ubicación', () => { mensaje = ''; pedirBrujula(); vigilar(); pintar(); }, 'Para saber cómo es la zona donde estás', posicion ? 'Activada' : vigilando !== null ? 'Buscando…' : null),
+    linea('aqui', 'Activar mi ubicación', () => { if (negada) return pedirUbi(); mensaje = ''; vigilar(); pintar(); }, 'Para saber cómo es la zona donde estás', posicion ? 'Activada' : vigilando !== null ? 'Buscando…' : null),
     linea('casa', 'Poner mi estancia', () => (todasEstancias().length ? abrirPanel('mios') : nuevaEstancia()), 'Para volver con un toque', todasEstancias().length ? 'Puesta' : null),
     linea('bajar', 'Guardar el mapa', () => abrirPanel('sinred'), 'Para usarlo sin conexión', Object.keys(guardadas).length ? 'Guardado' : null)),
   el('div', { class: 'par' }, boton('Ir al mapa', () => irAPestana('mapa'), 'gordo', 'lugar'))];
@@ -130,7 +130,7 @@ function pintarSos() {
   const l = emergencias(), uno = l.length === 1, fila = (ic, t, f) => linea(ic, t, () => { $('sos').close(); f(); });
   $('sos-cuerpo').replaceChildren(
     el('div', { class: 'llamadas' }, l.map((x) => el('a', { class: 'llama', href: 'tel:' + x.n }, icono('telefono'), el('span', {}, el('b', {}, `Llamar al ${x.n}`), el('span', {}, uno ? `Emergencias en ${x.pais}` : x.pais))))),
-    uno ? '' : el('p', { class: 'menor' }, 'No sé en qué país estás. ', boton('Activar la ubicación', () => { pedirBrujula(); vigilar(); }, 'enlace')),
+    uno ? '' : el('p', { class: 'menor' }, 'No sé en qué país estás. ', boton('Activar la ubicación', () => (negada ? pedirUbi() : vigilar()), 'enlace')),
     el('div', { class: 'tarjetas' }, fila('a-robo', 'Me han robado', () => { dejarGuia(); abrirPanel('robo', null); }), fila('policia', 'Comisaría más cercana', abrirComisaria), fila('casa', todasEstancias().length ? 'Volver a mi estancia' : 'Poner mi estancia', volverAMiEstancia)));
 }
 function abrirSos() { cerrarCapas(); pintarSos(); if (!$('sos').open) $('sos').showModal(); }

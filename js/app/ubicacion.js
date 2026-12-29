@@ -14,7 +14,9 @@ function llega(p) {
   const primera = !posicion, { latitude: lat, longitude: lon, accuracy: precision } = p.coords;
   posicion = { lat, lon, precision };
   if (primera) { if (!destino && !['locales', 'nueva', 'marcar'].includes(panel)) ponerTierra(tierraDe(lat, lon)); pintarTierra(); }
+  negada = false;
   if (/ubicación/.test(mensaje)) mensaje = '';
+  if (primera && !window.DeviceOrientationEvent?.requestPermission) pedirBrujula(); // donde no hay que preguntar
   const ll = [lat, lon];
   if (!marca) {
     circulo = L.circle(ll, { radius: precision, color: '#1f7bff', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(mapa);
@@ -44,9 +46,9 @@ function gira(e) {
   rumbo = rumbo === null ? n : rumbo + ((((n - rumbo) % 360) + 540) % 360) - 180;
   girando ||= requestAnimationFrame(() => { girando = 0; pintarRumbo(); });
 }
-// El iPhone pide permiso para la brújula, y solo deja pedirlo al tocar algo.
+// El iPhone pide permiso para la brújula, y solo deja pedirlo al tocar algo. Va después de la ubicación: dos preguntas a la vez se estorban.
 function pedirBrujula() {
-  if (brujula || typeof DeviceOrientationEvent === 'undefined') return;
+  if (!posicion || brujula || typeof DeviceOrientationEvent === 'undefined') return;
   const oir = () => { brujula = 'si'; addEventListener('ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation', gira); };
   if (!DeviceOrientationEvent.requestPermission) return oir();
   brujula = 'pidiendo';
@@ -54,14 +56,28 @@ function pedirBrujula() {
 }
 // Con la app escondida, o si la brújula calla, no se enseña una dirección vieja.
 document.addEventListener('visibilitychange', () => { if (document.hidden) { rumbo = null; pintarRumbo(); } });
+// Tras un «no», Safari contesta que no hasta que se recarga la página, aunque ya se haya dado el permiso en Ajustes. Por eso «Probar otra vez» recarga.
+let negada = false, reintentada = false;
+function pedirUbi() {
+  if (!negada || destino || guia) return ubicar();
+  try { sessionStorage.setItem('pide-ubi', '1'); } catch { /* navegación privada */ }
+  location.replace(location.pathname);
+}
+// Al arrancar: si se viene de ahí, se pide sola.
+function seguirUbi() {
+  try { reintentada = sessionStorage.getItem('pide-ubi') === '1'; sessionStorage.removeItem('pide-ubi'); } catch { /* navegación privada */ }
+  if (reintentada) ubicar();
+}
 function falla(e) {
   $('ubicar').classList.remove('busca-gps');
-  if (e.code === 1) { navigator.geolocation.clearWatch(vigilando); vigilando = null; }
+  if (e.code === 1) { navigator.geolocation.clearWatch(vigilando); vigilando = null; negada = true; }
   if (e.code !== 1 && posicion) return; // un corte breve de GPS no borra la última posición
   if (guia && !posicion) { guia = null; soltarPantalla(); }
   if (panel === 'locales') return; // la lista sirve igual, medida desde el centro del mapa
   mensaje = e.code === 1
-    ? `No tengo permiso para ver tu ubicación. ${ANDROID ? 'En Android: toca el icono a la izquierda de la dirección, Permisos, y activa la ubicación. Si abres Vigía desde su icono, está en Ajustes del móvil, Aplicaciones.' : 'En el iPhone: Ajustes, Privacidad y seguridad, Localización, Sitios web de Safari.'}`
+    ? ANDROID ? 'No tengo permiso para ver tu ubicación. En Android: toca el icono a la izquierda de la dirección, Permisos, y activa la ubicación. Si abres Vigía desde su icono, está en Ajustes del móvil, Aplicaciones.'
+      : !reintentada ? 'El iPhone no me deja ver tu ubicación. En el mapa, toca «Probar otra vez» y, si pregunta, «Permitir».'
+        : 'El iPhone sigue sin dejarme ver tu ubicación. Ve a Ajustes, Apps, Safari, Ubicación, y pon «Preguntar». Mira ahí que esta web no esté en «Denegar». Luego vuelve y toca «Probar otra vez».'
     : 'No consigo tu ubicación. Sal a un lugar abierto y prueba otra vez.';
   pintar();
 }
@@ -78,7 +94,7 @@ function vigilar() {
   if (!posicion) $('ubicar').classList.add('busca-gps');
   vigilando = navigator.geolocation.watchPosition(llega, falla, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
 }
-$('ubicar').onclick = () => { pedirBrujula(); ubicar(); };
+$('ubicar').onclick = () => { pedirBrujula(); pedirUbi(); };
 hoja.addEventListener('click', () => { if (vigilando !== null || destino) pedirBrujula(); });
 const abrirAyuda = () => { $('ayuda').showModal(); $('ayuda').scrollTop = 0; };
 function abrirAcerca(cual) { // «cual»: el apartado que sale abierto

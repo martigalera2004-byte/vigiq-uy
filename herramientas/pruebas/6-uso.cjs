@@ -44,4 +44,14 @@ module.exports = [
       ok(`${n}: sus pasos para el icono`, android ? /Chrome/.test(t) && /Instalar/.test(t) && !/iPhone|Safari/.test(t) : /Safari/.test(t) && !/Chrome/.test(t), t.slice(0, 300));
     }
   } },
+  { nombre: 'Permiso de ubicación negado', prueba: async ({ L, ok, movil }) => {
+    // Como Safari: tras un «no», contesta que no hasta que se recarga la página. «permiso»: lo que dice Ajustes.
+    const ruta = (p) => p.addInitScript(([la, lo]) => { let no = false; window.preguntas = []; const g = navigator.geolocation; g.clearWatch = () => {}; g.watchPosition = (si, mal) => { preguntas.push('ubicacion'); if (localStorage.permiso !== 'si') no = true; setTimeout(() => (no ? mal({ code: 1 }) : si({ coords: { latitude: la, longitude: lo, accuracy: 10 } })), 50); return 1; }; window.DeviceOrientationEvent = class {}; DeviceOrientationEvent.requestPermission = async () => { preguntas.push('brujula'); return 'granted'; }; }, L.centro);
+    const p = await movil({ ruta }), otra = () => p.getByRole('button', { name: 'Probar otra vez' }), carga = () => p.waitForFunction(() => window.vieja === undefined && typeof capa !== 'undefined' && capa); 
+    await p.getByRole('button', { name: 'Ver dónde estoy' }).tap(); await p.hasta(/no me deja ver tu ubicación.*Probar otra vez/); ok('pide un solo permiso cada vez', await p.evaluate(() => preguntas.join()) === 'ubicacion');
+    await p.evaluate(() => { window.vieja = 1; }); await otra().tap(); await carga(); await p.hasta(/sigue sin dejarme ver tu ubicación.*Safari/); ok('la segunda vez dice dónde se arregla', true);
+    await p.evaluate(() => { window.vieja = 1; localStorage.permiso = 'si'; }); await otra().tap(); await carga(); await p.hasta(/Estás/); ok('con el permiso dado, funciona sin cerrar la app', !/ubicación/.test(await p.texto()) && await p.evaluate(() => preguntas.join()) === 'ubicacion', await p.texto());
+    await p.tap('#ubicar'); await p.waitForTimeout(200); ok('la brújula, después', await p.evaluate(() => preguntas.join()) === 'ubicacion,brujula', await p.evaluate(() => preguntas.join()));
+    await p.reload(); await p.waitForSelector('#contenido .gordo'); await p.waitForTimeout(400); ok('al abrir otra vez no se pide sola', await p.evaluate(() => preguntas.length) === 0);
+  } },
 ];
