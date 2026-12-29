@@ -1,8 +1,6 @@
 {
- "revisado": "2026-12-29T12:00-03:00",
- "fallos": [
-  "Montevideo Portal"
- ],
+ "revisado": "2026-12-29T12:58-03:00",
+ "fallos": [],
  "noticias": [
   {
    "titular": "En libertad los ladrones de cajas fuertes cuyo botín superó los 2,5 millones de euros en Palma",
@@ -47,6 +45,11 @@
     {
      "medio": "El Observador",
      "url": "https://www.elobservador.com.uy/nacional/delincuente-murio-y-policia-esta-grave-intento-rapina-pizzeria-montevideo-n6068554",
+     "fecha": "2026-12-29"
+    },
+    {
+     "medio": "Montevideo Portal",
+     "url": "https://www.montevideo.com.uy/Noticias/Quien-es-Gonzalo-el-heroico-policia-que-mato-a-un-delincuente-antes-de-caer-casi-muerto-uc987082",
      "fecha": "2026-12-29"
     }
    ]
@@ -98,6 +101,29 @@
    "r": "mallorca",
    "zonas": [
     "Pere Garau"
+   ]
+  },
+  {
+   "titular": "Intentaron rapiñar una distribuidora en Piedras Blancas y, al no lograrlo, le robaron el celular a una mujer",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/intentaron-rapinar-una-distribuidora-piedras-blancas-y-al-no-lograrlo-le-robaron-el-celular-una-mujer-n5409185",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Piedras Blancas"
+   ],
+   "lugar": "Arquitecto Carlos Pérez Montero y Horacio Arredondo",
+   "lat": -34.8172,
+   "lon": -56.15396
+  },
+  {
+   "titular": "Un hombre le quitó el arma a un policía y disparó contra dos efectivos que acudieron por un altercado en el Cerro",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/un-hombre-le-quito-el-arma-un-policia-y-disparo-contra-dos-efectivos-que-acudieron-un-altercado-el-cerro-n1027157",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Cerro"
    ]
   },
   {
@@ -886,6 +912,9 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778757/vecino-mallorca-intenta-utilizar-por-segunda-vez-kit-espia-para-copiar-examen-conducir.html": "2026-12-29",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778737/duenos-coche-alcudia-pillan-ladron-robando-dentro-retienen-pesar-les-ataco-una-navaja.html": "2026-12-29",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778615/ico-detenido-por-apunalar-destornillador-dueno-bar-pere-garau-para-robarle.html": "2026-12-29",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778581/incendio-destruye-parque-infantil-plaza-iglesia-del-pont-inca.html": "2026-12-29"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2778581/incendio-destruye-parque-infantil-plaza-iglesia-del-pont-inca.html": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/intentaron-rapinar-una-distribuidora-piedras-blancas-y-al-no-lograrlo-le-robaron-el-celular-una-mujer-n5409185": "2026-12-29",
+  "https://www.subrayado.com.uy/un-hombre-le-quito-el-arma-un-policia-y-disparo-contra-dos-efectivos-que-acudieron-un-altercado-el-cerro-n1027157": "2026-12-29",
+  "https://www.montevideo.com.uy/auc.aspx?987082": "2026-12-29"
  }
 }
