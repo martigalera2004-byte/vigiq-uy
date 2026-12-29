@@ -56,6 +56,41 @@ const Plan = (() => {
   // Días del calendario que ocupa el viaje, y en cuál cae un hueco de «dias».
   const cuantos = (v) => colocar(v.puntos).reduce((m, x) => Math.max(m, x.desde + x.noches + 1), 0);
   const enCalendario = (v, i) => { const x = porPuntos(v).find((y) => i >= y.i0 && i < y.i0 + y.d); return x ? x.desde + i - x.i0 : 0; };
+  // El viaje como un tablero: cada día y, debajo, las tarjetas de ese día (donde se duerme, el día que se llega). En orden: {c: día} o {q: punto, c: día}.
+  function tablero(v) {
+    const l = colocar(v.puntos), t = [];
+    // Si no se duerme en ningún sitio, un día más al final, para poder llevar algo allí.
+    const n = Math.min(MAX_DIAS, cuantos(v) + (l.some((x) => x.noches) ? 0 : 1));
+    for (let c = 0; c < n; c++) { t.push({ c }); l.forEach((x, q) => { if (x.desde === c) t.push({ q, c }); }); }
+    return t;
+  }
+  // Suelta el punto q en el día c, con las tarjetas «arriba» por encima. Las excursiones de un sitio donde se duerme van con él.
+  // Devuelve {v, q}: el viaje nuevo y dónde ha quedado el punto.
+  function mover(v, q, c, arriba) {
+    const l = porPuntos(v), orden = tablero(v).filter((t) => t.q !== undefined).map((t) => t.q), sube = new Set(arriba), jefe = (i) => (l[i].noches ? i : l.slice(0, i).findLastIndex((y) => y.noches)), x = l[q];
+    const primera = l.find((y) => y.noches), dia = new Map(orden.map((i) => [i, l[i].desde])), o = new Map(orden.map((i) => [i, l[i].o])), otros = orden.filter((i) => i !== q);
+    let sec;
+    if (!x.noches) {
+      sec = [...otros.filter((i) => sube.has(i)), q, ...otros.filter((i) => !sube.has(i))];
+      const b = sec.slice(0, sec.indexOf(q)).findLast((i) => l[i].noches);
+      dia.set(q, c); o.set(q, b === undefined ? c : c - l[b].desde);
+    } else {
+      const mias = orden.filter((i) => jefe(i) === q), sueltas = orden.filter((i) => jefe(i) < 0), jefes = orden.filter((i) => l[i].noches && i !== q), grupo = (j) => orden.filter((i) => jefe(i) === j), antes = jefes.filter((j) => sube.has(j));
+      if (antes.length) sec = [...sueltas, ...antes.flatMap(grupo), ...mias, ...jefes.filter((j) => !sube.has(j)).flatMap(grupo)];
+      else {
+        // Delante de todo lo demás: lo que quede por debajo y no colgaba de nadie pasa a colgar de aquí.
+        const quedan = sueltas.filter((i) => sube.has(i)), bajan = sueltas.filter((i) => !sube.has(i));
+        for (const i of bajan) o.set(i, Math.max(0, l[i].desde - c));
+        sec = [...quedan, q, ...[...mias.slice(1), ...bajan].sort((a, b) => o.get(a) - o.get(b)), ...jefes.flatMap(grupo)];
+        dia.set(q, c);
+      }
+    }
+    // El viaje empieza en la primera tarjeta: si queda algún día vacío delante, se quita.
+    const p1 = sec.findIndex((i) => l[i].noches), sinBase = p1 < 0 ? sec : sec.slice(0, p1), quita = sinBase.length ? Math.min(...sinBase.map((i) => dia.get(i))) : 0;
+    for (const i of sinBase) o.set(i, dia.get(i) - quita);
+    if (p1 >= 0) o.set(sec[p1], sinBase.length ? Math.max(0, (sec[p1] === q ? c : primera.desde) - quita) : 0);
+    return { v: viaje(dePuntos(v, sec.map((i) => ({ ...l[i], o: Math.max(0, o.get(i)) })))), q: sec.indexOf(q) };
+  }
   const limpio = (x) => ({ guardados: lista(x?.guardados, MAX, sitio), idos: lista(x?.idos, MAX, sitio), viaje: viaje(x?.viaje), viajes: lista(x?.viajes, MAX_VIAJES, (y) => { const v = viaje(y); return v?.id && v.puntos.length ? v : null; }) });
   let d = limpio(null);
   try { d = limpio(JSON.parse(localStorage.getItem('plan'))); } catch { /* navegación privada */ }
@@ -66,7 +101,7 @@ const Plan = (() => {
   const guardar = () => { try { localStorage.setItem('plan', JSON.stringify(d)); return true; } catch { return false; } };
   const esta = (k, x) => d[k].some((y) => mismo(x, y));
   return {
-    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
+    mismo, guardar, porPuntos, dePuntos, cuantos, enCalendario, tablero, mover, diaVacio: vacio, MAX_DIAS, MAX_PUNTOS, MAX_VIAJES,
     get guardados() { return d.guardados; }, get idos() { return d.idos; }, get viaje() { return d.viaje; }, get viajes() { return d.viajes; },
     get vacio() { return !d.guardados.length && !d.idos.length && !d.viaje && !d.viajes.length; },
     esta,

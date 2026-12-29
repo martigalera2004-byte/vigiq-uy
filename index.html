@@ -15,7 +15,7 @@
 <link rel="preload" href="vendor/gabarito/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=ab1e70d59e">
-<link rel="stylesheet" href="css/app.css?v=47b73c179e">
+<link rel="stylesheet" href="css/app.css?v=148e533be3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -54,6 +54,11 @@
   <symbol id="i-sinred" viewBox="0 0 24 24"><path d="M4 4l16 16M8.500 15.500a5 5 0 0 1 7 0M5 12a10 10 0 0 1 4-2.300M13.500 9.200A10 10 0 0 1 19 12M12 19h.01"/></symbol>
   <symbol id="i-faro" viewBox="0 0 24 24"><path d="m9 20 1-11h4l1 11zM9 9h6M10 9V6l2-2 2 2v3M4 5.500l3 1M20 5.500l-3 1M6 20h12"/></symbol>
   <symbol id="i-paseo" viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.6"/></symbol>
+  <symbol id="i-mango" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.2"/></symbol>
+  <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-bajar-uno" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-telefono" viewBox="0 0 24 24"><path d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
   <symbol id="i-pie" viewBox="0 0 24 24"><circle cx="13" cy="4.300" r="1.800"/><path d="m9 21 2.500-6L9.500 12l1.500-5 3.500 3.500 3 1M11 7.500 7.500 9.500 7 13M13 15l2 6"/></symbol>
   <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4.500" y="4" width="15" height="13.500" rx="3"/><path d="M4.500 11.500h15M7.500 17.500V20M16.500 17.500V20M8 14.600h.1M16 14.600h.1"/></symbol>
@@ -124,6 +129,11 @@
   <div id="menu-cuerpo"></div>
 </dialog>
 
+<dialog id="mas" class="mas-hoja" aria-labelledby="mas-titulo">
+  <div class="mas-techo"><h2 id="mas-titulo" tabindex="-1" autofocus></h2><button type="button" id="cerrar-mas" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
+  <div id="mas-cuerpo"></div>
+</dialog>
+
 <dialog id="chat" class="chat" aria-labelledby="chat-titulo">
   <div class="chat-techo"><h2 id="chat-titulo" tabindex="-1" autofocus>Preguntar</h2><button type="button" id="cerrar-chat" aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button></div>
   <div class="chat-log" id="chat-log" role="log" aria-live="polite" tabindex="0"></div>
@@ -182,7 +192,7 @@
   <p><b>Al caminar.</b> Con la app abierta y tu ubicación activada, arriba de la ficha sale qué zona o calle con aviso tienes cerca. No suena ni vibra, y con el móvil bloqueado no avisa de dónde estás. Para eso, mira en el menú «Aviso al llegar a una zona».</p>
   <p><b>Tu punto azul.</b> El haz azul enseña hacia dónde apunta el móvil. El iPhone te pide permiso la primera vez: di que sí a «movimiento y orientación». Si falla, haz un ocho en el aire con el móvil.</p>
   <p><b>La ficha de abajo.</b> Arrástrala con el dedo o toca la rayita de arriba. Al bajarla, el mapa vuelve a tu punto exacto. Al subirla, se ve otra vez el camino entero.</p>
-  <p><b>Qué hacer.</b> Te propone sitios cerca, según la hora, lo que se tarda y los avisos de la zona. Puedes guardar sitios, marcar a los que ya has ido y montar tu viaje: añades los puntos a los que vas, la app los une con una línea en el mapa y dices si duermes allí, y cuántas noches, o si solo pasas el día: así dos sitios pueden caer el mismo día. Entre dos puntos, «Cuánto se tarda» te dice el tiempo en coche y en bus y lo que puede costar un taxi. Los kilómetros y el tiempo los calcula tu móvil con las carreteras de OpenStreetMap, sin atascos, y el taxi con la tarifa oficial. Si una dirección no cae donde es, toca el sitio bueno en el mapa. Con «Guardar» lo tienes en «Mis itinerarios», y puedes tener varios. Con «Compartir» se lo envías a quien quieras: ves antes el mensaje, y las fechas solo van si tú lo marcas. Si quieres, Claude te propone planes para esos días. Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú. Se guarda solo en este móvil, y solo sale si tú lo compartes.</p>
+  <p><b>Qué hacer.</b> Te propone sitios cerca, según la hora, lo que se tarda y los avisos de la zona. Puedes guardar sitios, marcar a los que ya has ido y montar tu viaje: añades los puntos a los que vas, la app los une con una línea en el mapa y dices si duermes allí, y cuántas noches, o si solo pasas el día: así dos sitios pueden caer el mismo día. Para cambiar uno de día, mantén pulsada su tarjeta y arrástrala. Entre dos puntos, «Cuánto se tarda» te dice el tiempo en coche y en bus y lo que puede costar un taxi. Los kilómetros y el tiempo los calcula tu móvil con las carreteras de OpenStreetMap, sin atascos, y el taxi con la tarifa oficial. Si una dirección no cae donde es, toca el sitio bueno en el mapa. En los tres puntos están «Guardar itinerario», para tener varios, y «Compartir», con el que se lo envías a quien quieras: ves antes el mensaje, y las fechas solo van si tú lo marcas. Si quieres, Claude te propone planes para esos días. Claude puede proponerte sitios en zonas con aviso: verás el color y el consejo al lado, y decides tú. Se guarda solo en este móvil, y solo sale si tú lo compartes.</p>
   <p><b>Mi estancia.</b> Toca el botón de la casa para guardar tu casa o tu hotel, y luego para volver con un toque. De noche te propone primero Uber o taxi. Puedes ocultarla en el mapa para hacer capturas. Solo se guarda en este móvil.</p>
   <p><b>Día y noche.</b> Al ponerse el sol la app pasa sola a los avisos de noche, y al salir vuelve a los de día. La pantalla se oscurece poco a poco desde el atardecer hasta que es de noche del todo, y se aclara desde el alba hasta que sale el sol. De noche suben de nivel los barrios donde el 40 % o más de los tirones y atracos a gente a pie ocurre entre las 20:00 y las 6:00. Puedes cambiarlo a mano: dura hasta el siguiente atardecer o amanecer.</p>
   <p><b>Sitios y colores.</b> De lejos solo se ven las zonas y los avisos. Al acercar el mapa salen los sitios para visitar y las comisarías. El botón «Iconos» los quita todos de un toque, y con otro vuelven. En las tres rayas de al lado eliges qué iconos quieres ver y qué colores de zona. Los caminos cuentan siempre todas las zonas, aunque las ocultes.</p>
@@ -209,9 +219,10 @@
 <script src="js/viajes.js?v=9ae6507e67"></script>
 <script src="js/recorrido.js?v=e77b20cc70"></script>
 <script src="js/coche.js?v=75c2d6d055"></script>
-<script src="js/plan.js?v=15a984e293"></script>
+<script src="js/plan.js?v=f4920827da"></script>
+<script src="js/tarjetas.js?v=7c796b33df"></script>
 <script src="js/estancia.js?v=41a5aa1d80"></script>
 <script src="js/chat.js?v=e6c4238008"></script>
-<script src="js/app.js?v=4e4fdaab68"></script>
+<script src="js/app.js?v=580fbdca33"></script>
 </body>
 </html>

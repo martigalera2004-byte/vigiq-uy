@@ -409,3 +409,31 @@ dialog p{margin:12px 0}
 .chat-forma input{flex:1;height:50px;padding:0 18px;border:0;border-radius:18px;background:var(--hundido)}
 .chat-forma button{width:50px;height:50px;flex:none;display:grid;place-items:center;border-radius:18px;background:var(--accion);color:var(--sobre)}
 .ocupado .chat-forma button{opacity:.4}
+/* Mi viaje: tarjetas que se cogen y se mueven de día */
+.empieza{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:12px}.empieza>*{display:block;margin:0;padding:8px 14px;border-radius:16px;background:var(--hundido)}.empieza span{display:block;color:var(--suave);font-size:14px;line-height:1.2}.empieza input,.empieza b{display:flex;align-items:center;width:100%;height:30px;padding:0;border:0;background:none;font-weight:700;font-size:17px;-webkit-appearance:none;appearance:none;text-align:left}.empieza input::-webkit-date-and-time-value{text-align:left}
+.ruta .tarjeta{grid-template-columns:34px minmax(0,1fr) auto auto;gap:0 8px;align-items:center;padding:6px 2px 6px 10px;border-radius:18px;background:var(--hundido);-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ruta .tarjeta .num{margin:0}.ruta li.tarjeta:not(.entre) .cual{grid-column:auto}.ruta .cual .menor{font-size:14px}
+.pastilla{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 11px;border-radius:14px;background:var(--papel);font-weight:600;font-size:15px;white-space:nowrap}.pastilla .i{width:17px;height:17px;color:var(--enlace)}.pastilla[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--mar)}
+.mango{width:38px;height:48px;display:grid;place-items:center;color:var(--suave);touch-action:none;cursor:grab}
+.ruta .tarjeta .estar,.ruta .tarjeta .junto{grid-column:1/-1;padding:0 8px 8px 0}.ruta .tarjeta .junto{padding:4px 0 0 42px}
+.estar .saltos.elige{background:var(--papel)}.cuantos{display:block}.cuantos h4{margin:0 2px 6px;font-size:15px;font-weight:600}
+.fila-dias{position:relative}.estar .fila-dias{display:flex;gap:6px;margin:0 -8px 0 -10px;padding:2px 10px;border-radius:0;background:none;overflow-x:auto}.estar .fila-dias button{flex:none;min-width:46px;min-height:46px;padding:0 12px;border-radius:14px;background:var(--papel);font-weight:600}.estar .fila-dias button[aria-pressed=true]{background:var(--mar);color:#fff}
+#contenido>.estar{margin-top:4px;padding:2px 10px 10px;border-radius:18px;background:var(--hundido)}
+.vuelta-ruta{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.vuelta-ruta .enlace{margin:0;min-height:44px}.vuelta-ruta .pastilla{background:var(--hundido)}
+.ruta li.entre{margin:0 0 0 25px;padding-left:12px}.tarda{min-height:44px;padding:0 6px;background:none;font-size:15px;gap:7px}.tarda>b{flex:1;color:var(--enlace)}.tarda>.i{width:18px;height:18px}.tarda::after{content:"";width:8px;height:8px;margin:0 6px;border:solid var(--suave);border-width:0 2.500px 2.500px 0;rotate:45deg;translate:0 -2px;flex:none}.tarda[aria-expanded=true]::after{rotate:225deg;translate:0 2px}
+@media(max-width:350px){.ruta .tarjeta{padding-left:6px;gap:0 5px}.pastilla{padding:0 8px;font-size:14px}.mango{width:32px}}
+.tablero{position:fixed;inset:0;z-index:1200;display:flex;flex-direction:column;background:var(--papel);touch-action:none;-webkit-user-select:none;user-select:none}
+.tablero-techo{padding:calc(16px + env(safe-area-inset-top)) 20px 10px;font-size:21px;font-weight:800}
+.tablero-lista{flex:1;overflow:hidden;list-style:none;margin:0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.tablero .menor{display:block}.tablero .dia{display:flex;align-items:baseline;gap:8px;margin-top:4px;padding:5px 6px;border-radius:10px}.tablero .dia b{font-size:15px}.tablero .dia .menor{font-size:14px}.tablero .dia.sobre b{color:var(--enlace)}
+.carta,.hueco,.vuela{min-height:54px;margin:4px 0;padding:6px 14px;border-radius:16px;background:var(--hundido);line-height:1.25}.carta b,.vuela b{display:block}
+.hueco{display:grid;align-items:center;background:color-mix(in srgb,var(--mar) 14%,transparent);box-shadow:inset 0 0 0 2px var(--mar)}.hueco b{display:none}.hueco .menor{color:var(--enlace);font-weight:700}
+.vuela{position:absolute;top:0;left:34px;right:14px;margin:0;background:var(--mar);color:#fff;box-shadow:var(--sombra);opacity:.94;pointer-events:none}.vuela .menor{color:#fff}
+/* Tres puntos y fila de acciones */
+.cabecera .mas{margin-right:-6px;border-radius:14px;background:var(--hundido)}
+.mas-hoja{position:fixed;inset:auto 0 0;width:min(560px,100vw);max-width:none;max-height:82dvh;margin:0 auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;overflow-y:auto}.mas-hoja[open]{animation:sube .2s cubic-bezier(.2,.8,.3,1)}@keyframes sube{from{transform:translateY(40px);opacity:0}}@media(prefers-reduced-motion:reduce){.mas-hoja[open]{animation:none}}
+.mas-techo{display:flex;align-items:center;gap:12px}.mas-techo h2{flex:1;font-size:22px}.mas-techo button{width:44px;height:44px;display:grid;place-items:center}
+#mas-cuerpo>*{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 6px;text-align:left;color:inherit;text-decoration:none}#mas-cuerpo>*+*{border-top:1px solid var(--linea)}#mas-cuerpo .i{color:var(--enlace)}#mas-cuerpo b,#mas-cuerpo .menor{display:block}#mas-cuerpo .menor{line-height:1.3}
+#mas-cuerpo .rojo,#mas-cuerpo .rojo .i{color:#c01a35}:root[data-momento=noche] #mas-cuerpo .rojo,:root[data-momento=noche] #mas-cuerpo .rojo .i{color:#ff9aa8}
+.acciones{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}.acciones>*{display:grid;justify-items:center;align-content:center;gap:3px;min-height:64px;padding:6px 2px;border-radius:16px;background:var(--hundido);color:var(--tinta);font-weight:600;font-size:15px;line-height:1.1;text-align:center;text-decoration:none}.acciones .i{width:22px;height:22px;color:var(--enlace)}.acciones [aria-pressed=true]{color:var(--enlace)}
+.menu .grupo{margin:0 4px;border-top:1px solid var(--linea)}.menu h3+.fila+.fila+.grupo{margin-top:10px}.menu .grupo .fila{margin:0 -4px}.menu .grupo+.grupo{margin-top:0}.grupo summary{min-height:64px;gap:14px;justify-content:flex-start}.grupo summary>span:last-child{flex:1}
