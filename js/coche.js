@@ -52,8 +52,8 @@ const Coche = (() => {
   const junto = (p, [la, lo], m = 1500) => Rutas.metrosEntre([p.lat, p.lon], [la, lo]) < m;
   // Lo que marca el taxímetro solo por los kilómetros. Manda la tarifa de donde se sube. null: no hay tarifa para ese sitio.
   function taxi(k, a, b, metros) {
-    const t = tarifas[k], de = { fecha: t.fecha, norma: t.norma, enlace: t.enlace, noche: t.noche };
-    if (k === 'mallorca') {
+    const t = tarifas[k], de = { k, fecha: t.fecha, norma: t.norma, enlace: t.enlace, noche: t.noche };
+    if (t.montana) { // tarifa entre pueblos: bajada, kilómetros y suplementos
       const extra = (junto(a, t.aeropuerto) || junto(b, t.aeropuerto) ? t.suplemento : 0) + Math.max(0, ...t.montana.filter((x) => junto(a, x) || junto(b, x)).map((x) => x[2])), v = ([baja, km]) => baja + km * metros / 1000 + extra;
       return { ...de, moneda: 'eur', dia: v(t.dia), cara: v(t.cara), extra };
     }

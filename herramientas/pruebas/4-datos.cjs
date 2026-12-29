@@ -5,7 +5,7 @@ const guarda = (k) => ({ plan: { viaje: viajeDe(k), viajes: [], guardados: [{ n:
 module.exports = [
   { nombre: 'Borrar mis datos', prueba: async ({ k, RAIZ, ok, movil }) => {
     if (k === 'uruguay') { // el mapa guardado se queda, y se dice. Toda clave que escribe la app tiene que estar en la lista de lo que se borra
-      const js = fs.readdirSync(path.join(RAIZ, 'js')).map((f) => fs.readFileSync(path.join(RAIZ, 'js', f), 'utf8')).join('\n'), claves = [...new Set([...js.matchAll(/localStorage\.setItem\('([\w-]+)'/g)].map((m) => m[1]))], suyo = /const SUYO = \[([^\]]+)\]/.exec(js)[1];
+      const js = fs.readdirSync(path.join(RAIZ, 'js'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(RAIZ, 'js', f), 'utf8')).join('\n'), claves = [...new Set([...js.matchAll(/localStorage\.setItem\('([\w-]+)'/g)].map((m) => m[1]))], suyo = /const SUYO = \[([^\]]+)\]/.exec(js)[1];
       ok('se borra todo lo que se guarda', claves.length > 4 && claves.every((c) => suyo.includes(`'${c}'`) || c === 'mapa'), claves.filter((c) => !suyo.includes(`'${c}'`) && c !== 'mapa'));
     }
     const p = await movil({ guarda: guarda(k) }), todo = () => p.evaluate(() => JSON.stringify(localStorage));

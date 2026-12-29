@@ -20,7 +20,7 @@ import noticias_mallorca as mallorca
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "data/noticias.json"
 UY = timezone(timedelta(hours=-3))
-CADUCA = {"queja": 90, "suceso": 30}  # igual que en js/app.js
+CADUCA = {"queja": 90, "suceso": 30}  # igual que en js/app/base.js
 AGENTE = {"User-Agent": "Mozilla/5.0 (compatible; VigiaMapa/1.0; +https://github.com/martigalera2004-byte/vigiq-uy)"}
 # Listas que cada medio publica para que las lean programas. Su robots.txt lo permite (mirado el 2026-12-28).
 MEDIOS = [
