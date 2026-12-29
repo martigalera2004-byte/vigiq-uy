@@ -1644,7 +1644,8 @@
   const comparte = { fechas: false, planes: false, lista: false }; // por defecto, el enlace más corto
   // Los pueblos y sitios que trae la app: en el enlace van con una clave corta.
   const conocidos = () => [...pueblos.uruguay, ...pueblos.mallorca].map(([n, lat, lon]) => ({ n, lat, lon })).concat(sitios).map((x) => ({ n: x.n.replace(/ \(.*?\)$/, ''), lat: x.lat, lon: x.lon }));
-  const enlaceDe = (v, que = comparte) => { const x = Enlace.hacer(v, conocidos(), que); return { url: `${location.origin}${location.pathname.replace(/index\.html$/, '')}#v=${x.t}`, cortado: x.cortado }; };
+  // «?v=1»: un móvil con una versión vieja guardada pide así la nueva, que es la que entiende el enlace.
+  const enlaceDe = (v, que = comparte) => { const x = Enlace.hacer(v, conocidos(), que); return { url: `${location.origin}${location.pathname.replace(/index\.html$/, '')}?v=1#v=${x.t}`, cortado: x.cortado }; };
   function textoViaje(v) {
     const l = Plan.porPuntos(v), sin = comparte.fechas ? v : { ...v, desde: '' };
     const t = [`Mi itinerario por ${TIERRAS[tierraViaje(v)].nombre}: ${nombreViaje(v)} (${conDias(Plan.cuantos(v))})`, '', 'Ábrelo en Vigía:', enlaceDe(v).url];
@@ -1661,34 +1662,75 @@
     const copiarlo = () => copiar(t, () => { mensaje = 'Copiado. Pégalo en un mensaje.'; cont.scrollTop = 0; pintar(); });
     const enviar = () => (navigator.share ? navigator.share({ text: t }).catch((e) => { if (e.name !== 'AbortError') copiarlo(); }) : copiarlo());
     return [cabecera('compartir', 'Compartir el itinerario', 'Quien toque el enlace lo abre en Vigía', volver),
-      el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'compartir'), boton('Copiar', copiarlo, 'gordo claro')),
+      el('div', { class: 'par dos' }, boton('Enviar', enviar, 'gordo', 'compartir'), boton('Copiar', copiarlo, 'gordo claro')), el('div', { class: 'par' }, boton('Mejor en PDF', abrirPdf, 'gordo claro', 'hoja')),
       el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), planes && casilla('planes', 'Incluir lo apuntado cada día (alarga el enlace)'), casilla('lista', 'Añadirlo también escrito')),
       planes && comparte.planes && enlaceDe(v).cortado && nota('Tienes mucho apuntado y no cabe en el enlace: ahí van solo los puntos. Si quieres enviarlo, marca «Añadirlo también escrito».'),
       el('div', { class: 'bloque' }, el('h3', {}, 'Esto es lo que recibe'), el('p', { class: 'mensaje-viaje' }, t.replace(/https?:\S+#v=\S+/, '(enlace que abre Vigía)').replace(/https:\/\/www\.google\S+/, '(enlace a la ruta)'))),
       nota('El enlace lleva dentro el itinerario: quien lo tenga puede verlo. Tu estancia y tus sitios guardados no van.')];
   }
-  // ---------- un itinerario que llega por enlace: se ve antes y decide la persona. El suyo no se pisa ----------
-  let recibido = null, pega = false;
+  // ---------- la ruta en un PDF, hecho en el móvil ----------
+  const enPdf = { fechas: true, planes: true, listo: false };
+  function abrirPdf() {
+    const k = tierraViaje(Plan.viaje); enPdf.listo = false; abrirPanel('pdf');
+    Promise.race([Coche.cargar(k), new Promise((s) => setTimeout(s, 6000))]).catch((e) => console.warn(e)).then(() => { enPdf.listo = true; if (panel === 'pdf') pintar(); }); // sin carreteras sale igual, sin tiempos
+  }
+  function hacerPdf(v) {
+    const k = tierraViaje(v), con = enPdf.fechas ? v : { ...v, desde: '' }, l = Plan.porPuntos(con), n = Plan.cuantos(v), hay = Coche.listo(k), ultimo = l[l.length - 1], noches = l.reduce((s, x) => s + x.noches, 0);
+    const dia = (i) => (con.desde ? mayus(diaCorto(fechaDia(con, i))) : `Día ${i + 1}`);
+    const tramo = (a, b) => { const c = hay && Coche.ruta(k, a, b); return c ? `En coche hasta ${b.n}: unos ${aojo(c.min)}, ${enKm(c.metros)}${c.falta.some((m) => m) ? '. La carretera no llega hasta el punto' : ''}` : ''; };
+    return Pdf.itinerario({
+      titulo: `Mi ruta por ${TIERRAS[k].nombre}`, sub: [l.length === 1 ? '1 punto' : `${l.length} puntos`, conDias(n), conNoches(noches), con.desde && `${diaCorto(con.desde)} – ${diaCorto(fechaDia(con, ultimo.desde + ultimo.noches), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`].filter(Boolean).join(' · '),
+      puntos: l.map((x, i) => ({ n: x.n, cuando: fechasDe(con, x), lat: x.lat, lon: x.lon, mapa: `https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}`, tramo: l[i + 1] ? tramo(x, l[i + 1]) : '', dias: enPdf.planes ? x.dias.map((d, j) => ({ t: dia(x.desde + j), l: d.p.map((s) => ({ h: s.h, n: s.n })) })).filter((d) => d.l.length) : [] })),
+      carreteras: hay ? Coche.lineas(k) : [], pie: `Emergencias: ${k === 'mallorca' ? '112' : '911'}. ${hay && l.length > 1 ? 'Los tiempos en coche son aproximados y no cuentan los atascos. ' : ''}Mira horarios y precios antes de ir.`, credito: hay ? 'Hecho con Vigía. Carreteras: © OpenStreetMap' : 'Hecho con Vigía',
+    });
+  }
+  function vistaPdf() {
+    const v = Plan.viaje, planes = v.dias.some((d) => d.p.length), casilla = (k, n) => el('label', { class: 'casilla' }, el('input', { type: 'checkbox', checked: enPdf[k], onchange: (e) => { enPdf[k] = e.target.checked; mensaje = ''; pintar(); } }), n);
+    const bajarlo = (f) => { const u = URL.createObjectURL(f), a = el('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); mensaje = 'PDF guardado en tus descargas.'; cont.scrollTop = 0; pintar(); };
+    const guardar = () => {
+      let f; mensaje = '';
+      try { f = new File([hacerPdf(v)], `ruta-${tierraViaje(v)}.pdf`, { type: 'application/pdf' }); } catch (e) { console.error(e); mensaje = 'No se ha podido hacer el PDF.'; return pintar(); }
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) navigator.share({ files: [f] }).catch((e) => { if (e.name !== 'AbortError') bajarlo(f); }); else bajarlo(f);
+    };
+    return [cabecera('hoja', 'Tu ruta en PDF', 'Para guardarla, enviarla o imprimirla', () => { panel = 'hacer'; mensaje = ''; pintar(); }),
+      enPdf.listo ? el('div', { class: 'par' }, boton('Guardar o enviar el PDF', guardar, 'gordo', 'bajar')) : el('p', { class: 'bloque' }, 'Preparándolo ', puntitos()),
+      (v.desde || planes) && el('div', { class: 'bloque' }, v.desde && casilla('fechas', 'Incluir las fechas'), planes && casilla('planes', 'Incluir lo apuntado cada día')),
+      nota('Lleva los puntos en orden, los días y las noches, un dibujo de la ruta y lo que se tarda en coche. Se hace en tu móvil: no se manda a nadie.')];
+  }
+  // ---------- un itinerario que llega por enlace: se guarda solo. Si la persona ya tiene uno puesto, el suyo no se pisa ----------
+  let recibido = null, llegado = null, pega = false; // «llegado»: el que se acaba de guardar solo, porque aún no había ninguno
   const MAL_ENLACE = 'Ese enlace no vale o está cortado. Pide que te lo envíen otra vez.';
   function recibirViaje(texto) {
     const v = Plan.deEnlace(texto, conocidos());
     document.querySelector('dialog[open]')?.close();
     if (!v || !tierraDe(v.puntos[0].lat, v.puntos[0].lon)) { if (panel !== 'itinerarios') { panel = null; elegido = null; } mensaje = MAL_ENLACE; abrirHoja(); cont.scrollTop = 0; return pintar(); }
-    recibido = v; pega = false; cerrarFiltro();
+    pega = false; cerrarFiltro();
+    const mio = Plan.viaje?.puntos.length > 0, puesto = mio && Plan.esIgual(Plan.viaje, v);
+    if (!mio || puesto) {
+      if (!puesto) { Plan.ponerViaje({ ...v, on: true }); llegado = Plan.viaje; } else if (!Plan.viaje.on) Plan.ponerViaje({ ...Plan.viaje, on: true });
+      Object.assign(hacer, { vista: 'viaje', punto: null, abre: null, antes: null, nombra: null, dia: 0, tramos: new Set() }); recibido = null;
+      abrirPanel('hacer'); cont.scrollTop = 0; mensaje = puesto ? 'Este itinerario ya lo tienes.' : 'Itinerario guardado en este móvil. Ya es tuyo: puedes cambiarlo.';
+      if (tierra !== tierraViaje(v)) ponerTierra(tierraViaje(v));
+      pintar(); return verDia();
+    }
+    recibido = { ...v, guardado: Plan.sumarItinerario(v) };
     abrirPanel('recibido'); cont.scrollTop = 0;
     if (tierra !== tierraViaje(v)) ponerTierra(tierraViaje(v));
     encuadrar(v.puntos.map((y) => [y.lat, y.lon]), 11);
   }
   function vistaRecibido() {
-    const v = recibido, l = Plan.porPuntos(v), otro = Plan.viaje?.puntos.length > 0, volver = () => { recibido = null; panel = null; mensaje = ''; pintar(); };
-    const quedar = () => cambiarDeViaje(() => { Plan.ponerViaje({ ...recibido, on: true }); recibido = null; mensaje = otro ? 'Ya es tu viaje. El que tenías está en «Mis itinerarios».' : 'Ya es tu viaje. Puedes cambiarlo como quieras.'; });
+    const v = recibido, l = Plan.porPuntos(v), volver = () => { recibido = null; panel = null; mensaje = ''; pintar(); };
+    const quedar = () => cambiarDeViaje(() => { if (v.guardado) Plan.abrirItinerario(v.guardado); else Plan.ponerViaje({ ...v, on: true }); recibido = null; mensaje = 'Ya es tu viaje. El que tenías está en «Mis itinerarios».'; });
     return [cabecera('viaje', 'Te han pasado un itinerario', `${l.length === 1 ? '1 punto' : l.length + ' puntos'} · ${conDias(Plan.cuantos(v))}`, volver),
-      el('div', { class: 'par' }, boton('Quedármelo', quedar, 'gordo', 'bajar')),
+      el('div', { class: 'par' }, boton(v.guardado ? 'Usarlo ahora' : 'Quedármelo', quedar, 'gordo', v.guardado ? 'viaje' : 'bajar')),
       el('ol', { class: 'ruta sola' }, l.map((x, i) => el('li', { class: 'tarjeta' }, el('span', { class: 'num', 'aria-hidden': 'true' }, i + 1), el('div', { class: 'cual' }, el('b', {}, x.n), el('span', { class: 'menor' }, mayus(fechasDe(v, x))),
         x.dias.map((d, j) => d.p.length > 0 && el('span', { class: 'menor' }, `${v.desde ? mayus(fechaCorta(fechaDia(v, x.desde + j))) : `Día ${x.desde + j + 1}`}: ${d.p.map((s) => s.n).join(', ')}`)))))),
-      nota(otro ? 'El tuyo no se borra: queda en «Mis itinerarios».' : 'Se guarda solo en este móvil.'),
-      !instalada && (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && el('div', { class: 'bloque' }, el('h3', {}, '¿Tienes Vigía en la pantalla de inicio?'), el('p', { class: 'menor' }, 'En el iPhone, los enlaces se abren en Safari, y lo que guardas aquí no pasa al icono. Copia el enlace, abre Vigía desde el icono y pégalo en «Mi viaje», los tres puntos, «Tengo un enlace».'),
-        el('div', { class: 'par' }, boton('Copiar el enlace', () => copiar(enlaceDe(v, { fechas: true, planes: true }).url, () => { mensaje = 'Copiado. Ahora ábrelo desde el icono.'; cont.scrollTop = 0; pintar(); }), 'gordo claro')))];
+      nota(v.guardado ? 'Ya está guardado en «Mis itinerarios». Tu viaje sigue como estaba.' : `Tienes ${Plan.MAX_VIAJES} itinerarios guardados y no caben más: este aún no está guardado.`), alIcono(v)];
+  }
+  // Safari y el icono del iPhone guardan cada uno lo suyo.
+  function alIcono(v) {
+    return !instalada && (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && el('div', { class: 'bloque' }, el('h3', {}, '¿Tienes Vigía en la pantalla de inicio?'), el('p', { class: 'menor' }, 'En el iPhone, los enlaces se abren en Safari, y lo que guardas aquí no pasa al icono. Copia el enlace, abre Vigía desde el icono y pégalo en «Mi viaje», los tres puntos, «Tengo un enlace».'),
+        el('div', { class: 'par' }, boton('Copiar el enlace', () => copiar(enlaceDe(v, { fechas: true, planes: true }).url, () => { mensaje = 'Copiado. Ahora ábrelo desde el icono.'; cont.scrollTop = 0; pintar(); }), 'gordo claro')));
   }
   const tengoEnlace = () => { pega = true; abrirPanel('itinerarios'); $('enlace-viaje')?.focus(); };
   function vistaRuta() {
@@ -1710,6 +1752,7 @@
       hacer.antes && el('div', { class: 'par' }, boton('Dejarlo como estaba', () => { Plan.ponerViaje(hacer.antes); hacer.antes = null; hacer.abre = null; mensaje = ''; pintar(); verDia(); }, 'gordo claro', 'cambio')),
       el('div', { class: 'par', id: 'ruta-fin' }, boton(n ? 'Añadir otro punto' : 'Añadir el primer punto', () => { mensaje = ''; abrirBusca('punto'); }, 'gordo', 'lugar')),
       nota(n > 1 ? 'Mantén pulsada una tarjeta y arrástrala para cambiarla de día. Tócala para apuntar qué ver.' : n ? 'Toca la tarjeta para apuntar qué ver allí.' : 'También puedes tocar el mapa y darle a «Añadir a mi viaje».'),
+      n > 0 && llegado && alIcono(v),
       !n && Plan.viajes.length > 0 && el('div', { class: 'par' }, boton('Mis itinerarios', () => abrirPanel('itinerarios'), 'gordo claro', 'viaje')),
     ];
   }
@@ -1719,6 +1762,7 @@
     return [
       n > 0 && { ic: Plan.alDia ? 'ok' : 'bajar', t: Plan.alDia ? 'Guardado' : 'Guardar itinerario', s: Plan.alDia ? 'Tal como lo ves, en «Mis itinerarios»' : 'Para tener varios y volver a este', f: guardarItinerario },
       n > 0 && { ic: 'compartir', t: 'Compartir', s: 'Con un enlace que lo abre en Vigía', f: () => abrirPanel('compartir') },
+      n > 0 && { ic: 'hoja', t: 'Mi ruta en PDF', s: 'Con los días y las noches, para guardar o enviar', f: abrirPdf },
       { ic: 'viaje', t: 'Mis itinerarios', s: Plan.viajes.length ? `${Plan.viajes.length} guardado${Plan.viajes.length === 1 ? '' : 's'}` : 'Aún no has guardado ninguno', f: () => abrirPanel('itinerarios') },
       { ic: 'enviar', t: 'Tengo un enlace', s: 'De un itinerario que te han pasado', f: tengoEnlace },
       n > 1 && { ic: 'zona', t: 'Ver en el mapa', f: () => { ponerHoja(false); verDia(); } },
@@ -2048,6 +2092,7 @@
     if (panel === 'divisas') return vistaDivisas();
     if (panel === 'marcar') return vistaMarcar();
     if (panel === 'compartir') return vistaCompartir();
+    if (panel === 'pdf') return vistaPdf();
     if (panel === 'itinerarios') return vistaItinerarios();
     if (panel === 'recibido') return vistaRecibido();
     if (panel === 'borrar') return vistaBorrar();

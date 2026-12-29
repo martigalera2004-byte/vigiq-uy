@@ -62,5 +62,7 @@ const Coche = (() => {
     const [baja, incluye, ficha, cada] = t.zonas[zona], dia = baja + Math.ceil(Math.max(0, metros - incluye) / cada) * ficha;
     return { ...de, moneda: 'uyu', zona, dia, cara: dia * (1 + t.recargo) };
   }
-  return { cargar, listo: (k) => !!redes[k], ruta, taxi };
+  // Todas las carreteras, de cruce a cruce, para dibujarlas.
+  function lineas(k) { const r = redes[k], l = []; if (r) for (let i = 0; i < r.n; i++) for (let p = r.ini[i]; p < r.ini[i + 1]; p++) if (r.a[p] > i) l.push([r.la[i], r.lo[i], r.la[r.a[p]], r.lo[r.a[p]]]); return l; }
+  return { cargar, listo: (k) => !!redes[k], ruta, taxi, lineas };
 })();

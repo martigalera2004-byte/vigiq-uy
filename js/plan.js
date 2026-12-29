@@ -140,6 +140,16 @@ const Plan = (() => {
       if (i < 0) d.viajes.unshift(d.viaje); else d.viajes[i] = d.viaje;
       return guardar();
     },
+    // El mismo viaje, aunque el identificador o los gustos sean otros.
+    esIgual(a, b) { const f = (v) => JSON.stringify([v.desde, v.puntos.map((x) => [x.n, x.lat.toFixed(3), x.lon.toFixed(3), x.noches, x.o]), v.dias.map((y) => y.p.map((s) => [s.n, s.h]))]); return !!a && !!b && f(a) === f(b); },
+    // Guarda uno que no es el que se está viendo. Devuelve su identificador, o null si no caben más.
+    sumarItinerario(v) {
+      const ya = d.viajes.find((x) => this.esIgual(x, v));
+      if (ya) return ya.id;
+      const suyo = d.viaje?.puntos.length && !d.viajes.some((x) => x.id === d.viaje.id) ? 1 : 0; // queda sitio para el que está puesto
+      if (d.viajes.length + suyo >= MAX_VIAJES) return null;
+      const id = Date.now().toString(36); d.viajes = [...d.viajes, { ...v, on: true, id }]; guardar(); return id;
+    },
     abrirItinerario(id) { const v = d.viajes.find((x) => x.id === id); if (v) d.viaje = { ...v, on: true }; return guardar(); },
     quitarItinerario(id) { d.viajes = d.viajes.filter((x) => x.id !== id); return guardar(); },
     copia: () => d,
