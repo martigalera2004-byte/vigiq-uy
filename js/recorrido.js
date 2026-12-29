@@ -56,11 +56,12 @@ window.Recorrido = (() => {
     colocar();
     $('recorrido-titulo').focus({ preventScroll: true });
   }
-  const cerrar = () => d.close();
+  const apuntar = () => { try { localStorage.setItem('recorrido', 'visto'); } catch { /* navegación privada */ } };
+  const cerrar = () => { apuntar(); d.close(); };
   $('recorrido-atras').onclick = () => (n ? poner(n - 1) : cerrar());
   $('recorrido-sigue').onclick = () => (n < PASOS.length - 1 ? poner(n + 1) : cerrar());
   $('recorrido-fuera').onclick = cerrar;
-  d.addEventListener('close', () => { try { localStorage.setItem('recorrido', 'visto'); } catch { /* navegación privada */ } });
+  d.addEventListener('close', apuntar);
   addEventListener('resize', colocar);
   document.fonts?.ready.then(colocar);
 

@@ -95,6 +95,16 @@ h2,h3,p{margin:0}
 .plan-dia button,.plan-dia li>div{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:12px 2px}
 .plan-dia .h{font-weight:700}.plan-dia b,.plan-dia .menor,.plan-dia .aviso-corto{display:block}.plan-dia b{font-size:18px;line-height:1.2}.plan-dia .ido{opacity:.6}
 .plan-dia i{width:16px;height:16px;border-radius:50%;background:var(--n0)}.plan-dia i[data-n="3"]{background:var(--n3)}.plan-dia i[data-n="2"]{background:var(--n2)}.plan-dia i[data-n="1"]{background:var(--n1)}.plan-dia i[data-n=bien]{background:var(--bien)}.plan-dia i[data-n=gen]{background:var(--gen)}.plan-dia i[data-n=sd]{background:none;border:2px dashed var(--suave)}
+.mio-pin small{position:absolute;top:35px;left:50%;transform:translateX(-50%);padding:1px 7px;border-radius:9px;background:var(--papel);color:var(--tinta);font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap;box-shadow:0 1px 4px #0004}
+.mio-pin.este::before{width:36px;height:36px}
+.ruta{list-style:none;margin:12px 0 0;padding:0}.ruta li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.ruta .num{width:34px;height:34px;border-radius:50%;background:var(--mar);color:#fff;font-weight:700;display:grid;place-items:center}
+.ruta .cual{text-align:left;padding:6px 0;min-height:48px}.ruta .cual b,.ruta .cual .menor{display:block}.ruta .cual b{font-size:18px;line-height:1.2}
+.ruta .entre{position:relative;grid-template-columns:34px minmax(0,1fr) auto;min-height:40px}.ruta .entre::before{content:"";justify-self:center;width:4px;height:100%;min-height:44px;border-radius:2px;background:var(--mar);opacity:.55}
+.ruta .entre .enlace{min-height:44px;padding:0 4px;margin:0}.ruta .enlace,.hacia-atras{display:inline-flex;align-items:center;gap:6px}
+.pasos-dias{display:grid;grid-template-columns:40px 44px 40px;align-items:center;border-radius:15px;background:var(--hundido)}.pasos-dias button{height:46px;font-size:24px;font-weight:600;border-radius:15px;color:var(--enlace)}.pasos-dias button:disabled{opacity:.35}
+.pasos-dias span{text-align:center;font-size:13px;line-height:1.1}.pasos-dias b{display:block;font-size:18px}
+.cuantos{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;font-weight:600}
 .pide{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.pide .gordo{width:auto;padding:0 16px}
 .mio-pin{display:grid;place-items:center}.mio-pin::before{content:"";position:absolute;width:30px;height:30px;border-radius:50%;background:var(--mar);border:2.500px solid #fff;box-shadow:0 2px 8px #0005}
 .mio-pin .i,.mio-pin b{position:relative;width:18px;height:18px;color:#fff}.mio-pin .i{fill:currentColor}.mio-pin b{width:auto;height:auto;font-size:16px;line-height:1}

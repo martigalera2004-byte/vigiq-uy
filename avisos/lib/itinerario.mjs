@@ -1,6 +1,6 @@
-// Lo que se le pide a Claude para el modo viaje. Del móvil no llegan fechas, ni dónde se duerme, ni qué se ha guardado: solo días de la semana, época, gustos y sitios públicos.
+// Lo que se le pide a Claude para el modo viaje. Del móvil no llegan fechas, ni dónde se duerme, ni qué se ha guardado: solo el pueblo o la ciudad, días de la semana, época, gustos y sitios públicos.
 export const GUSTOS = { playa: 'playa', museo: 'museos', naturaleza: 'naturaleza', historia: 'historia y arquitectura', paseo: 'pasear, barrios y mercados', faro: 'miradores y faros', comer: 'comer bien', noche: 'salir de noche, música y bares', raro: 'sitios poco conocidos' };
-export const DONDE = { montevideo: 'Montevideo', costa: 'la costa de Uruguay (Maldonado y Rocha)', mallorca: 'Mallorca' };
+export const DONDE = { montevideo: 'Montevideo', costa: 'la costa de Uruguay (Maldonado y Rocha)', mallorca: 'Mallorca', uruguay: 'Uruguay, fuera de Montevideo y de la costa' };
 export const RITMO = { tranquilo: 'tranquilo: 3 paradas al día', normal: 'normal: 4 paradas al día', tope: 'a tope: 5 o 6 paradas al día' };
 export const EPOCA = ['verano', 'otoño', 'invierno', 'primavera'], SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
@@ -42,12 +42,13 @@ export function peticion(d) {
   if (!d || !lista(d.semana, 1, MAX_DIAS, (x) => SEMANA.includes(x)) || !lista(d.donde, 1, 3, (x) => Object.hasOwn(DONDE, x)) || !lista(d.gustos, 0, 9, (x) => Object.hasOwn(GUSTOS, x))
     || !Object.hasOwn(RITMO, d.ritmo) || !EPOCA.includes(d.epoca) || !Number.isInteger(d.primero) || d.primero < 1 || !Number.isInteger(d.total) || d.total > 31 || d.primero + d.semana.length - 1 > d.total
     || !lista(d.sitios, 0, MAX_SITIOS, (s) => Array.isArray(s) && s.length === 6 && s.slice(0, 4).every((x) => t(x, 90)) && s.slice(4).every(Number.isFinite))
-    || !lista(d.puestos, 0, 130, (x) => t(x, 90)) || !(d.cambio === undefined || t(d.cambio, 200))) return null;
+    || !lista(d.puestos, 0, 130, (x) => t(x, 90)) || !(d.cambio === undefined || t(d.cambio, 200)) || !(d.punto === undefined || t(d.punto, 60))) return null;
   const n = d.semana.length;
   return [
-    `Destino: ${d.donde.map((x) => DONDE[x]).join(' y ')}. Época: ${d.epoca}. Ritmo ${RITMO[d.ritmo]}.`,
+    d.punto ? `Estos días está en ${una(d.punto)} (${d.donde.map((x) => DONDE[x]).join(' y ')}). Todas las paradas tienen que ser de ahí mismo o de muy cerca, a menos de una hora. Nada de otras ciudades.` : '',
+    `${d.punto ? '' : `Destino: ${d.donde.map((x) => DONDE[x]).join(' y ')}. `}Época: ${d.epoca}. Ritmo ${RITMO[d.ritmo]}.`,
     `Gustos: ${d.gustos.length ? d.gustos.map((x) => GUSTOS[x]).join(', ') : 'de todo un poco'}.`,
-    `El viaje tiene ${d.total} días. Haz ${n === 1 ? `solo el día ${d.primero} (${d.semana[0]})` : `${n} días, del ${d.primero} al ${d.primero + n - 1}: ${d.semana.join(', ')}`}.`,
+    `${d.punto ? 'Allí está' : 'El viaje tiene'} ${d.total} ${d.total === 1 ? 'día' : 'días'}. Haz ${n === 1 ? `solo el día ${d.primero} (${d.semana[0]})` : `${n} días, del ${d.primero} al ${d.primero + n - 1}: ${d.semana.join(', ')}`}.`,
     d.donde.length > 1 ? 'Reparte los días del viaje entero entre los destinos, juntos los de cada uno, empezando por el primero.' : '',
     d.puestos.length ? `Ya están puestos, no los repitas: ${d.puestos.map(una).join('; ')}.` : '',
     d.cambio ? `Cambio que pide la persona para ese día: «${una(d.cambio)}».` : '',
