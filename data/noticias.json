@@ -1,7 +1,86 @@
 {
- "revisado": "2026-12-30T06:58-03:00",
- "fallos": [],
+ "revisado": "2026-12-30T19:51-03:00",
+ "fallos": [
+  "Montevideo Portal"
+ ],
  "noticias": [
+  {
+   "titular": "Un hombre murió tras recibir un disparo en la cabeza en el barrio La Paloma",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/un-hombre-murio-recibir-un-disparo-la-cabeza-el-barrio-la-paloma-n5409230",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "zonas": [
+    "Cerro"
+   ]
+  },
+  {
+   "titular": "Asesinaron a un hombre a tiros y dejaron a otro gravemente herido frente a una pensión en el Centro",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/asesinaron-un-hombre-tiros-y-dejaron-otro-gravemente-herido-frente-una-pension-el-centro-n5409226",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "zonas": [
+    "Centro"
+   ]
+  },
+  {
+   "titular": "Ataque a tiros contra una casa en el Centro de Montevideo terminó con un muerto y un herido grave",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/ataque-tiros-contra-una-casa-el-centro-montevideo-termino-un-muerto-y-un-herido-grave-n1027248",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "zonas": [
+    "Centro"
+   ]
+  },
+  {
+   "titular": "Dos hombres asesinados en la madrugada en Montevideo: uno fue atacado en el Centro y el otro en Cerro Norte",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/dos-hombres-asesinados-la-madrugada-montevideo-uno-fue-atacado-el-centro-y-el-otro-cerro-norte-n6068717",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "zonas": [
+    "Centro",
+    "Cerro"
+   ],
+   "lugar": "Convencion y Paysandu",
+   "lat": -34.90254,
+   "lon": -56.1974
+  },
+  {
+   "titular": "Detenido un hombre dos días seguidos por robar coches de alquiler en Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779563/detenido-hombre-dos-dias-seguidos-por-robar-coches-alquiler-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "r": "mallorca",
+   "zonas": [
+    "Son Banya"
+   ]
+  },
+  {
+   "titular": "Cuatro detenidos por la oleada de atracos en establecimientos de Son Ferriol y del Coll d’en Rabassa",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779271/cuatro-detenidos-por-oleada-atracos-establecimientos-son-ferriol-del-coll-rabassa.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
+   ]
+  },
+  {
+   "titular": "Un joven localiza con el GPS al ladrón que le robó el móvil tras pedirle limosna en un bar de Palma",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779447/joven-localiza-gps-ladron-robo-movil-tras-pedirle-limosna-bar-palma.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
+   ]
+  },
   {
    "titular": "En libertad los ladrones de cajas fuertes cuyo botín superó los 2,5 millones de euros en Palma",
    "medio": "Última Hora",
@@ -175,7 +254,17 @@
    "fecha": "2026-12-29",
    "zonas": [
     "Punta de Rieles, Bella Italia"
-   ]
+   ],
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/el-nino-11-anos-baleado-la-cabeza-esta-internado-estable-otros-cuatro-familiares-tambien-resultaron-heridos-n1027250",
+     "fecha": "2026-12-30"
+    }
+   ],
+   "lugar": "Pasaje Colibri y Hidra",
+   "lat": -34.81859,
+   "lon": -56.09009
   },
   {
    "titular": "Asesinaron de varios disparos a un hombre de 47 años en el barrio Marconi",
@@ -980,6 +1069,24 @@
   "https://www.montevideo.com.uy/auc.aspx?987153": "2026-12-29",
   "https://www.montevideo.com.uy/auc.aspx?987142": "2026-12-29",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779103/ico-policias-nacionales-vais-tener-partir-dedos-para-resenarme.html": "2026-12-30",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779079/hallan-cadaver-hombre-anos-llevaba-menos-cuatro-dias-muerto-casa-arenal.html": "2026-12-30"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779079/hallan-cadaver-hombre-anos-llevaba-menos-cuatro-dias-muerto-casa-arenal.html": "2026-12-30",
+  "https://www.telenoche.com.uy/nacionales/oposicion-advierte-que-2026-podria-cerrar-una-cifra-record-homicidios-n5409258": "2026-12-30",
+  "https://www.telenoche.com.uy/sociedad/robaron-un-supermercado-la-union-es-la-tercera-vez-pocos-dias-y-dicen-que-son-los-mismos-delincuentes-n5409255": "2026-12-30",
+  "https://www.telenoche.com.uy/sociedad/un-hombre-murio-recibir-un-disparo-la-cabeza-el-barrio-la-paloma-n5409230": "2026-12-30",
+  "https://www.telenoche.com.uy/sociedad/asesinaron-un-hombre-tiros-y-dejaron-otro-gravemente-herido-frente-una-pension-el-centro-n5409226": "2026-12-30",
+  "https://www.subrayado.com.uy/el-nino-11-anos-baleado-la-cabeza-esta-internado-estable-otros-cuatro-familiares-tambien-resultaron-heridos-n1027250": "2026-12-30",
+  "https://www.subrayado.com.uy/mataron-varios-disparos-un-hombre-el-barrio-la-paloma-los-homicidas-se-le-acercaron-una-moto-n1027249": "2026-12-30",
+  "https://www.subrayado.com.uy/ataque-tiros-contra-una-casa-el-centro-montevideo-termino-un-muerto-y-un-herido-grave-n1027248": "2026-12-30",
+  "https://www.elobservador.com.uy/nacional/el-puerto-colonia-la-tragedia-que-pasa-el-barco-que-no-pudo-atracar-y-las-demas-embarcaciones-buquebus-y-colonia-express-n6068777": "2026-12-30",
+  "https://www.elobservador.com.uy/nacional/dos-hombres-asesinados-la-madrugada-montevideo-uno-fue-atacado-el-centro-y-el-otro-cerro-norte-n6068717": "2026-12-30",
+  "https://www.elobservador.com.uy/ciencia-y-tecnologia/google-sufre-ciberataque-navidad-robaron-codigo-modelos-ia-gemini-n6068696": "2026-12-30",
+  "https://www.fmgente.com.uy/noticias/buscaban-robo-bordeadora-atraparon-telefono-85463.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779843/prision-para-autor-oleada-atracos-comercios-son-ferriol-coll-rabassa.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779735/brasero-provoca-gran-incendio-vivienda-inca.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779599/luto-unanime-por-inma-conductora-emt-sufrio-atropello-mortal-19.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779563/detenido-hombre-dos-dias-seguidos-por-robar-coches-alquiler-palma.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779271/cuatro-detenidos-por-oleada-atracos-establecimientos-son-ferriol-del-coll-rabassa.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779493/conductor-ebrio-drogado-bloquea-rotonda-llucmajor-huye-forma-temeraria-por-autopista.html": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779447/joven-localiza-gps-ladron-robo-movil-tras-pedirle-limosna-bar-palma.html": "2026-12-30"
  }
 }
