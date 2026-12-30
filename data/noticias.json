@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-29T19:14-03:00",
+ "revisado": "2026-12-29T23:47-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -134,6 +134,13 @@
    "fecha": "2026-12-29",
    "zonas": [
     "Flor de Maroñas"
+   ],
+   "otros": [
+    {
+     "medio": "Montevideo Portal",
+     "url": "https://www.montevideo.com.uy/Noticias/Un-hombre-en-moto-baleo-a-dos-hermanas-de-15-y-19-anos-en-Flor-de-Maronas-estan-graves-uc987142",
+     "fecha": "2026-12-29"
+    }
    ]
   },
   {
@@ -144,7 +151,8 @@
    "fecha": "2026-12-29",
    "zonas": [
     "Jardines del Hipódromo"
-   ]
+   ],
+   "otros": []
   },
   {
    "titular": "Mataron a balazos a un hombre en Peñarol; fue el segundo crimen en la zona en dos días",
@@ -158,6 +166,16 @@
    "lugar": "Camino Vecinal A Asentamiento y Hudson",
    "lat": -34.82223,
    "lon": -56.19544
+  },
+  {
+   "titular": "Ataque a tiros terminó con niño de 11 años baleado en la cara y otros tres heridos",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/Ataque-a-tiros-termino-con-nino-de-11-anos-baleado-en-la-cara-y-otros-tres-heridos-uc987153",
+   "tipo": "suceso",
+   "fecha": "2026-12-29",
+   "zonas": [
+    "Punta de Rieles, Bella Italia"
+   ]
   },
   {
    "titular": "Asesinaron de varios disparos a un hombre de 47 años en el barrio Marconi",
@@ -953,6 +971,13 @@
   "https://www.telenoche.com.uy/sociedad/el-delincuente-abatido-una-pizzeria-la-figurita-habia-rapinado-una-heladeria-el-dia-anterior-n5409187": "2026-12-29",
   "https://www.subrayado.com.uy/joven-19-anos-y-adolescente-15-estan-graves-ser-baleadas-ataque-tiros-el-barrio-vista-linda-n1027214": "2026-12-29",
   "https://www.montevideo.com.uy/auc.aspx?987043": "2026-12-29",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2779121/mujer-rescatada-escorca-tras-luxarse-hombro-por-caida.html": "2026-12-29"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/29/2779121/mujer-rescatada-escorca-tras-luxarse-hombro-por-caida.html": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/balearon-cinco-integrantes-una-familia-la-chancha-los-heridos-hay-un-nino-11-anos-n5409221": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/dos-delincuentes-rapinaron-un-omnibus-ciudad-la-costa-pero-fueron-capturados-las-pocas-cuadras-n5409214": "2026-12-29",
+  "https://www.telenoche.com.uy/sociedad/un-delincuente-forzo-el-porton-un-garaje-y-se-llevo-un-carro-completo-mercaderia-valuada-1000000-n5409212": "2026-12-29",
+  "https://www.subrayado.com.uy/cinco-personas-heridas-ellas-un-nino-11-anos-un-ataque-balazos-el-barrio-la-chancha-n1027234": "2026-12-29",
+  "https://www.subrayado.com.uy/dos-hermanas-19-y-15-anos-estan-graves-ser-baleadas-ataque-tiros-el-barrio-vista-linda-n1027214": "2026-12-29",
+  "https://www.montevideo.com.uy/auc.aspx?987153": "2026-12-29",
+  "https://www.montevideo.com.uy/auc.aspx?987142": "2026-12-29"
  }
 }
