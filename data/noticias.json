@@ -1,8 +1,6 @@
 {
- "revisado": "2026-12-30T19:51-03:00",
- "fallos": [
-  "Montevideo Portal"
- ],
+ "revisado": "2026-12-30T19:58-03:00",
+ "fallos": [],
  "noticias": [
   {
    "titular": "Un hombre murió tras recibir un disparo en la cabeza en el barrio La Paloma",
@@ -80,6 +78,19 @@
    "zonas": [
     "Palma (sin más detalle)"
    ]
+  },
+  {
+   "titular": "Joven recibió un botellazo en el Centro de Montevideo y un cuidacoches lo robó en el piso",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/Joven-recibio-un-botellazo-en-el-Centro-de-Montevideo-y-un-cuidacoches-lo-robo-en-el-piso-uc987269",
+   "tipo": "suceso",
+   "fecha": "2026-12-30",
+   "zonas": [
+    "Centro"
+   ],
+   "lugar": "San José y Convencion",
+   "lat": -34.90727,
+   "lon": -56.1969
   },
   {
    "titular": "En libertad los ladrones de cajas fuertes cuyo botín superó los 2,5 millones de euros en Palma",
@@ -1087,6 +1098,7 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779563/detenido-hombre-dos-dias-seguidos-por-robar-coches-alquiler-palma.html": "2026-12-30",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779271/cuatro-detenidos-por-oleada-atracos-establecimientos-son-ferriol-del-coll-rabassa.html": "2026-12-30",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779493/conductor-ebrio-drogado-bloquea-rotonda-llucmajor-huye-forma-temeraria-por-autopista.html": "2026-12-30",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779447/joven-localiza-gps-ladron-robo-movil-tras-pedirle-limosna-bar-palma.html": "2026-12-30"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779447/joven-localiza-gps-ladron-robo-movil-tras-pedirle-limosna-bar-palma.html": "2026-12-30",
+  "https://www.montevideo.com.uy/auc.aspx?987269": "2026-12-30"
  }
 }
