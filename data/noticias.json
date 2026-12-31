@@ -1,6 +1,8 @@
 {
- "revisado": "2026-12-30T19:58-03:00",
- "fallos": [],
+ "revisado": "2026-12-31T08:39-03:00",
+ "fallos": [
+  "Montevideo Portal"
+ ],
  "noticias": [
   {
    "titular": "Un hombre murió tras recibir un disparo en la cabeza en el barrio La Paloma",
@@ -66,7 +68,8 @@
    "r": "mallorca",
    "zonas": [
     "Palma (sin más detalle)"
-   ]
+   ],
+   "otros": []
   },
   {
    "titular": "Un joven localiza con el GPS al ladrón que le robó el móvil tras pedirle limosna en un bar de Palma",
@@ -191,7 +194,8 @@
    "r": "mallorca",
    "zonas": [
     "Pere Garau"
-   ]
+   ],
+   "otros": []
   },
   {
    "titular": "Intentaron rapiñar una distribuidora en Piedras Blancas y, al no lograrlo, le robaron el celular a una mujer",
@@ -1099,6 +1103,13 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779271/cuatro-detenidos-por-oleada-atracos-establecimientos-son-ferriol-del-coll-rabassa.html": "2026-12-30",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779493/conductor-ebrio-drogado-bloquea-rotonda-llucmajor-huye-forma-temeraria-por-autopista.html": "2026-12-30",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/30/2779447/joven-localiza-gps-ladron-robo-movil-tras-pedirle-limosna-bar-palma.html": "2026-12-30",
-  "https://www.montevideo.com.uy/auc.aspx?987269": "2026-12-30"
+  "https://www.montevideo.com.uy/auc.aspx?987269": "2026-12-30",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779909/despliegue-picafort-por-incendio-declarado-hotel.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779787/policia-busca-quinto-implicado-atracos-son-ferriol-coll-rabassa.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2778943/2026-ano-cronica-negra-sacudio-mallorca-principio-fin.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2777021/cuando-mallorca-fue-refugio-paul-hill-hombre-robaron-anos-vida.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779773/condenado-por-amenazar-muerte-pareja-profesor-instituto-jubilado-apunalo-vecina-palma.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779755/madre-mujer-atropellada-quiero-saber-paso-hija-por-estaba-alli-como-sucedio.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779749/asi-fue-apunalamiento-ico-destornillador-dueno-del-bar-pere-garau.html": "2026-12-31"
  }
 }
