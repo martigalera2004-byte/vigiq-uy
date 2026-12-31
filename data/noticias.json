@@ -1,9 +1,51 @@
 {
- "revisado": "2026-12-31T08:39-03:00",
- "fallos": [
-  "Montevideo Portal"
- ],
+ "revisado": "2026-12-31T16:04-03:00",
+ "fallos": [],
  "noticias": [
+  {
+   "titular": "Aguada: hombre de 32 años fue apuñalado varias veces y está grave; hay un detenido",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/aguada-hombre-32-anos-fue-apunalado-varias-veces-y-esta-grave-hay-un-detenido-n5409279",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "zonas": [
+    "Aguada"
+   ],
+   "lugar": "Colombia y Cuareim",
+   "lat": -34.89037,
+   "lon": -56.19191
+  },
+  {
+   "titular": "Homicidio en el Borro: encontraron un cuerpo en un contenedor y detuvieron a un hombre de 25 años",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/homicidio-el-borro-encontraron-un-cuerpo-un-contenedor-y-detuvieron-un-hombre-25-anos-n5409277",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "zonas": [
+    "Casavalle"
+   ],
+   "otros": [
+    {
+     "medio": "Subrayado",
+     "url": "https://www.subrayado.com.uy/un-hombre-fue-asesinado-y-su-cuerpo-quemado-fue-hallado-un-contenedor-el-borro-hay-un-detenido-n1027364",
+     "fecha": "2026-12-31"
+    }
+   ],
+   "lugar": "Doctor Horacio García Lagos y Doctor Rodolfo Almeida Pintos",
+   "lat": -34.82843,
+   "lon": -56.17918
+  },
+  {
+   "titular": "Un joven de 21 años detenido como el presunto autor de seis robos en casas de Artà",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780043/joven-anos-detenido-como-presunto-autor-seis-robos-casas-arta.html",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "r": "mallorca",
+   "zonas": [
+    "Artà"
+   ]
+  },
   {
    "titular": "Un hombre murió tras recibir un disparo en la cabeza en el barrio La Paloma",
    "medio": "Telenoche",
@@ -1110,6 +1152,16 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2777021/cuando-mallorca-fue-refugio-paul-hill-hombre-robaron-anos-vida.html": "2026-12-31",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779773/condenado-por-amenazar-muerte-pareja-profesor-instituto-jubilado-apunalo-vecina-palma.html": "2026-12-31",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779755/madre-mujer-atropellada-quiero-saber-paso-hija-por-estaba-alli-como-sucedio.html": "2026-12-31",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779749/asi-fue-apunalamiento-ico-destornillador-dueno-del-bar-pere-garau.html": "2026-12-31"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2779749/asi-fue-apunalamiento-ico-destornillador-dueno-del-bar-pere-garau.html": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/un-hombre-fue-baleado-un-enfrentamiento-artigas-y-se-encuentra-grave-n5409285": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/aguada-hombre-32-anos-fue-apunalado-varias-veces-y-esta-grave-hay-un-detenido-n5409279": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/homicidio-el-borro-encontraron-un-cuerpo-un-contenedor-y-detuvieron-un-hombre-25-anos-n5409277": "2026-12-31",
+  "https://www.subrayado.com.uy/un-hombre-fue-asesinado-y-su-cuerpo-quemado-fue-hallado-un-contenedor-el-borro-hay-un-detenido-n1027364": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780185/muere-mujer-tras-precipitarse-desde-cuarto-piso-palma.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780111/herido-motorista-tras-ser-arrollado-por-coche-rotonda-del-poligono-son-castello.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780073/robo-agresion-vivienda-pastilla.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780069/robo-bici-4000-euros-acaba-punto-venta-droga-desmantelada-palma.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780043/joven-anos-detenido-como-presunto-autor-seis-robos-casas-arta.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780033/agredido-pedradas-cabeza-salida-discoteca-campos.html": "2026-12-31"
  }
 }
