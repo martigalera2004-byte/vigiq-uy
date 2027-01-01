@@ -1,5 +1,5 @@
 {
- "revisado": "2027-01-01T04:42-03:00",
+ "revisado": "2027-01-01T13:07-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -10,6 +10,74 @@
    "fecha": "2027-01-01",
    "zonas": [
     "Punta del Este"
+   ]
+  },
+  {
+   "titular": "Asesinaron a una mujer e hirieron a otras tres personas, entre ellas una niña de cuatro años, en el barrio La Paloma",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/asesinaron-una-mujer-e-hirieron-otras-tres-personas-ellas-una-nina-cuatro-anos-el-barrio-la-paloma-n5409306",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "La Paloma, Tomkinson"
+   ],
+   "lugar": "Francisco Javier Siti y Felipe García",
+   "lat": -34.86473,
+   "lon": -56.26459
+  },
+  {
+   "titular": "Con una linga y dos camionetas arrancaron y se robaron el cajero de una estación de servicio en Colón",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/con-una-linga-y-dos-camionetas-arrancaron-y-se-robaron-el-cajero-una-estacion-servicio-colon-n1027402",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Colón Centro y Noroeste",
+    "Colón Sureste, Abayubá"
+   ],
+   "lugar": "Avenida General Eugenio Garzon y Camino Colman",
+   "lat": -34.79761,
+   "lon": -56.22458
+  },
+  {
+   "titular": "Mataron a una mujer de 44 años e hirieron a una niña de 4 años, a un hombre de 49 y a una joven de 22",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/mataron-una-mujer-44-anos-e-hirieron-una-nina-4-anos-un-hombre-49-y-una-joven-22-n1027401",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Cerro"
+   ]
+  },
+  {
+   "titular": "Una mujer y un adolescente asesinados y una niña baleada en la primera madrugada del año",
+   "medio": "El Observador",
+   "url": "https://www.elobservador.com.uy/nacional/una-mujer-y-un-adolescente-asesinados-y-una-nina-baleada-la-primera-madrugada-del-ano-n6068870",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Cerro"
+   ]
+  },
+  {
+   "titular": "Una mujer muerta y tres heridos, incluida una niña de 4 años, en ataque a tiros en Cerro",
+   "medio": "Montevideo Portal",
+   "url": "https://www.montevideo.com.uy/Noticias/Una-mujer-muerta-y-tres-heridos-incluida-una-nina-de-4-anos-en-ataque-a-tiros-en-Cerro-uc987392",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Cerro"
+   ]
+  },
+  {
+   "titular": "Roba la caja registradora de un local de Palma y al salir se tropieza y acaba retenido por los vecinos",
+   "medio": "Última Hora",
+   "url": "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780377/roba-caja-registradora-local-palma-salir-tropieza-acaba-retenido-por-vecinos.html",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "r": "mallorca",
+   "zonas": [
+    "Palma (sin más detalle)"
    ]
   },
   {
@@ -39,6 +107,11 @@
      "medio": "Subrayado",
      "url": "https://www.subrayado.com.uy/un-hombre-fue-asesinado-y-su-cuerpo-quemado-fue-hallado-un-contenedor-el-borro-hay-un-detenido-n1027364",
      "fecha": "2026-12-31"
+    },
+    {
+     "medio": "El Observador",
+     "url": "https://www.elobservador.com.uy/nacional/un-hombre-fue-asesinado-y-quemado-un-contenedor-del-borro-hay-un-detenido-n6068861",
+     "fecha": "2027-01-01"
     }
    ],
    "lugar": "Doctor Horacio García Lagos y Doctor Rodolfo Almeida Pintos",
@@ -1217,6 +1290,20 @@
   "https://cadenadelmar.uy/local/hurto-en-residencia-punta-del-este-perrita-permitio-descubrir-el-ingreso-de-un-delincuente-28090": "2026-12-31",
   "https://cadenadelmar.uy/politica/dip-federico-casaretto-homicidio-punta-del-este-no-es-lo-mismo-que-suceda-en-otro-punto-del-pais-a-que-suceda-aqui-28074": "2026-12-31",
   "https://cadenadelmar.uy/policiales/hurto-local-comercial-barrio-sarubbi-a-plena-luz-del-dia-recorrio-el-lugar-y-sustrajo-herramienta-de-trabajo-28066": "2026-12-31",
-  "https://www.fmgente.com.uy/noticias/turistas-locatarios-coparon-playas-rambla-85523.html": "2027-01-01"
+  "https://www.fmgente.com.uy/noticias/turistas-locatarios-coparon-playas-rambla-85523.html": "2027-01-01",
+  "https://www.subrayado.com.uy/llevaba-un-adolescente-17-anos-baleado-la-cabeza-una-policlinica-y-el-trayecto-embistio-un-nino-4-anos-n1027391": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/asesinaron-un-adolescente-15-anos-los-festejos-ano-nuevo-san-jacinto-n5409308": "2027-01-01",
+  "https://www.telenoche.com.uy/sociedad/asesinaron-una-mujer-e-hirieron-otras-tres-personas-ellas-una-nina-cuatro-anos-el-barrio-la-paloma-n5409306": "2027-01-01",
+  "https://www.subrayado.com.uy/homicidio-san-jacinto-atacaron-un-adolescente-un-cuchillo-y-el-asesino-se-entrego-este-viernes-manana-n1027403": "2027-01-01",
+  "https://www.subrayado.com.uy/con-una-linga-y-dos-camionetas-arrancaron-y-se-robaron-el-cajero-una-estacion-servicio-colon-n1027402": "2027-01-01",
+  "https://www.subrayado.com.uy/mataron-una-mujer-44-anos-e-hirieron-una-nina-4-anos-un-hombre-49-y-una-joven-22-n1027401": "2027-01-01",
+  "https://www.elobservador.com.uy/nacional/una-mujer-y-un-adolescente-asesinados-y-una-nina-baleada-la-primera-madrugada-del-ano-n6068870": "2027-01-01",
+  "https://www.elobservador.com.uy/nacional/un-hombre-fue-asesinado-y-quemado-un-contenedor-del-borro-hay-un-detenido-n6068861": "2027-01-01",
+  "https://www.elobservador.com.uy/nacional/una-adolescente-asesinada-y-el-testimonio-un-sacerdote-que-dijo-que-se-curo-su-sangre-una-pequena-localidad-que-venera-su-santa-popular-n6066479": "2027-01-01",
+  "https://www.montevideo.com.uy/auc.aspx?987392": "2027-01-01",
+  "https://www.montevideo.com.uy/auc.aspx?987383": "2027-01-01",
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780377/roba-caja-registradora-local-palma-salir-tropieza-acaba-retenido-por-vecinos.html": "2027-01-01",
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780375/fugitivo-atrinchera-casa-palma-para-evitar-detencion-agrede-varios-agentes-cuchillo-sarten.html": "2027-01-01",
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780265/cinco-detenidos-cuatro-ellos-menores-por-agredir-sexualmente-joven-casa-sineu.html": "2027-01-01"
  }
 }
