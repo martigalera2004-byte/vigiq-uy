@@ -1,7 +1,17 @@
 {
- "revisado": "2026-12-31T21:43-03:00",
+ "revisado": "2027-01-01T04:42-03:00",
  "fallos": [],
  "noticias": [
+  {
+   "titular": "Turistas y locatarios coparon las playas y la rambla de Punta del Este para recibir el 2027 entre festejos y algarabía",
+   "medio": "FM Gente",
+   "url": "https://www.fmgente.com.uy/noticias/turistas-locatarios-coparon-playas-rambla-85523.html",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Punta del Este"
+   ]
+  },
   {
    "titular": "Aguada: hombre de 32 años fue apuñalado varias veces y está grave; hay un detenido",
    "medio": "Telenoche",
@@ -78,6 +88,16 @@
    "lugar": "Profesor Roberto Ibañez y Jorge Pacheco",
    "lat": -34.82731,
    "lon": -56.13324
+  },
+  {
+   "titular": "Hurto en Residencia (Punta del Este): perrita permitió descubrir el ingreso de un delincuente.",
+   "medio": "Cadena del Mar",
+   "url": "https://cadenadelmar.uy/local/hurto-en-residencia-punta-del-este-perrita-permitio-descubrir-el-ingreso-de-un-delincuente-28090",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "zonas": [
+    "Punta del Este"
+   ]
   },
   {
    "titular": "Un hombre murió tras recibir un disparo en la cabeza en el barrio La Paloma",
@@ -1108,15 +1128,6 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776419/bomberos-sofocan-incendio-interior-camion-basura-planta-residuos-manacor.html": "2026-12-24",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2776181/juez-mantiene-prision-cinco-detenidos-por-after-ilegal-son-sardina.html": "2026-12-24",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/24/2775353/sido-arrepiento-noche-padre-pablo-degollo-hombre-durante-discusion.html": "2026-12-24",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775935/pasajero-agresivo-agrede-lesiona-dos-vigilantes-seguridad-del-aeropuerto-palma.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2776097/salvan-vida-jugador-padel-sufrio-parada-cardiaca-academia-rafa-nadal-manacor.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775933/despiden-utiliza-tarjeta-empresa-durante-meses-para-poner-gasolina-por-valor-45000-euros.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775937/policias-locales-fuera-servicio-interceptan-conductor-palma-quintuplico-tasa-maxima-alcohol.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775873/mujer-golpea-otra-vaso-cristal-cara-manacor.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775835/nueve-detenidos-por-robos-coches-aparcados-palma-menos-tres-dias.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775301/piden-casi-anos-carcel-tres-acusados-usar-club-cannabico-santa-ponca-como-tapadera-para-vender-droga.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775593/misterioso-caso-bernat-albanil-lloret-acaba-secuestro-sospechosos.html": "2026-12-23",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/23/2775433/juzgan-abogada-llamo-prevaricador-juez-durante-guardia-palma.html": "2026-12-23",
   "https://www.montevideo.com.uy/auc.aspx?986953": "2026-12-28",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/28/2778271/intervencion-costa-soller-tras-caida-pescador-sobre-rocas.html": "2026-12-28",
   "https://www.telenoche.com.uy/nacionales/un-hombre-47-anos-fue-asesinado-balazos-el-barrio-colon-n5409141": "2026-12-28",
@@ -1202,6 +1213,10 @@
   "https://www.subrayado.com.uy/balearon-la-cabeza-un-adolescente-17-anos-el-particular-que-lo-traslado-embistio-dos-personas-el-trayecto-n1027391": "2026-12-31",
   "https://www.subrayado.com.uy/intento-rapina-termino-una-mujer-herida-bala-una-pierna-y-su-vehiculo-una-cuneta-n1027384": "2026-12-31",
   "https://www.fmgente.com.uy/noticias/punaladas-cancion-escuchada-uruguay-durante-85519.html": "2026-12-31",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780253/alarma-soller-por-incendio-ultima-noche-del-ano.html": "2026-12-31"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780253/alarma-soller-por-incendio-ultima-noche-del-ano.html": "2026-12-31",
+  "https://cadenadelmar.uy/local/hurto-en-residencia-punta-del-este-perrita-permitio-descubrir-el-ingreso-de-un-delincuente-28090": "2026-12-31",
+  "https://cadenadelmar.uy/politica/dip-federico-casaretto-homicidio-punta-del-este-no-es-lo-mismo-que-suceda-en-otro-punto-del-pais-a-que-suceda-aqui-28074": "2026-12-31",
+  "https://cadenadelmar.uy/policiales/hurto-local-comercial-barrio-sarubbi-a-plena-luz-del-dia-recorrio-el-lugar-y-sustrajo-herramienta-de-trabajo-28066": "2026-12-31",
+  "https://www.fmgente.com.uy/noticias/turistas-locatarios-coparon-playas-rambla-85523.html": "2027-01-01"
  }
 }
