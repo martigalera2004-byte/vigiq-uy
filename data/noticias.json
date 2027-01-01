@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-31T16:04-03:00",
+ "revisado": "2026-12-31T21:43-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -45,6 +45,39 @@
    "zonas": [
     "Artà"
    ]
+  },
+  {
+   "titular": "Tres delincuentes le robaron la moto a un hombre de 63 años tras un forcejeo en Piedras Blancas",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/tres-delincuentes-le-robaron-la-moto-un-hombre-63-anos-un-forcejeo-piedras-blancas-n5409294",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "zonas": [
+    "Piedras Blancas"
+   ]
+  },
+  {
+   "titular": "Balearon a una mujer de 20 años durante un intento de rapiña en Piedras Blancas",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/balearon-una-mujer-20-anos-un-intento-rapina-piedras-blancas-n5409293",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "zonas": [
+    "Piedras Blancas"
+   ]
+  },
+  {
+   "titular": "Intento de rapiña terminó con una mujer herida de bala en una pierna y con su vehículo en una cuneta",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/intento-rapina-termino-una-mujer-herida-bala-una-pierna-y-su-vehiculo-una-cuneta-n1027384",
+   "tipo": "suceso",
+   "fecha": "2026-12-31",
+   "zonas": [
+    "Piedras Blancas"
+   ],
+   "lugar": "Profesor Roberto Ibañez y Jorge Pacheco",
+   "lat": -34.82731,
+   "lon": -56.13324
   },
   {
    "titular": "Un hombre murió tras recibir un disparo en la cabeza en el barrio La Paloma",
@@ -1162,6 +1195,13 @@
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780073/robo-agresion-vivienda-pastilla.html": "2026-12-31",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780069/robo-bici-4000-euros-acaba-punto-venta-droga-desmantelada-palma.html": "2026-12-31",
   "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780043/joven-anos-detenido-como-presunto-autor-seis-robos-casas-arta.html": "2026-12-31",
-  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780033/agredido-pedradas-cabeza-salida-discoteca-campos.html": "2026-12-31"
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780033/agredido-pedradas-cabeza-salida-discoteca-campos.html": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/tres-delincuentes-le-robaron-la-moto-un-hombre-63-anos-un-forcejeo-piedras-blancas-n5409294": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/balearon-una-mujer-20-anos-un-intento-rapina-piedras-blancas-n5409293": "2026-12-31",
+  "https://www.telenoche.com.uy/sociedad/un-menor-17-anos-fue-baleado-el-barrio-lavalleja-y-un-nino-4-anos-fue-atropellado-su-traslado-n5409292": "2026-12-31",
+  "https://www.subrayado.com.uy/balearon-la-cabeza-un-adolescente-17-anos-el-particular-que-lo-traslado-embistio-dos-personas-el-trayecto-n1027391": "2026-12-31",
+  "https://www.subrayado.com.uy/intento-rapina-termino-una-mujer-herida-bala-una-pierna-y-su-vehiculo-una-cuneta-n1027384": "2026-12-31",
+  "https://www.fmgente.com.uy/noticias/punaladas-cancion-escuchada-uruguay-durante-85519.html": "2026-12-31",
+  "https://www.ultimahora.es/sucesos/ultimas/2026/12/31/2780253/alarma-soller-por-incendio-ultima-noche-del-ano.html": "2026-12-31"
  }
 }
