@@ -1,5 +1,5 @@
 {
- "revisado": "2027-01-01T13:07-03:00",
+ "revisado": "2027-01-01T19:17-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -37,7 +37,19 @@
    ],
    "lugar": "Avenida General Eugenio Garzon y Camino Colman",
    "lat": -34.79761,
-   "lon": -56.22458
+   "lon": -56.22458,
+   "otros": [
+    {
+     "medio": "Telenoche",
+     "url": "https://www.telenoche.com.uy/sociedad/delincuentes-arrancaron-y-robaron-una-buzonera-una-estacion-servicio-colon-n5409315",
+     "fecha": "2027-01-01"
+    },
+    {
+     "medio": "El Observador",
+     "url": "https://www.elobservador.com.uy/nacional/robo-ano-nuevo-arrancaron-una-buzonera-una-estacion-servicio-una-linga-habia-sido-vaciada-la-manana-anterior-n6068876",
+     "fecha": "2027-01-01"
+    }
+   ]
   },
   {
    "titular": "Mataron a una mujer de 44 años e hirieron a una niña de 4 años, a un hombre de 49 y a una joven de 22",
@@ -78,6 +90,36 @@
    "r": "mallorca",
    "zonas": [
     "Palma (sin más detalle)"
+   ]
+  },
+  {
+   "titular": "Encontraron a una mujer de 32 años asesinada a balazos en su vivienda en el barrio Borro",
+   "medio": "Telenoche",
+   "url": "https://www.telenoche.com.uy/sociedad/encontraron-una-mujer-32-anos-asesinada-balazos-su-vivienda-el-barrio-borro-n5409319",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Casavalle"
+   ]
+  },
+  {
+   "titular": "Homicidio en el Borro: hallan a una mujer con varios impactos de bala en una cama",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/homicidio-el-borro-hallan-una-mujer-varios-impactos-bala-una-cama-n1027417",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Casavalle"
+   ]
+  },
+  {
+   "titular": "Encontraron una moto y dos mochilas con objetos robados frente a un chalet de Pedragosa Sierra y detuvieron a un hombre a pocas cuadras",
+   "medio": "FM Gente",
+   "url": "https://www.fmgente.com.uy/noticias/encontraron-moto-mochilas-objetos-robados-85535.html",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "San Rafael, El Placer"
    ]
   },
   {
@@ -1304,6 +1346,17 @@
   "https://www.montevideo.com.uy/auc.aspx?987383": "2027-01-01",
   "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780377/roba-caja-registradora-local-palma-salir-tropieza-acaba-retenido-por-vecinos.html": "2027-01-01",
   "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780375/fugitivo-atrinchera-casa-palma-para-evitar-detencion-agrede-varios-agentes-cuchillo-sarten.html": "2027-01-01",
-  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780265/cinco-detenidos-cuatro-ellos-menores-por-agredir-sexualmente-joven-casa-sineu.html": "2027-01-01"
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780265/cinco-detenidos-cuatro-ellos-menores-por-agredir-sexualmente-joven-casa-sineu.html": "2027-01-01",
+  "https://www.telenoche.com.uy/sociedad/encontraron-una-mujer-32-anos-asesinada-balazos-su-vivienda-el-barrio-borro-n5409319": "2027-01-01",
+  "https://www.telenoche.com.uy/sociedad/delincuentes-arrancaron-y-robaron-una-buzonera-una-estacion-servicio-colon-n5409315": "2027-01-01",
+  "https://www.telenoche.com.uy/sociedad/un-adolescente-15-anos-fue-asesinado-los-festejos-ano-nuevo-san-jacinto-n5409308": "2027-01-01",
+  "https://www.subrayado.com.uy/homicidio-el-borro-hallan-una-mujer-varios-impactos-bala-una-cama-n1027417": "2027-01-01",
+  "https://www.subrayado.com.uy/un-hombre-27-anos-fue-asesinado-una-punalada-salto-y-hay-un-adolescente-detenido-n1027407": "2027-01-01",
+  "https://www.subrayado.com.uy/homicidio-san-jacinto-atacaron-un-adolescente-un-cuchillo-y-el-asesino-se-entrego-n1027403": "2027-01-01",
+  "https://www.elobservador.com.uy/nacional/robo-ano-nuevo-arrancaron-una-buzonera-una-estacion-servicio-una-linga-habia-sido-vaciada-la-manana-anterior-n6068876": "2027-01-01",
+  "https://www.fmgente.com.uy/noticias/encontraron-moto-mochilas-objetos-robados-85535.html": "2027-01-01",
+  "https://www.fmgente.com.uy/noticias/robaron-casa-hizo-denuncia-horas-85529.html": "2027-01-01",
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780575/investigan-jovenes-detenidos-por-violacion-sineu-utilizaron-movil-victima-para-realizar-pagos.html": "2027-01-01",
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780557/fin-ano-complejo-soller-noche-viento-fuego-mas-500-metros-altura.html": "2027-01-01"
  }
 }
