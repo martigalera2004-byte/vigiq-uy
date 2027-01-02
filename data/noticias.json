@@ -1,5 +1,5 @@
 {
- "revisado": "2027-01-01T19:17-03:00",
+ "revisado": "2027-01-01T23:56-03:00",
  "fallos": [],
  "noticias": [
   {
@@ -120,6 +120,26 @@
    "fecha": "2027-01-01",
    "zonas": [
     "San Rafael, El Placer"
+   ]
+  },
+  {
+   "titular": "\"Me gatilló dos veces\": violenta rapiña en Flor de Maroñas a una enfermera cuando esperaba traslado para ir a trabajar",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/me-gatillo-dos-veces-violenta-rapina-flor-maronas-una-enfermera-cuando-esperaba-traslado-ir-trabajar-n1027433",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Flor de Maroñas"
+   ]
+  },
+  {
+   "titular": "Balearon en la espalda a un hombre en la zona de Punta de Rieles y quedó grave",
+   "medio": "Subrayado",
+   "url": "https://www.subrayado.com.uy/balearon-la-espalda-un-hombre-la-zona-punta-rieles-y-quedo-grave-n1027429",
+   "tipo": "suceso",
+   "fecha": "2027-01-01",
+   "zonas": [
+    "Punta de Rieles, Bella Italia"
    ]
   },
   {
@@ -1357,6 +1377,9 @@
   "https://www.fmgente.com.uy/noticias/encontraron-moto-mochilas-objetos-robados-85535.html": "2027-01-01",
   "https://www.fmgente.com.uy/noticias/robaron-casa-hizo-denuncia-horas-85529.html": "2027-01-01",
   "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780575/investigan-jovenes-detenidos-por-violacion-sineu-utilizaron-movil-victima-para-realizar-pagos.html": "2027-01-01",
-  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780557/fin-ano-complejo-soller-noche-viento-fuego-mas-500-metros-altura.html": "2027-01-01"
+  "https://www.ultimahora.es/sucesos/ultimas/2027/01/01/2780557/fin-ano-complejo-soller-noche-viento-fuego-mas-500-metros-altura.html": "2027-01-01",
+  "https://www.telenoche.com.uy/sociedad/un-hombre-42-anos-fue-baleado-mientras-estaba-junto-su-hijo-la-chancha-n5409325": "2027-01-01",
+  "https://www.subrayado.com.uy/me-gatillo-dos-veces-violenta-rapina-flor-maronas-una-enfermera-cuando-esperaba-traslado-ir-trabajar-n1027433": "2027-01-01",
+  "https://www.subrayado.com.uy/balearon-la-espalda-un-hombre-la-zona-punta-rieles-y-quedo-grave-n1027429": "2027-01-01"
  }
 }
